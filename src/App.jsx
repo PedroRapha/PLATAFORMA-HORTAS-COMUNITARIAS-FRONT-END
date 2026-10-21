@@ -1,11 +1,13 @@
+import NavBar from "./components/NavBar/NavBar";
 
 
 export default function App() {
   return (
-    <div>
+    <>
+      <NavBar />
       <h1 class="text-3x1 font-bold underline">
         Hello, World!
       </h1>
-    </div>
+    </>
   )
 }
