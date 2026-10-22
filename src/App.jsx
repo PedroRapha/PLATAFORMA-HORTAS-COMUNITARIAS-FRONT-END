@@ -1,13 +1,35 @@
-import NavBar from "./components/NavBar/NavBar";
-
+// Todas as rotas do front-end num só sítio.
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import Login from './pages/Login.jsx';
+import Registo from './pages/Registo.jsx';
+import RecuperarPalavraPasse from './pages/RecuperarPalavraPasse.jsx';
+import RedefinirPalavraPasse from './pages/RedefinirPalavraPasse.jsx';
+import PaginaInicial from './pages/PaginaInicial.jsx';
+import RotaProtegida from './components/RotaProtegida.jsx';
 
 export default function App() {
   return (
-    <>
-      <NavBar />
-      <h1 class="text-3x1 font-bold underline">
-        Hello, World!
-      </h1>
-    </>
-  )
+    <BrowserRouter>
+      <Routes>
+        {/* Sem sessão */}
+        <Route path="/login" element={<Login />} />
+        <Route path="/registo" element={<Registo />} />
+        <Route path="/recuperar-palavra-passe" element={<RecuperarPalavraPasse />} />
+        <Route path="/redefinir-palavra-passe" element={<RedefinirPalavraPasse />} />
+
+        {/* Com sessão */}
+        <Route
+          path="/painel"
+          element={
+            <RotaProtegida>
+              <PaginaInicial />
+            </RotaProtegida>
+          }
+        />
+
+        {/* "/" e endereços desconhecidos vão para o painel (ou para o login, se não houver sessão) */}
+        <Route path="*" element={<Navigate to="/painel" replace />} />
+      </Routes>
+    </BrowserRouter>
+  );
 }
