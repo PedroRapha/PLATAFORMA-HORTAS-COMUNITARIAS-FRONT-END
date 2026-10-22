@@ -1,7 +1,7 @@
 export default function NavBar() {
 
     return (
-        <div>
+        <div className="flex p-[20] ">
             <p>Minha NavBar</p>
         </div>
     )
