@@ -2,12 +2,10 @@
 // Estrutura das páginas com sessão iniciada: menu lateral + barra de topo + conteúdo.
 // Em computadores o menu está sempre visível; em telemóveis e tablets abre com o botão ☰.
 import { useEffect, useState } from 'react';
-import {
-  IconeMenu,
-} from './Icones.jsx';
-import NavBar from './NavBar/NavBar.jsx';
+import NavBar from './NavBar.jsx';
+import Header from './Header.jsx';
 
-export default function AppLayout({ titulo, etiqueta, utilizador, aoSair, children }) {
+export default function AppLayout({ caminhoAtual, etiqueta, utilizador, aoSair, children }) {
   const [menuAberto, setMenuAberto] = useState(false);
 
   useEffect(() => {
@@ -42,31 +40,16 @@ export default function AppLayout({ titulo, etiqueta, utilizador, aoSair, childr
 
       {/* Coluna principal */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-[#e5e9e3] bg-white px-4 py-3 sm:px-8 sm:py-4">
-          <div className="flex min-w-0 items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setMenuAberto(true)}
-              className="-ml-2 rounded-md p-2 text-[#3c4740] hover:bg-[#f3f6f1] lg:hidden"
-              aria-label="Abrir menu"
-              aria-expanded={menuAberto}
-            >
-              <IconeMenu tamanho={20} />
-            </button>
-            <div className="min-w-0 leading-tight">
-              <p className="hidden truncate text-xs text-[#6b766d] sm:block">
-                Plataforma de Gestão de Hortas Comunitárias
-              </p>
-              <p className="truncate text-sm font-semibold sm:mt-1">{titulo}</p>
-            </div>
-          </div>
+        {/* Cabeçalho */}
+        <Header
+          caminhoAtual={caminhoAtual}
+          etiqueta={etiqueta}
+          utilizador={utilizador}
+          menuAberto={menuAberto}
+          aoAbrirMenu={() => setMenuAberto(true)}
+        />
 
-          {etiqueta && (
-            <span className="shrink-0 rounded-full bg-[#eef1ec] px-3 py-1 text-xs text-[#5c685f]">
-              {etiqueta}
-            </span>
-          )}
-        </header>
+        {/* Conteúdo principal */}
 
         <main className="flex-1 px-4 py-8 sm:px-8 sm:py-10">
           <div className="mx-auto w-full max-w-5xl">{children}</div>

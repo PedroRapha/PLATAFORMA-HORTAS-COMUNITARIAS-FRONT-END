@@ -28,7 +28,7 @@ export default function PaginaInicial() {
 
   return (
     <AppLayout
-      titulo="Página inicial"
+      caminhoAtual="Página inicial"
       etiqueta="Sem participação ativa"
       utilizador={utilizador}
       aoSair={sair}

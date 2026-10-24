@@ -6,7 +6,7 @@ import {
     IconePessoa,
     IconeSair,
     IconeFechar,
-} from '../Icones.jsx';
+} from './Icones.jsx';
 
 const ligacoes = [
     { para: '/painel', texto: 'Candidaturas', Icone: IconePrancheta },
