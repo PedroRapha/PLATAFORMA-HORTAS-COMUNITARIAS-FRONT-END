@@ -1,7 +1,7 @@
-// src/pages/Login.jsx
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { login, guardarSessao } from '../services/auth.service.js';
+import { login } from '../services/auth.service.js';
+import { useAuth } from '../context/AuthContext.jsx';
 import AuthLayout from '../components/AuthLayout.jsx';
 import {
   Campo,
@@ -15,6 +15,7 @@ import {
 export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { iniciarSessao } = useAuth();
 
   // Mensagem enviada pela página de registo ("Conta criada com sucesso...")
   const mensagemSucesso = location.state?.mensagem;
@@ -42,7 +43,11 @@ export default function Login() {
 
       // 200: guarda o token e os dados do utilizador e entra na plataforma
       if (ok) {
-        guardarSessao(corpo.dados); // corpo = { utilizador, token }
+        iniciarSessao(
+          corpo.dados.utilizador,
+          corpo.dados.token
+        );
+
         navigate('/painel', { replace: true });
         return;
       }

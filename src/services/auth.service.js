@@ -1,34 +1,47 @@
 // src/services/auth.service.js (front-end)
-// Faz os pedidos à API. As páginas não usam fetch diretamente: chamam estas funções.
+// Centraliza os pedidos de autenticação à API através do Axios
+// As páginas chamam estas funções sem configurar os pedidos diretamente.
 
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
+import axios from 'axios';
 
-// Função base: envia JSON e devolve { ok, status, corpo }
+const api = axios.create({
+  baseURL: import.meta.env.VITE_API_URL ?? 'http://localhost:3000',
+
+  // Permite tratar os estados HTTP nas páginas através de { ok, status, corpo }.
+  // Falhas de rede continuam a ser encaminhadas para o catch.
+  validateStatus: () => true,
+});
+
+// Executa o pedido e uniformiza a resposta como { ok, status, corpo }.
 const pedido = async (caminho, opcoes = {}) => {
-  const resposta = await fetch(`${API_URL}${caminho}`, {
+  const resposta = await api.request({
     ...opcoes,
-    headers: { 'Content-Type': 'application/json', ...opcoes.headers },
+    url: caminho,
   });
 
-  // Se a resposta não trouxer JSON, devolve um objeto vazio em vez de rebentar
-  const corpo = await resposta.json().catch(() => ({}));
-
-  return { ok: resposta.ok, status: resposta.status, corpo };
+  return {
+    ok: resposta.status >= 200 && resposta.status < 300,
+    status: resposta.status,
+    corpo:
+      resposta.data !== null && typeof resposta.data === 'object'
+        ? resposta.data
+        : {},
+  };
 };
 
 /* ---------- Pedidos à API ---------- */
 
 export const registar = (dados) =>
-  pedido('/auth/registo', { method: 'POST', body: JSON.stringify(dados) });
+  pedido('/auth/registo', { method: 'POST', data: dados });
 
 export const login = (dados) =>
-  pedido('/auth/login', { method: 'POST', body: JSON.stringify(dados) });
+  pedido('/auth/login', { method: 'POST', data: dados });
 
 export const pedirRecuperacao = (email) =>
-  pedido('/auth/recuperar-palavra-passe', { method: 'POST', body: JSON.stringify({ email }) });
+  pedido('/auth/recuperar-palavra-passe', { method: 'POST', data: { email } });
 
 export const redefinirPalavraPasse = (dados) =>
-  pedido('/auth/redefinir-palavra-passe', { method: 'POST', body: JSON.stringify(dados) });
+  pedido('/auth/redefinir-palavra-passe', { method: 'POST', data: dados });
 
 // Rota protegida: envia o token no cabeçalho Authorization
 export const obterPerfil = () =>

@@ -2,7 +2,7 @@
 // Página inicial do Utilizador com Conta, depois do login.
 import { Link } from 'react-router-dom';
 import AppLayout from '../components/AppLayout.jsx';
-import useSessao from '../hooks/useSessao.js';
+import { useAuth } from '../context/AuthContext.jsx';
 import { IconeInfo, IconeMais, IconePrancheta } from '../components/Icones.jsx';
 
 const passos = [
@@ -21,7 +21,7 @@ const passos = [
 ];
 
 export default function PaginaInicial() {
-  const { utilizador, sair } = useSessao();
+  const { utilizador, terminarSessao: sair } = useAuth();
 
   // "Sofia Martins" → "Sofia"
   const primeiroNome = utilizador?.nomeCompleto?.trim().split(/\s+/)[0] ?? '';

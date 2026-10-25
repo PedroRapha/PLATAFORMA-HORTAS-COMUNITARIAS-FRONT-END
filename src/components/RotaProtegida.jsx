@@ -2,8 +2,15 @@
 // Só mostra a página se existir um token; caso contrário, envia para o login.
 // A validade do token é confirmada pela API no useSessao.
 import { Navigate } from 'react-router-dom';
-import { obterToken } from '../services/auth.service.js';
+import { useAuth } from '../context/AuthContext.jsx';
 
 export default function RotaProtegida({ children }) {
-  return obterToken() ? children : <Navigate to="/login" replace />;
+  const { token, aValidarSessao } = useAuth();
+
+  if (aValidarSessao) {
+    return <p className="text-center text-sm text-[#5c685f]">A validar sessão...</p>;
+  }
+  return token
+    ? children
+    : <Navigate to="/login" replace />
 }
