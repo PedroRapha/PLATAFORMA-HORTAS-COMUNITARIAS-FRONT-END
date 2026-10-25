@@ -1,7 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { login } from '../services/auth.service.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import { usePapeis } from '../context/PapelContext.jsx';
+
+import ErroPapeis from '../components/ErroPapeis.jsx';
 import AuthLayout from '../components/AuthLayout.jsx';
 import {
   Campo,
@@ -11,11 +14,13 @@ import {
   AlertaSucesso,
   BotaoPrincipal,
 } from '../components/CamposFormulario.jsx';
+import PapelModal from '../components/PapelModal.jsx';
 
 export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { iniciarSessao } = useAuth();
+  const { iniciarSessao, token } = useAuth();
+  const { papeis, aValidarPapeis, erroPapeis, podeTrocarPerfil } = usePapeis();
 
   // Mensagem enviada pela página de registo ("Conta criada com sucesso...")
   const mensagemSucesso = location.state?.mensagem;
@@ -24,6 +29,21 @@ export default function Login() {
   const [erros, setErros] = useState({});
   const [erroGeral, setErroGeral] = useState('');
   const [aEnviar, setAEnviar] = useState(false);
+  const [aEscolherPerfil, setAEscolherPerfil] = useState(false);
+
+  useEffect(() => {
+    if (!token) {
+      setAEscolherPerfil(false);
+      return;
+    }
+
+    if (!aEscolherPerfil || aValidarPapeis || erroPapeis) return;
+
+    if (papeis.length <= 1) {
+      setAEscolherPerfil(false);
+      navigate('/painel', { replace: true });
+    }
+  }, [aEscolherPerfil, token, aValidarPapeis, erroPapeis, papeis.length, navigate]);
 
   const alterar = (e) => {
     const { name, value } = e.target;
@@ -48,7 +68,7 @@ export default function Login() {
           corpo.dados.token
         );
 
-        navigate('/painel', { replace: true });
+        setAEscolherPerfil(true);
         return;
       }
 
@@ -68,65 +88,86 @@ export default function Login() {
   };
 
   return (
-    <AuthLayout pergunta="Ainda não tem conta?" acao={{ texto: 'Criar conta', para: '/registo' }}>
-      <p className="text-xs font-medium uppercase tracking-wide text-[#3f6b4c]">
-        Bem-vindo à Colheita Ativa
-      </p>
-      <h1 className="mt-2 text-2xl font-semibold">Iniciar sessão</h1>
-      <p className="mt-2 text-sm leading-relaxed text-[#6b766d]">
-        Aceda à sua conta para acompanhar a sua participação ou candidatar-se a uma horta.
-      </p>
+    <>
+      <AuthLayout pergunta="Ainda não tem conta?" acao={{ texto: 'Criar conta', para: '/registo' }}>
+        <p className="text-xs font-medium uppercase tracking-wide text-[#3f6b4c]">
+          Bem-vindo à Colheita Ativa
+        </p>
+        <h1 className="mt-2 text-2xl font-semibold">Iniciar sessão</h1>
+        <p className="mt-2 text-sm leading-relaxed text-[#6b766d]">
+          Aceda à sua conta para acompanhar a sua participação ou candidatar-se a uma horta.
+        </p>
 
-      {!erroGeral && <AlertaSucesso>{mensagemSucesso}</AlertaSucesso>}
-      <AlertaErro>{erroGeral}</AlertaErro>
+        {!erroGeral && <AlertaSucesso>{mensagemSucesso}</AlertaSucesso>}
+        <AlertaErro>{erroGeral}</AlertaErro>
 
-      <form onSubmit={submeter} noValidate className="mt-6 space-y-4">
-        <Campo id="email" label="Email" erro={erros.email}>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            inputMode="email"
-            autoComplete="email"
-            placeholder="nome@exemplo.pt"
-            value={form.email}
-            onChange={alterar}
-            className={classesInput(erros.email)}
-            aria-invalid={!!erros.email}
-            aria-describedby={erros.email ? 'email-erro' : undefined}
-          />
-        </Campo>
-
-        <div>
-          <Campo id="palavraPasse" label="Palavra-passe" erro={erros.palavraPasse}>
-            <InputPalavraPasse
-              id="palavraPasse"
-              placeholder="Introduza a sua palavra-passe"
-              autoComplete="current-password"
-              value={form.palavraPasse}
+        <form onSubmit={submeter} noValidate className="mt-6 space-y-4">
+          <Campo id="email" label="Email" erro={erros.email}>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              placeholder="nome@exemplo.pt"
+              value={form.email}
               onChange={alterar}
-              erro={erros.palavraPasse}
+              className={classesInput(erros.email)}
+              aria-invalid={!!erros.email}
+              aria-describedby={erros.email ? 'email-erro' : undefined}
             />
           </Campo>
-          <div className="mt-2 flex justify-end">
-            <Link
-              to="/recuperar-palavra-passe"
-              className="py-1 text-xs font-semibold text-[#3f6b4c] hover:underline"
-            >
-              Esqueceu-se da palavra-passe?
-            </Link>
+
+          <div>
+            <Campo id="palavraPasse" label="Palavra-passe" erro={erros.palavraPasse}>
+              <InputPalavraPasse
+                id="palavraPasse"
+                placeholder="Introduza a sua palavra-passe"
+                autoComplete="current-password"
+                value={form.palavraPasse}
+                onChange={alterar}
+                erro={erros.palavraPasse}
+              />
+            </Campo>
+            <div className="mt-2 flex justify-end">
+              <Link
+                to="/recuperar-palavra-passe"
+                className="py-1 text-xs font-semibold text-[#3f6b4c] hover:underline"
+              >
+                Esqueceu-se da palavra-passe?
+              </Link>
+            </div>
           </div>
-        </div>
 
-        <BotaoPrincipal aEnviar={aEnviar} texto="Iniciar sessão" textoAEnviar="A entrar…" />
-      </form>
+          <BotaoPrincipal aEnviar={aEnviar || aEscolherPerfil} texto="Iniciar sessão" textoAEnviar="A entrar…" />
+        </form>
 
-      <p className="mt-5 text-center text-sm text-[#6b766d]">
-        Ainda não tem conta?{' '}
-        <Link to="/registo" className="font-semibold text-[#3f6b4c] hover:underline">
-          Criar conta
-        </Link>
-      </p>
-    </AuthLayout>
+        {aEscolherPerfil && token && (
+          <>
+            {aValidarPapeis && (
+              <p role="status" className="mt-4 text-sm text-[#5c685f]">
+                A obter os seus perfis...
+              </p>
+            )}
+
+            <ErroPapeis />
+          </>
+        )}
+
+        <p className="mt-5 text-center text-sm text-[#6b766d]">
+          Ainda não tem conta?{' '}
+          <Link to="/registo" className="font-semibold text-[#3f6b4c] hover:underline">
+            Criar conta
+          </Link>
+        </p>
+      </AuthLayout>
+
+      <PapelModal
+        aberto={aEscolherPerfil && Boolean(token) && podeTrocarPerfil}
+        aoConfirmar={() => {
+          setAEscolherPerfil(false);
+          navigate('/painel', { replace: true });
+        }} />
+    </>
   );
 }

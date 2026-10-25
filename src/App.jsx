@@ -7,31 +7,34 @@ import RedefinirPalavraPasse from './pages/RedefinirPalavraPasse.jsx';
 import PaginaInicial from './pages/PaginaInicial.jsx';
 import RotaProtegida from './components/RotaProtegida.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
+import { PapelProvider } from './context/PapelContext.jsx';
 
 export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <Routes>
-          {/* Sem sessão */}
-          <Route path="/login" element={<Login />} />
-          <Route path="/registo" element={<Registo />} />
-          <Route path="/recuperar-palavra-passe" element={<RecuperarPalavraPasse />} />
-          <Route path="/redefinir-palavra-passe" element={<RedefinirPalavraPasse />} />
+        <PapelProvider>
+          <Routes>
+            {/* Sem sessão */}
+            <Route path="/login" element={<Login />} />
+            <Route path="/registo" element={<Registo />} />
+            <Route path="/recuperar-palavra-passe" element={<RecuperarPalavraPasse />} />
+            <Route path="/redefinir-palavra-passe" element={<RedefinirPalavraPasse />} />
 
-          {/* Com sessão */}
-          <Route
-            path="/painel"
-            element={
-              <RotaProtegida>
-                <PaginaInicial />
-              </RotaProtegida>
-            }
-          />
+            {/* Com sessão */}
+            <Route
+              path="/painel"
+              element={
+                <RotaProtegida>
+                  <PaginaInicial />
+                </RotaProtegida>
+              }
+            />
 
-          {/* "/" e endereços desconhecidos vão para o painel (ou para o login, se não houver sessão) */}
-          <Route path="*" element={<Navigate to="/painel" replace />} />
-        </Routes>
+            {/* "/" e endereços desconhecidos vão para o painel (ou para o login, se não houver sessão) */}
+            <Route path="*" element={<Navigate to="/painel" replace />} />
+          </Routes>
+        </PapelProvider>
       </AuthProvider>
     </BrowserRouter>
   );

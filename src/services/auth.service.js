@@ -1,4 +1,3 @@
-// src/services/auth.service.js (front-end)
 // Centraliza os pedidos de autenticação à API através do Axios
 // As páginas chamam estas funções sem configurar os pedidos diretamente.
 
