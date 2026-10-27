@@ -8,7 +8,7 @@ export default function RotaProtegida({ children }) {
   const { token, aValidarSessao } = useAuth();
 
   if (aValidarSessao) {
-    return <p className="text-center text-sm text-[#5c685f]">A validar sessão...</p>;
+    return <p className="text-center text-sm text-secundario">A validar sessão...</p>;
   }
   return token
     ? children

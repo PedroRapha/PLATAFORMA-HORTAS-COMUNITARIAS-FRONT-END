@@ -46,30 +46,30 @@ export default function PapelModal({ aberto, aoConfirmar, aoFechar }) {
                 fixed inset-0 m-auto
                 max-h-[calc(100dvh-2rem)]
                 w-[calc(100%-2rem)] max-w-lg
-                overflow-y-auto rounded-xl
-                border border-[#D8DED6]
-                bg-white p-6 text-[#1f2a22]
-                shadow-xl backdrop:bg-black/30
+                overflow-y-auto rounded-cartao
+                border border-contorno
+                bg-superficie p-6 text-texto
+                shadow-xl backdrop:bg-sobreposicao/30
             ">
 
-            <h2 id="titulo-perfil" className="text-xl font-semibold">Escolher perfil</h2>
+            <h2 id="titulo-perfil" className="titulo-seccao">Escolher perfil</h2>
 
-            <p id="descricao-perfil" className="mt-2 text-sm text-[#5c685f]">
+            <p id="descricao-perfil" className="mt-2 text-sm text-secundario">
                 Escolha o perfil e a horta em que pretende operar.
             </p>
 
             {aValidarPapeis ? (
-                <p role="status" className="mt-6 text-sm text-[#5c685f]">A carregar os perfis...</p>
+                <p role="status" className="mt-6 text-sm text-secundario">A carregar os perfis...</p>
             ) : erroPapeis ? (
                 <ErroPapeis />
             ) : papeis.length === 0 ? (
                 <div className="mt-6">
-                    <p className="text-sm text-[#5c685f]">Ainda não tem participação ativa numa horta.</p>
+                    <p className="text-sm text-secundario">Ainda não tem participação ativa numa horta.</p>
 
                     <button
                         type="button"
                         onClick={aoConfirmar}
-                        className="mt-5 w-full rounded-md bg-[#3f6b4c] px-4 py-3 font-semibold text-white hover:bg-[#355c41]"
+                        className="botao-principal mt-5 w-full"
                     >
                         Continuar para área pessoal
                     </button>
@@ -81,10 +81,10 @@ export default function PapelModal({ aberto, aoConfirmar, aoFechar }) {
 
                         {papeis.map((perfil) => (
                             <label key={perfil.id} className={`
-                                flex cursor-pointer items-center gap-3 rounded-lg border p-4 focus-within:ring-2 focus-within:ring-[#3f6b4c]/30
+                                flex cursor-pointer items-center gap-3 rounded-cartao border p-4 focus-within:ring-2 focus-within:ring-principal/30
                                 ${idSelecionado === perfil.id
-                                    ? 'border-[#3f6b4c] bg-[#e7eee4]'
-                                    : 'border-[#D8DED6] hover:bg-[#f3f6f1]'
+                                    ? 'border-principal bg-suave'
+                                    : 'border-contorno hover:bg-suave'
                                 }`}>
                                 <input
                                     type="radio"
@@ -92,13 +92,13 @@ export default function PapelModal({ aberto, aoConfirmar, aoFechar }) {
                                     value={perfil.id}
                                     checked={idSelecionado === perfil.id}
                                     onChange={() => setIdSelecionado(perfil.id)}
-                                    className="accent-[#3f6b4c]"
+                                    className="accent-principal"
                                 />
 
                                 <span>
                                     <span className="block text-sm font-semibold">{perfil.papel.nome}</span>
 
-                                    <span className="mt-1 block text-xs text-[#5c685f]">{perfil.horta?.nome ?? 'Administração da Plataforma'}</span>
+                                    <span className="mt-1 block text-apoio text-secundario">{perfil.horta?.nome ?? ''}</span>
                                 </span>
                             </label>
                         ))}
@@ -107,7 +107,7 @@ export default function PapelModal({ aberto, aoConfirmar, aoFechar }) {
                     <button
                         type="submit"
                         disabled={idSelecionado === null}
-                        className="mt-6 w-full rounded-md bg-[#3f6b4c] px-4 py-3  text-sm font-semibold text-white hover:bg-[#355c41] disabled:cursor-not-allowed disabled:opacity-60"
+                        className="botao-principal mt-6 w-full"
                     >
                         Continuar com este perfil
                     </button>
@@ -118,7 +118,7 @@ export default function PapelModal({ aberto, aoConfirmar, aoFechar }) {
                 <button
                     type="button"
                     onClick={aoFechar}
-                    className="mt-3 w-full rounded-md py-2 text-sm text-[#5c685f] hover:bg-[#f3f6f1]"
+                    className="botao-secundario mt-3 w-full"
                 >
                     Cancelar
                 </button>

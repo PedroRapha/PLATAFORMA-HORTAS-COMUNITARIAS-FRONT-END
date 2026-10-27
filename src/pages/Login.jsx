@@ -90,11 +90,11 @@ export default function Login() {
   return (
     <>
       <AuthLayout pergunta="Ainda não tem conta?" acao={{ texto: 'Criar conta', para: '/registo' }}>
-        <p className="text-xs font-medium uppercase tracking-wide text-[#3f6b4c]">
+        <p className="text-apoio font-medium uppercase tracking-wide text-principal">
           Bem-vindo à Colheita Ativa
         </p>
-        <h1 className="mt-2 text-2xl font-semibold">Iniciar sessão</h1>
-        <p className="mt-2 text-sm leading-relaxed text-[#6b766d]">
+        <h1 className="titulo-pagina mt-2">Iniciar sessão</h1>
+        <p className="mt-2 text-sm leading-relaxed text-secundario">
           Aceda à sua conta para acompanhar a sua participação ou candidatar-se a uma horta.
         </p>
 
@@ -132,7 +132,7 @@ export default function Login() {
             <div className="mt-2 flex justify-end">
               <Link
                 to="/recuperar-palavra-passe"
-                className="py-1 text-xs font-semibold text-[#3f6b4c] hover:underline"
+                className="py-1 text-apoio font-semibold text-principal hover:underline"
               >
                 Esqueceu-se da palavra-passe?
               </Link>
@@ -145,7 +145,7 @@ export default function Login() {
         {aEscolherPerfil && token && (
           <>
             {aValidarPapeis && (
-              <p role="status" className="mt-4 text-sm text-[#5c685f]">
+              <p role="status" className="mt-4 text-sm text-secundario">
                 A obter os seus perfis...
               </p>
             )}
@@ -154,9 +154,9 @@ export default function Login() {
           </>
         )}
 
-        <p className="mt-5 text-center text-sm text-[#6b766d]">
+        <p className="mt-5 text-center text-sm text-secundario">
           Ainda não tem conta?{' '}
-          <Link to="/registo" className="font-semibold text-[#3f6b4c] hover:underline">
+          <Link to="/registo" className="font-semibold text-principal hover:underline">
             Criar conta
           </Link>
         </p>

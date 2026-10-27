@@ -61,28 +61,28 @@ export default function RedefinirPalavraPasse() {
 
   return (
     <AuthLayout pergunta="Lembrou-se da palavra-passe?" acao={{ texto: 'Iniciar sessão', para: '/login' }}>
-      <p className="text-xs font-medium uppercase tracking-wide text-[#3f6b4c]">
+      <p className="text-apoio font-medium uppercase tracking-wide text-principal">
         Recuperar o acesso
       </p>
 
       {linkInvalido ? (
         <div role="alert">
-          <h1 className="mt-2 text-2xl font-semibold">Link inválido ou expirado</h1>
-          <p className="mt-2 text-sm leading-relaxed text-[#6b766d]">
+          <h1 className="titulo-pagina mt-2">Link inválido ou expirado</h1>
+          <p className="mt-2 text-sm leading-relaxed text-secundario">
             Este link já foi usado, expirou ou está incompleto. Os links de recuperação são válidos
             durante 30 minutos e só podem ser usados uma vez.
           </p>
           <Link
             to="/recuperar-palavra-passe"
-            className="mt-6 block w-full rounded-md bg-[#3f6b4c] py-3 text-center text-sm font-semibold text-white transition hover:bg-[#355c41]"
+            className="botao-principal mt-6 w-full"
           >
             Pedir um novo link
           </Link>
         </div>
       ) : (
         <>
-          <h1 className="mt-2 text-2xl font-semibold">Definir nova palavra-passe</h1>
-          <p className="mt-2 text-sm leading-relaxed text-[#6b766d]">
+          <h1 className="titulo-pagina mt-2">Definir nova palavra-passe</h1>
+          <p className="mt-2 text-sm leading-relaxed text-secundario">
             Escolha uma palavra-passe com pelo menos 8 caracteres, uma letra maiúscula e um número.
           </p>
 
@@ -125,7 +125,7 @@ export default function RedefinirPalavraPasse() {
       <div className="mt-6 flex justify-center">
         <Link
           to="/login"
-          className="inline-flex items-center gap-2 py-1 text-sm font-semibold text-[#3f6b4c] hover:underline"
+          className="inline-flex items-center gap-2 py-1 text-sm font-semibold text-principal hover:underline"
         >
           <IconeSetaEsquerda tamanho={16} />
           Voltar a iniciar sessão

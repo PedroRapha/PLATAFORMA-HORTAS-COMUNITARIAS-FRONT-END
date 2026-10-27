@@ -9,7 +9,7 @@ export default function ErroPapeis() {
 
     return (
         <div className="mt-6">
-            <p role="alert" className="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+            <p role="alert" className="rounded-controle bg-erro-fundo p-4 text-sm text-erro">
                 {erroPapeis}
             </p>
 
@@ -17,7 +17,7 @@ export default function ErroPapeis() {
                 <button
                     type="button"
                     onClick={recarregarPapeis}
-                    className="rounded-md bg-[#3f6b4c] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#355c41]"
+                    className="botao-principal"
                 >
                     Tentar novamente
                 </button>
@@ -25,7 +25,7 @@ export default function ErroPapeis() {
                 <button
                     type="button"
                     onClick={terminarSessao}
-                    className="rounded-md border border-[#D8DED6] px-4 py-2.5 text-sm text-[#5c685f] hover:bg-[#f3f6f1]"
+                    className="botao-secundario"
                 >
                     Terminar Sessão
                 </button>

@@ -20,11 +20,11 @@ export default function AppLayout({ caminhoAtual, etiqueta, utilizador, aoSair, 
   }, [menuAberto]);
 
   return (
-    <div className="flex min-h-screen bg-[#f4f6f2] text-[#1f2a22]">
+    <div className="flex min-h-screen bg-fundo text-texto">
       {/* Fundo escuro por trás do menu aberto (só telemóveis e tablets) */}
       {menuAberto && (
         <div
-          className="fixed inset-0 z-30 bg-black/30 lg:hidden"
+          className="fixed inset-0 z-30 bg-sobreposicao/30 lg:hidden"
           onClick={() => setMenuAberto(false)}
           aria-hidden="true"
         />

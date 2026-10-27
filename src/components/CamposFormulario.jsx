@@ -5,16 +5,16 @@ import { IconeOlho, IconeOlhoRiscado } from './Icones.jsx';
 
 // text-base em telemóveis evita que o iPhone faça zoom ao tocar no campo
 export const classesInput = (erro) =>
-  `w-full rounded-md border bg-white px-3 py-2.5 text-base placeholder:text-[#9aa39c] focus:outline-none focus:ring-2 sm:text-sm ${
+  `w-full min-h-12 rounded-controle border bg-superficie px-3 py-2.5 text-base text-texto placeholder:text-secundario focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-fundo disabled:text-texto-desativado sm:text-sm ${
     erro
-      ? 'border-red-400 focus:ring-red-200'
-      : 'border-[#d9dfd6] focus:border-[#3f6b4c] focus:ring-[#3f6b4c]/20'
+      ? 'border-erro focus:border-erro focus:ring-erro/20'
+      : 'border-contorno focus:border-principal focus:ring-principal/20'
   }`;
 
 export function Campo({ id, label, erro, children }) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block text-sm">
+      <label htmlFor={id} className="mb-2 block text-sm">
         {label}
       </label>
       {children}
@@ -27,7 +27,7 @@ export function Campo({ id, label, erro, children }) {
 export function MensagemErro({ id, erro }) {
   if (!erro?.length) return null;
   return (
-    <p id={id} className="mt-1.5 text-xs text-red-600">
+    <p id={id} className="mt-2 text-apoio text-erro">
       {erro[0]}
     </p>
   );
@@ -38,7 +38,7 @@ export function AlertaErro({ children }) {
   return (
     <div
       role="alert"
-      className="mt-6 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+      className="mt-6 rounded-controle bg-erro-fundo px-4 py-4 text-sm text-erro"
     >
       {children}
     </div>
@@ -50,7 +50,7 @@ export function AlertaSucesso({ children }) {
   return (
     <div
       role="status"
-      className="mt-6 rounded-md border border-[#cfdcc9] bg-[#eef4eb] px-4 py-3 text-sm text-[#2f5a3c]"
+      className="mt-6 rounded-controle bg-sucesso-fundo px-4 py-4 text-sm text-sucesso"
     >
       {children}
     </div>
@@ -77,7 +77,7 @@ export function InputPalavraPasse({ id, placeholder, value, onChange, erro, auto
       <button
         type="button"
         onClick={() => setVisivel((v) => !v)}
-        className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-[#5c685f] hover:text-[#1f2a22]"
+        className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-secundario hover:text-texto"
         aria-label={visivel ? 'Esconder palavra-passe' : 'Mostrar palavra-passe'}
       >
         {visivel ? <IconeOlho /> : <IconeOlhoRiscado />}
@@ -91,7 +91,7 @@ export function BotaoPrincipal({ aEnviar, texto, textoAEnviar }) {
     <button
       type="submit"
       disabled={aEnviar}
-      className="w-full rounded-md bg-[#3f6b4c] py-3 text-sm font-semibold text-white transition hover:bg-[#355c41] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3f6b4c] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70"
+      className="botao-principal w-full"
     >
       {aEnviar ? textoAEnviar : texto}
     </button>

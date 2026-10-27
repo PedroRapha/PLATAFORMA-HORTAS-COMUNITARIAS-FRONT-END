@@ -1,1 +1,83 @@
 @import "tailwindcss";
+
+@theme {
+    /* Paleta principal */
+    --color-principal: #356548;
+    --color-texto: #25352d;
+    --color-secundario: #647168;
+    --color-fundo: #f6f7f3;
+    --color-suave: #eaf0e6;
+    --color-contorno: #d8ded6;
+
+    /* Superfícies e texto sobre botões */
+    --color-superficie: #ffffff;
+    --color-sobre-principal: #ffffff;
+
+    /* Complementos propostos para os estados da interface */
+    --color-principal-hover: #2b523a;
+    --color-desativado: #e6e9e2;
+    --color-texto-desativado: #858e83;
+
+    --color-sucesso: #356548;
+    --color-sucesso-fundo: #edf4e9;
+
+    --color-aviso: #946200;
+    --color-aviso-fundo: #fbf5e7;
+
+    --color-erro: #b42318;
+    --color-erro-fundo: #fcefed;
+
+    --color-sobreposicao: #000000;
+
+    /* Tipografia */
+    --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+    --text-apoio: 0.8125rem;
+    --text-apoio--line-height: 1.5;
+
+    /* Cantos discretos */
+    --radius-controle: 0.375rem;
+    --radius-cartao: 0.5rem;
+}
+
+@layer base {
+    body {
+        @apply bg-fundo font-sans text-texto antialiased;
+    }
+}
+
+@layer components {
+
+    .botao-principal,
+    .botao-secundario {
+        @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-controle px-4 py-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-principal focus-visible:ring-offset-2 disabled:cursor-not-allowed;
+    }
+
+    .botao-principal {
+        @apply bg-principal text-sobre-principal enabled:hover:bg-principal-hover disabled:bg-desativado disabled:text-texto-desativado;
+    }
+
+    a.botao-principal {
+        @apply hover:bg-principal-hover;
+    }
+
+    .botao-secundario {
+        @apply border border-contorno bg-superficie text-principal enabled:hover:bg-suave disabled:bg-desativado disabled:text-texto-desativado;
+    }
+
+    a.botao-secundario {
+        @apply hover:bg-suave;
+    }
+
+    .cartao {
+        @apply rounded-cartao border border-contorno bg-superficie p-6;
+    }
+
+    .titulo-pagina {
+        @apply text-2xl font-semibold leading-tight;
+    }
+
+    .titulo-seccao {
+        @apply text-lg font-semibold leading-snug;
+    }
+}

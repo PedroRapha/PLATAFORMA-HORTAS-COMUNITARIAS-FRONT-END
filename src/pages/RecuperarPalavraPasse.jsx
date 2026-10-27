@@ -44,28 +44,28 @@ export default function RecuperarPalavraPasse() {
 
   return (
     <AuthLayout pergunta="Ainda não tem conta?" acao={{ texto: 'Criar conta', para: '/registo' }}>
-      <p className="text-xs font-medium uppercase tracking-wide text-[#3f6b4c]">
+      <p className="text-apoio font-medium uppercase tracking-wide text-principal">
         Recuperar o acesso
       </p>
 
       {enviado ? (
         /* Depois do envio: mensagem de confirmação em vez do formulário */
         <div role="status">
-          <span className="mt-4 flex h-12 w-12 items-center justify-center rounded-lg bg-[#e7eee4] text-[#3f6b4c]">
+          <span className="mt-4 flex h-12 w-12 items-center justify-center rounded-cartao bg-suave text-principal">
             <IconeEnvelope tamanho={22} />
           </span>
-          <h1 className="mt-4 text-2xl font-semibold">Verifique o seu email</h1>
-          <p className="mt-2 text-sm leading-relaxed text-[#6b766d]">
-            Se existir uma conta associada a <strong className="break-all text-[#1f2a22]">{email}</strong>,
+          <h1 className="titulo-pagina mt-4">Verifique o seu email</h1>
+          <p className="mt-2 text-sm leading-relaxed text-secundario">
+            Se existir uma conta associada a <strong className="break-all text-texto">{email}</strong>,
             vai receber um link para definir uma nova palavra-passe. O link é válido durante 30
             minutos.
           </p>
-          <p className="mt-4 text-xs leading-relaxed text-[#6b766d]">
+          <p className="mt-4 text-apoio leading-relaxed text-secundario">
             Não recebeu nada? Consulte a pasta de correio não solicitado ou{' '}
             <button
               type="button"
               onClick={() => setEnviado(false)}
-              className="font-semibold text-[#3f6b4c] hover:underline"
+              className="font-semibold text-principal hover:underline"
             >
               tente novamente
             </button>
@@ -74,8 +74,8 @@ export default function RecuperarPalavraPasse() {
         </div>
       ) : (
         <>
-          <h1 className="mt-2 text-2xl font-semibold">Recuperar palavra-passe</h1>
-          <p className="mt-2 text-sm leading-relaxed text-[#6b766d]">
+          <h1 className="titulo-pagina mt-2">Recuperar palavra-passe</h1>
+          <p className="mt-2 text-sm leading-relaxed text-secundario">
             Introduza o email da sua conta. Enviaremos instruções para definir uma nova
             palavra-passe.
           </p>
@@ -105,7 +105,7 @@ export default function RecuperarPalavraPasse() {
             <BotaoPrincipal aEnviar={aEnviar} texto="Enviar instruções" textoAEnviar="A enviar…" />
           </form>
 
-          <p className="mt-6 text-xs leading-relaxed text-[#6b766d]">
+          <p className="mt-6 text-apoio leading-relaxed text-secundario">
             Após o envio, consulte a sua caixa de entrada e a pasta de correio não solicitado.
           </p>
         </>
@@ -114,7 +114,7 @@ export default function RecuperarPalavraPasse() {
       <div className="mt-6 flex justify-center">
         <Link
           to="/login"
-          className="inline-flex items-center gap-2 py-1 text-sm font-semibold text-[#3f6b4c] hover:underline"
+          className="inline-flex items-center gap-2 py-1 text-sm font-semibold text-principal hover:underline"
         >
           <IconeSetaEsquerda tamanho={16} />
           Voltar a iniciar sessão

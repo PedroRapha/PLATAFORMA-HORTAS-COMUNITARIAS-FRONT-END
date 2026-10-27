@@ -72,11 +72,11 @@ export default function Registo() {
 
   return (
     <AuthLayout pergunta="Já tem conta?" acao={{ texto: 'Iniciar sessão', para: '/login' }}>
-      <p className="text-xs font-medium uppercase tracking-wide text-[#3f6b4c]">
+      <p className="text-apoio font-medium uppercase tracking-wide text-principal">
         Registo individual
       </p>
-      <h1 className="mt-2 text-2xl font-semibold">Criar conta</h1>
-      <p className="mt-2 text-sm leading-relaxed text-[#6b766d]">
+      <h1 className="titulo-pagina mt-2">Criar conta</h1>
+      <p className="mt-2 text-sm leading-relaxed text-secundario">
         Qualquer pessoa pode criar conta. O registo não atribui participação numa horta.
       </p>
 
@@ -141,23 +141,23 @@ export default function Registo() {
         </Campo>
 
         <div>
-          <label className="flex items-start gap-2 text-sm text-[#5c685f]">
+          <label className="flex items-start gap-2 text-sm text-secundario">
             <input
               type="checkbox"
               name="aceitaTermos"
               checked={form.aceitaTermos}
               onChange={alterar}
-              className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#cfd6cc] accent-[#3f6b4c]"
+              className="mt-0.5 h-4 w-4 shrink-0 rounded border-contorno accent-principal"
               aria-invalid={!!erros.aceitaTermos}
               aria-describedby={erros.aceitaTermos ? 'aceitaTermos-erro' : undefined}
             />
             <span>
               Li e aceito os{' '}
-              <Link to="/termos" className="font-medium text-[#3f6b4c] hover:underline">
+              <Link to="/termos" className="font-medium text-principal hover:underline">
                 Termos de Utilização
               </Link>{' '}
               e a{' '}
-              <Link to="/privacidade" className="font-medium text-[#3f6b4c] hover:underline">
+              <Link to="/privacidade" className="font-medium text-principal hover:underline">
                 Política de Privacidade
               </Link>
               .
@@ -171,9 +171,9 @@ export default function Registo() {
         </div>
       </form>
 
-      <p className="mt-5 text-center text-sm text-[#6b766d]">
+      <p className="mt-5 text-center text-sm text-secundario">
         Já tem conta?{' '}
-        <Link to="/login" className="font-semibold text-[#3f6b4c] hover:underline">
+        <Link to="/login" className="font-semibold text-principal hover:underline">
           Iniciar sessão
         </Link>
       </p>

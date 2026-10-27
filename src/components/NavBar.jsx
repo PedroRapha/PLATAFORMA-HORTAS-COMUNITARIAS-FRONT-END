@@ -36,13 +36,13 @@ export default function NavBar({ utilizador, aoSair, menuAberto, aoFechar }) {
     return (
         <>
             <aside
-                className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-[#D8DED6] bg-white px-5 pt-7.5 pb-6 transition-transform duration-200 lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:w-60 lg:translate-x-0 ${menuAberto ? 'visible translate-x-0' : 'invisible -translate-x-full lg:visible'
+                className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-contorno bg-superficie px-5 pt-7.5 pb-6 transition-transform duration-200 lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:w-60 lg:translate-x-0 ${menuAberto ? 'visible translate-x-0' : 'invisible -translate-x-full lg:visible'
                     }`}
                 aria-label="Menu principal"
             >
                 <div className="flex items-center justify-between px-1">
                     <Link to="/painel" className="flex items-center gap-3">
-                        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#e7eee4] text-[#3f6b4c]">
+                        <span className="flex h-9 w-9 items-center justify-center rounded-cartao bg-suave text-principal">
                             <IconeRebento />
                         </span>
                         <span className="text-lg font-medium">Colheita Ativa</span>
@@ -50,7 +50,7 @@ export default function NavBar({ utilizador, aoSair, menuAberto, aoFechar }) {
                     <button
                         type="button"
                         onClick={aoFechar}
-                        className="rounded-md p-2 text-[#5c685f] hover:bg-[#f3f6f1] lg:hidden"
+                        className="rounded-controle p-2 text-secundario hover:bg-suave lg:hidden"
                         aria-label="Fechar menu"
                     >
                         <IconeFechar />
@@ -58,7 +58,7 @@ export default function NavBar({ utilizador, aoSair, menuAberto, aoFechar }) {
                 </div>
 
                 <div className="mt-8 px-1">
-                    <p className="text-[11px] font-medium uppercase tracking-wide text-[#6b766d]">Perfil</p>
+                    <p className="text-apoio font-medium uppercase tracking-wide text-secundario">Perfil</p>
                     <button
                         type="button"
                         disabled={!podeTrocarPerfil}
@@ -69,17 +69,12 @@ export default function NavBar({ utilizador, aoSair, menuAberto, aoFechar }) {
                             aoFechar();
                             setATrocarPerfil(true);
                         }}
-                        className={`mt-3 flex w-full items-center justify-between rounded-lg border border-[#D8DED6] bg-[#f4f6f2] p-3 text-left ${podeTrocarPerfil ? 'cursor-pointer hover:bg-[#e7eee4]' : 'cursor-default'}`}
+                        className={`mt-3 flex w-full items-center justify-between rounded-cartao border border-contorno bg-fundo p-3 text-left ${podeTrocarPerfil ? 'cursor-pointer hover:bg-suave' : 'cursor-default'}`}
                     >
                         <span>
                             <span className="block text-sm font-semibold">{perfilAtual?.papel.nome ?? 'Utilizador com Conta'}</span>
                             {perfilAtual && (
-                                <span className="mt-1 block text-xs text-[#5c685f]">{perfilAtual.horta?.nome ??
-                                    'Administração da Plataforma'}</span>
-                            )}
-
-                            {podeTrocarPerfil && (
-                                <span className="mt-2 block text-xs text-[#3f6b4c]">Trocar perfil</span>
+                                <span className="mt-1 block text-apoio text-secundario">{perfilAtual.horta?.nome ?? ''}</span>
                             )}
                         </span>
 
@@ -96,9 +91,9 @@ export default function NavBar({ utilizador, aoSair, menuAberto, aoFechar }) {
                             to={para}
                             onClick={aoFechar}
                             className={({ isActive }) =>
-                                `flex items-center gap-3 rounded-md px-3 py-2.5 text-sm transition ${isActive
-                                    ? 'bg-[#e7eee4] font-semibold text-[#2f5a3c]'
-                                    : 'text-[#3c4740] hover:bg-[#f3f6f1]'
+                                `flex items-center gap-3 rounded-controle px-3 py-2.5 text-sm transition ${isActive
+                                    ? 'bg-suave font-semibold text-principal'
+                                    : 'text-texto hover:bg-suave'
                                 }`
                             }
                         >
@@ -111,18 +106,18 @@ export default function NavBar({ utilizador, aoSair, menuAberto, aoFechar }) {
                 {/* Utilizador e terminar sessão, no fundo do menu */}
                 <div className="mt-auto space-y-4 px-1 pt-6">
                     <div className="flex items-center gap-3">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#e7eee4] text-xs font-semibold text-[#2f5a3c]">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-suave text-apoio font-semibold text-principal">
                             {iniciais(nome)}
                         </span>
                         <span className="min-w-0 leading-tight">
                             <span className="block truncate text-sm font-semibold">{nome}</span>
-                            <span className="text-xs text-[#6b766d]">Sessão iniciada</span>
+                            <span className="text-apoio text-secundario">Sessão iniciada</span>
                         </span>
                     </div>
                     <button
                         type="button"
                         onClick={aoSair}
-                        className="flex items-center gap-3 rounded-md py-2 text-sm text-[#3c4740] hover:text-[#1f2a22]"
+                        className="flex items-center gap-3 rounded-controle py-2 text-sm text-texto hover:text-texto"
                     >
                         <IconeSair />
                         Terminar sessão
