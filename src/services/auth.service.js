@@ -70,4 +70,5 @@ export const obterUtilizadorGuardado = () => {
 export const terminarSessao = () => {
   localStorage.removeItem('token');
   localStorage.removeItem('utilizador');
+  localStorage.removeItem('contextoSelecionado');
 };

@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import NavBar from './NavBar.jsx';
 import Header from './Header.jsx';
 
-export default function AppLayout({ caminhoAtual, etiqueta, utilizador, aoSair, children }) {
+export default function AppLayout({ caminhoAtual, children }) {
   const [menuAberto, setMenuAberto] = useState(false);
 
   useEffect(() => {
@@ -32,8 +32,6 @@ export default function AppLayout({ caminhoAtual, etiqueta, utilizador, aoSair, 
 
       {/* Menu lateral */}
       <NavBar
-        utilizador={utilizador}
-        aoSair={aoSair}
         menuAberto={menuAberto}
         aoFechar={() => setMenuAberto(false)}
       />
@@ -43,8 +41,6 @@ export default function AppLayout({ caminhoAtual, etiqueta, utilizador, aoSair, 
         {/* Cabeçalho */}
         <Header
           caminhoAtual={caminhoAtual}
-          etiqueta={etiqueta}
-          utilizador={utilizador}
           menuAberto={menuAberto}
           aoAbrirMenu={() => setMenuAberto(true)}
         />
