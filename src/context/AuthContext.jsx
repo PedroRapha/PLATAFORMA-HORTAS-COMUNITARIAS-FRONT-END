@@ -23,6 +23,11 @@ export function AuthProvider({ children }) {
     setToken(dadosToken);
   }
 
+  function atualizarUtilizador(utilizadorAtualizado) {
+  setUtilizador(utilizadorAtualizado);
+  guardarUtilizador(utilizadorAtualizado); // do auth.service.js
+}
+
   //o useCallback() seve para que a função não seja recriada a cada renderização
   const limparSessao = useCallback(() => {
     limparSessaoGuardada();
@@ -79,7 +84,7 @@ export function AuthProvider({ children }) {
 
   //O estado e as ações são da sessão são disponibilizados aos descendentes
   return (
-    <AuthContext.Provider value={{ utilizador, token, aValidarSessao, iniciarSessao, terminarSessao }}>
+    <AuthContext.Provider value={{ utilizador, token, aValidarSessao, iniciarSessao, atualizarUtilizador, terminarSessao }}>
       {children}
     </AuthContext.Provider>
   );

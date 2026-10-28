@@ -8,6 +8,7 @@ import PaginaInicial from './pages/PaginaInicial.jsx';
 import RotaProtegida from './components/RotaProtegida.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { PapelProvider } from './context/PapelContext.jsx';
+import Conta from './pages/Conta.jsx';
 
 export default function App() {
   return (
@@ -30,6 +31,8 @@ export default function App() {
                 </RotaProtegida>
               }
             />
+
+            <Route path="/conta" element={ <RotaProtegida> <Conta/> </RotaProtegida>} />
 
             {/* "/" e endereços desconhecidos vão para o painel (ou para o login, se não houver sessão) */}
             <Route path="*" element={<Navigate to="/painel" replace />} />
