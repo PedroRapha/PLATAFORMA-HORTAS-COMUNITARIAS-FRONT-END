@@ -5,7 +5,8 @@ import { listarPapeis } from "../services/papel.service.js";
 const PapelContext = createContext(null);
 
 export function PapelProvider({ children }) {
-    const { token } = useAuth();
+    const { token, utilizador } = useAuth();
+    const idUtilizador = utilizador?.id;
 
     const [resultado, setResultado] = useState(null);
     const [tentativa, setTentativa] = useState(0);
@@ -13,7 +14,7 @@ export function PapelProvider({ children }) {
     useEffect(() => {
         let ativo = true;
 
-        if (!token) {
+        if (!token || !idUtilizador) {
             setResultado(null);
             return;
         }
@@ -34,13 +35,40 @@ export function PapelProvider({ children }) {
                     throw new Error('A resposta dos perfis é inválida.');
                 }
 
+                let selecaoGuardada = null;
+
+                try {
+                    selecaoGuardada = JSON.parse(
+                        localStorage.getItem('contextoSelecionado')
+                    );
+                } catch {
+                    localStorage.removeItem('contextoSelecionado');
+                }
+
+                //Só recupera uma escolha pertencente à mesma pessoa
+                //e cuja associação continua em vigor na API.
+                const perfilGuardado = selecaoGuardada?.idUtilizador === idUtilizador ? lista.find(
+                    (item) => item.id === selecaoGuardada.idPerfil
+                )
+                : null;
+
+                const perfil = perfilGuardado ?? (lista.length === 1 ? lista[0] : null);
+
+                if (perfil) {
+                    localStorage.setItem('contextoSelecionado', JSON.stringify({
+                        idUtilizador,
+                        idPerfil: perfil.id,
+                    }));
+                } else {
+                    localStorage.removeItem('contextoSelecionado');
+                }
+
                 setResultado({
                     token,
                     papeis: lista,
 
                     //Com apenas um papel, a seleção é automática:
-                    perfilAtual: lista.length === 1 ? lista[0] : null,
-
+                    perfilAtual: perfil,
                     erro: ''
                 });
             } catch (erro) {
@@ -60,7 +88,7 @@ export function PapelProvider({ children }) {
         return () => {
             ativo = false;
         };
-    }, [token, tentativa]);
+    }, [token, idUtilizador, tentativa]);
 
     //Só seleciona resultados que pertencem à sessão atual:
     const resultadoAtual = token && resultado?.token === token ? resultado : null;
@@ -77,6 +105,14 @@ export function PapelProvider({ children }) {
         const perfil = papeis.find((item) => item.id === idPerfil);
 
         if (!perfil) return false;
+        
+        localStorage.setItem(
+            'contextoSelecionado',
+            JSON.stringify({
+                idUtilizador,
+                idPerfil: perfil.id,
+            })
+        );
 
         setResultado((anterior) => ({
             ...anterior,

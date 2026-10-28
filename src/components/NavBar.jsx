@@ -1,6 +1,7 @@
 //Menu lateral com links para as páginas do painel de utilizador. Em computadores está sempre visível; em telemóveis e tablets abre com o botão ☰.
 import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext.jsx';
 import { usePapeis } from '../context/PapelContext.jsx';
 import PapelModal from './PapelModal.jsx';
 import {
@@ -25,9 +26,10 @@ const iniciais = (nome = '') => {
     return (primeira + ultima).toUpperCase();
 };
 
-export default function NavBar({ utilizador, aoSair, menuAberto, aoFechar }) {
+export default function NavBar({ menuAberto, aoFechar }) {
+    const { utilizador, terminarSessao: aoSair } = useAuth();
     const navigate = useNavigate();
-    const { perfilAtual, podeTrocarPerfil } = usePapeis();
+    const { perfilAtual, podeTrocarPerfil, aValidarPapeis } = usePapeis();
     const [aTrocarPerfil, setATrocarPerfil] = useState(false);
 
 
@@ -72,7 +74,9 @@ export default function NavBar({ utilizador, aoSair, menuAberto, aoFechar }) {
                         className={`mt-3 flex w-full items-center justify-between rounded-cartao border border-contorno bg-fundo p-3 text-left ${podeTrocarPerfil ? 'cursor-pointer hover:bg-suave' : 'cursor-default'}`}
                     >
                         <span>
-                            <span className="block text-sm font-semibold">{perfilAtual?.papel.nome ?? 'Utilizador com Conta'}</span>
+                            <span className="block min-h-5 text-sm font-semibold">{aValidarPapeis
+                            ? ''
+                            : perfilAtual?.papel.nome ?? 'Utilizador com Conta'}</span>
                             {perfilAtual && (
                                 <span className="mt-1 block text-apoio text-secundario">{perfilAtual.horta?.nome ?? ''}</span>
                             )}
