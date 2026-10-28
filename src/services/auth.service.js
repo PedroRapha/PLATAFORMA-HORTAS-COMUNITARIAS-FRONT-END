@@ -46,6 +46,20 @@ export const redefinirPalavraPasse = (dados) =>
 export const obterPerfil = () =>
   pedido('/auth/perfil', { headers: { Authorization: `Bearer ${obterToken()}` } });
 
+export const atualizarPerfil = (alteracoes) =>
+  pedido('/auth/me', {
+    method: 'PATCH', 
+    data: alteracoes,
+    headers: { Authorization: `Bearer ${obterToken()}` }
+  })
+
+  export const alterarPalavraPasse = (dados) =>
+  pedido('/auth/me/palavra-passe', {
+    method: 'PATCH',
+    data: dados,
+    headers: { Authorization: `Bearer ${obterToken()}` },
+  });
+
 /* ---------- Sessão guardada no browser ---------- */
 
 export const guardarSessao = ({ token, utilizador }) => {
