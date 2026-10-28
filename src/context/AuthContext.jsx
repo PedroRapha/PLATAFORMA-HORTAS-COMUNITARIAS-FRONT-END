@@ -5,13 +5,17 @@ import { obterToken, obterUtilizadorGuardado, obterPerfil, guardarSessao, guarda
 
 const AuthContext = createContext(null);
 
+//Mantém a sessão partilhada pelso componentes da aplicação
 export function AuthProvider({ children }) {
   const navigate = useNavigate();
 
+  //O useState aqui busca os dados locais para reconstruir a sessão em caso de refresh
   const [utilizador, setUtilizador] = useState(obterUtilizadorGuardado);
   const [token, setToken] = useState(obterToken);
+
   const [aValidarSessao, setAValidarSessao] = useState(true);
 
+  //recebe os resultados do login e sincroniza o armazenamento
   function iniciarSessao(dadosUtilizador, dadosToken) {
     guardarSessao({ utilizador: dadosUtilizador, token: dadosToken });
 
@@ -27,13 +31,15 @@ export function AuthProvider({ children }) {
     setToken(null);
   }, []);
 
+  //Executa o logout local e encaminha para a página de login
   const terminarSessao = useCallback(() => {
     limparSessao();
     navigate('/login', { replace: true });
-  }, [limparSessao,navigate]);
+  }, [limparSessao, navigate]);
 
+  //confirma o perfil ao recuperar uma sessão (como num refresh) ou quando o token muda
   useEffect(() => {
-    let ativo = true;
+    let aceitarResultado = true;
 
     if (!token) {
       setAValidarSessao(false);
@@ -46,7 +52,7 @@ export function AuthProvider({ children }) {
       try {
         const { ok, status, corpo } = await obterPerfil();
 
-        if (!ativo) return;
+        if (!aceitarResultado) return;
 
         if (ok) {
           const perfil = corpo.dados.utilizador;
@@ -57,9 +63,9 @@ export function AuthProvider({ children }) {
           limparSessao();
         }
       } catch {
-        // Se a API estiver inacessível, mantém os dados locais.
+        // Se a consulta falhar, mantém os dados locais.
       } finally {
-        if (ativo) setAValidarSessao(false);
+        if (aceitarResultado) setAValidarSessao(false);
       }
     }
 
@@ -67,10 +73,11 @@ export function AuthProvider({ children }) {
 
     // Ignora o resultado se o efeito já tiver sido limpo.
     return () => {
-      ativo = false;
+      aceitarResultado = false;
     };
   }, [token, limparSessao]);
 
+  //O estado e as ações são da sessão são disponibilizados aos descendentes
   return (
     <AuthContext.Provider value={{ utilizador, token, aValidarSessao, iniciarSessao, terminarSessao }}>
       {children}

@@ -5,14 +5,15 @@ import { listarPapeis } from "../services/papel.service.js";
 const PapelContext = createContext(null);
 
 export function PapelProvider({ children }) {
+    //traz as informações do contexto da sessão autenticada
     const { token, utilizador } = useAuth();
     const idUtilizador = utilizador?.id;
 
     const [resultado, setResultado] = useState(null);
-    const [tentativa, setTentativa] = useState(0);
+    const [tentativa, setTentativa] = useState(0); // Alterar este contador força uma nova consulta à API.
 
     useEffect(() => {
-        let ativo = true;
+        let aceitaResultado = true;
 
         if (!token || !idUtilizador) {
             setResultado(null);
@@ -23,7 +24,7 @@ export function PapelProvider({ children }) {
             try {
                 const { ok, corpo } = await listarPapeis();
 
-                if (!ativo) return;
+                if (!aceitaResultado) return;
 
                 if (!ok) {
                     throw new Error(corpo.mensagem ?? 'Não foi possível obter os perfis.');
@@ -45,19 +46,19 @@ export function PapelProvider({ children }) {
                     localStorage.removeItem('contextoSelecionado');
                 }
 
-                //Só recupera uma escolha pertencente à mesma pessoa
-                //e cuja associação continua em vigor na API.
+                //Só recupera uma escolha pertencente à mesma pessoa e cuja associação continua em vigor na API.
                 const perfilGuardado = selecaoGuardada?.idUtilizador === idUtilizador ? lista.find(
                     (item) => item.id === selecaoGuardada.idPerfil
                 )
                 : null;
 
+                // Só permite um contexto
                 const perfil = perfilGuardado ?? (lista.length === 1 ? lista[0] : null);
 
                 if (perfil) {
                     localStorage.setItem('contextoSelecionado', JSON.stringify({
                         idUtilizador,
-                        idPerfil: perfil.id,
+                        idPerfil: perfil.id, //este é o id da relação utilizador-papel-horta, o que permite diferenciar 
                     }));
                 } else {
                     localStorage.removeItem('contextoSelecionado');
@@ -72,7 +73,7 @@ export function PapelProvider({ children }) {
                     erro: ''
                 });
             } catch (erro) {
-                if (!ativo) return;
+                if (!aceitaResultado) return;
 
                 setResultado({
                     token,
@@ -86,7 +87,7 @@ export function PapelProvider({ children }) {
         carregarPapeis();
 
         return () => {
-            ativo = false;
+            aceitaResultado = false;
         };
     }, [token, idUtilizador, tentativa]);
 
