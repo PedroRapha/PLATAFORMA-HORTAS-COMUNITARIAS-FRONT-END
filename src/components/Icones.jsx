@@ -106,3 +106,17 @@ export const IconeEnvelope = (p) => (
     <path d="m3 7 9 6 9-6" />
   </Base>
 );
+
+export const IconeMapaPin = (p) => (
+  <Base {...p}>
+    <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z" />
+    <circle cx="12" cy="9.5" r="2.5" />
+  </Base>
+);
+
+export const IconePesquisa = (p) => (
+  <Base {...p}>
+    <circle cx="11" cy="11" r="6.5" />
+    <path d="m20 20-4.2-4.2" />
+  </Base>
+);

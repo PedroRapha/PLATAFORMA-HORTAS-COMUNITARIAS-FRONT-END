@@ -12,7 +12,7 @@ const api = axios.create({
 });
 
 // Executa o pedido e uniformiza a resposta como { ok, status, corpo }.
-const pedido = async (caminho, opcoes = {}) => {
+export const pedido = async (caminho, opcoes = {}) => {
   const resposta = await api.request({
     ...opcoes,
     url: caminho,
