@@ -7,9 +7,9 @@ import FormularioTalhao, {
     TALHAO_VAZIO,
     talhaoParaFormulario,
     prepararDadosTalhao,
-} from './FormularioTalhao';
+} from './FormularioTalhao.jsx';
 
-import { AlertaErro } from './CamposFormulario';
+import { AlertaErro } from './CamposFormulario.jsx';
 
 import { criarTalhao, editarTalhao } from '../services/talhao.service.js'
 
@@ -19,7 +19,7 @@ export default function EditorTalhao({ idHorta, talhao = null }) {
 
     const novo = talhao === null;
 
-    cosnt[valores, setValores] = useState(() =>
+    const [valores, setValores] = useState(() =>
         novo
             ? { ...TALHAO_VAZIO }
             : talhaoParaFormulario(talhao),

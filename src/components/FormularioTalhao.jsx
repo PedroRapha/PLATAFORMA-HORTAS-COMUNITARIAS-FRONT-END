@@ -1,4 +1,4 @@
-import { campo, classesInput } from './CamposFormulario.jsx';
+import { Campo, classesInput } from './CamposFormulario.jsx';
 
 export const TALHAO_VAZIO = {
     nome: '',
@@ -8,7 +8,7 @@ export const TALHAO_VAZIO = {
 
 export const talhaoParaFormulario = (talhao) => ({
     nome: talhao.nome,
-    area: talhao.area,
+    area: String(talhao.area),
     diasPousio: String(talhao.diasPousio),
 });
 
@@ -50,7 +50,7 @@ export default function FormularioTalhao({ valores, erros, aoAlterar, desativado
                         required
                         minLength={2}
                         maxLength={50}
-                        autocomplete="off"
+                        autoComplete="off"
                         placeholder="Ex.: A-01"
                     />
                 </Campo>

@@ -4,7 +4,7 @@ export default function CartaoCanteiro({ canteiro }) {
     return (
         <article className="cartao">
             <div className="flex flex-wrap items-center justify-between gap-4">
-                <h3 className="titulo-sessao">
+                <h3 className="titulo-seccao">
                     {canteiro.nome}
                 </h3>
 
@@ -47,7 +47,10 @@ export default function CartaoCanteiro({ canteiro }) {
                     Editar
                 </button>
 
-                <button className="botao-secundario"
+                <button
+                    type="button"
+                    disabled
+                    className="botao-secundario"
                 >
                     Arquivar
                 </button>

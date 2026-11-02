@@ -12,6 +12,10 @@ import Conta from "./pages/Conta.jsx";
 import Hortas from "./pages/Hortas.jsx";
 import NovaHorta from "./pages/NovaHorta.jsx";
 import DetalheHorta from "./pages/DetalheHorta.jsx";
+import TalhoesHorta from "./pages/TalhoesHorta.jsx";
+import NovoTalhao from "./pages/NovoTalhao.jsx";
+import DetalheTalhao from "./pages/DetalhesTalhao.jsx";
+import EditarTalhao from "./pages/EditarTalhao.jsx";
 
 export default function App() {
   return (
@@ -70,6 +74,42 @@ export default function App() {
               element={
                 <RotaProtegida>
                   <DetalheHorta />
+                </RotaProtegida>
+              }
+            />
+
+            <Route
+              path="/hortas/:idHorta/talhoes"
+              element={
+                <RotaProtegida>
+                  <TalhoesHorta />
+                </RotaProtegida>
+              }
+            />
+
+            <Route
+              path="/hortas/:idHorta/talhoes/novo"
+              element={
+                <RotaProtegida>
+                  <NovoTalhao />
+                </RotaProtegida>
+              }
+            />
+
+            <Route
+              path="/hortas/:idHorta/talhoes/:idTalhao"
+              element={
+                <RotaProtegida>
+                  <DetalheTalhao />
+                </RotaProtegida>
+              }
+            />
+
+            <Route
+              path="/hortas/:idHorta/talhoes/:idTalhao/editar"
+              element={
+                <RotaProtegida>
+                  <EditarTalhao />
                 </RotaProtegida>
               }
             />

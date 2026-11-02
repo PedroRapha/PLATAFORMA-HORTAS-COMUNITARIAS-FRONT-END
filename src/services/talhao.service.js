@@ -1,4 +1,4 @@
-import { pedido, obterToken } from './api.service.js';
+import { pedido, obterToken } from './auth.service.js';
 
 const comToken = () => ({
     Authorization: `Bearer ${obterToken()}`,
@@ -8,7 +8,7 @@ export const listarTalhoesPorHorta = (idHorta) =>
     pedido(`/horta/${idHorta}/talhoes`, { headers: comToken() });
 
 export const obterTalhao = (idTalhao) =>
-    pedido(`/horta/${idHorta}/talhao/${idTalhao}`, { headers: comToken() });
+    pedido(`/talhao/${idTalhao}`, { headers: comToken() });
 
 export const criarTalhao = (dados) =>
     pedido('/talhao', {
@@ -17,7 +17,7 @@ export const criarTalhao = (dados) =>
         data: dados,
     });
 
-export const atualizarTalhao = (idTalhao, dados) =>
+export const editarTalhao = (idTalhao, dados) =>
     pedido(`/talhao/${idTalhao}`, {
         method: 'PUT',
         headers: comToken(),

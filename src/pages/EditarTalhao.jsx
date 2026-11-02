@@ -62,7 +62,7 @@ export default function EditarTalhao() {
                     <EditorTalhao
                         key={talhao.id}
                         idHorta={idHorta}
-                        idTalhao={idTalhao}
+                        talhao={talhao}
                     />
                 ) : (
                     <AlertaErro>

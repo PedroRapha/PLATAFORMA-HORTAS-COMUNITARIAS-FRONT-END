@@ -254,6 +254,18 @@ export default function DetalheHorta() {
             )}
           </section>
 
+          {/* ============ Talhões da horta ============ */}
+          <section className="cartao mt-6">
+            <h2 className="titulo-seccao">Talhões</h2>
+
+            <Link
+              to={`/hortas/${horta.id}/talhoes`}
+              className="botao-secundario mt-6"
+            >
+              Ver talhões
+            </Link>
+          </section>
+
           {/* ============ Gestor da horta ============ */}
           <SeccaoGestor
             idHorta={horta.id}

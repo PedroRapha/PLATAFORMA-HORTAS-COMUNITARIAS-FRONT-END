@@ -1,9 +1,8 @@
-import { useEffects, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { useAuth } from '../context/AuthContext.jsx';
 import { obterHorta } from '../services/horta.service.js';
 import { obterTalhao } from '../services/talhao.service.js';
-import { terminarSessao } from '../services/auth.service.js';
 
 export default function useDadosTalhao(idHorta, idTalhao) {
     const { terminarSessao } = useAuth();
