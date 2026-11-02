@@ -4,8 +4,8 @@ import { login } from '../services/auth.service.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { usePapeis } from '../context/PapelContext.jsx';
 
-import ErroPapeis from '../components/ErroPapeis.jsx';
-import AuthLayout from '../components/AuthLayout.jsx';
+import ErroPapeis from '../components/autenticacao/ErroPapeis.jsx';
+import AuthLayout from '../components/layouts/AuthLayout.jsx';
 import {
   Campo,
   classesInput,
@@ -13,8 +13,8 @@ import {
   AlertaErro,
   AlertaSucesso,
   BotaoPrincipal,
-} from '../components/CamposFormulario.jsx';
-import PapelModal from '../components/PapelModal.jsx';
+} from '../components/gerais/CamposFormulario.jsx';
+import PapelModal from '../components/autenticacao/PapelModal.jsx';
 
 export default function Login() {
   const navigate = useNavigate();

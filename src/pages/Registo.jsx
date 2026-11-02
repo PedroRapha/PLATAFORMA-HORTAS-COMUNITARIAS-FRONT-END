@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { registar } from '../services/auth.service.js';
-import AuthLayout from '../components/AuthLayout.jsx';
+import AuthLayout from '../components/layouts/AuthLayout.jsx';
 import {
   Campo,
   MensagemErro,
@@ -10,7 +10,7 @@ import {
   InputPalavraPasse,
   AlertaErro,
   BotaoPrincipal,
-} from '../components/CamposFormulario.jsx';
+} from '../components/gerais/CamposFormulario.jsx';
 
 const estadoInicial = {
   nomeCompleto: '',

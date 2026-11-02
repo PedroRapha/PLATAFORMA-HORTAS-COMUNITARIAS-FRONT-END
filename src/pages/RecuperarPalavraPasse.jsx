@@ -3,9 +3,9 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { pedirRecuperacao } from '../services/auth.service.js';
-import AuthLayout from '../components/AuthLayout.jsx';
-import { Campo, classesInput, AlertaErro, BotaoPrincipal } from '../components/CamposFormulario.jsx';
-import { IconeSetaEsquerda, IconeEnvelope } from '../components/Icones.jsx';
+import AuthLayout from '../components/layouts/AuthLayout.jsx';
+import { Campo, classesInput, AlertaErro, BotaoPrincipal } from '../components/gerais/CamposFormulario.jsx';
+import { IconeSetaEsquerda, IconeEnvelope } from '../components/gerais/Icones.jsx';
 
 export default function RecuperarPalavraPasse() {
   const [email, setEmail] = useState('');

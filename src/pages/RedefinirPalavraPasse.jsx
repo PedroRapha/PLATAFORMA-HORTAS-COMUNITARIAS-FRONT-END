@@ -3,9 +3,9 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { redefinirPalavraPasse } from '../services/auth.service.js';
-import AuthLayout from '../components/AuthLayout.jsx';
-import { Campo, InputPalavraPasse, AlertaErro, BotaoPrincipal } from '../components/CamposFormulario.jsx';
-import { IconeSetaEsquerda } from '../components/Icones.jsx';
+import AuthLayout from '../components/layouts/AuthLayout.jsx';
+import { Campo, InputPalavraPasse, AlertaErro, BotaoPrincipal } from '../components/gerais/CamposFormulario.jsx';
+import { IconeSetaEsquerda } from '../components/gerais/Icones.jsx';
 
 export default function RedefinirPalavraPasse() {
   const navigate = useNavigate();

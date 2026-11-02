@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
-import AppLayout from '../components/AppLayout.jsx';
+import AppLayout from '../components/layouts/AppLayout.jsx';
 import FormularioHorta, {
   hortaParaFormulario,
   calcularAlteracoesHorta,
-} from '../components/FormularioHorta.jsx';
-import SeccaoGestor from '../components/SeccaoGestor.jsx';
+} from '../components/gestaoHorta/FormularioHorta.jsx';
+import SeccaoGestor from '../components/gestaoHorta/SeccaoGestor.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { usePapeis } from '../context/PapelContext.jsx';
 import { obterHorta, atualizarHorta } from '../services/horta.service.js';
-import { AlertaErro, AlertaSucesso } from '../components/CamposFormulario.jsx';
-import { IconeSetaEsquerda } from '../components/Icones.jsx';
+import { AlertaErro, AlertaSucesso } from '../components/gerais/CamposFormulario.jsx';
+import { IconeSetaEsquerda } from '../components/gerais/Icones.jsx';
 
 /* ---------- Formatação para o modo de leitura ---------- */
 

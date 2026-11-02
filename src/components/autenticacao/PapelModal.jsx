@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { usePapeis } from '../context/PapelContext.jsx';
+import { usePapeis } from '../../context/PapelContext.jsx';
 import ErroPapeis from './ErroPapeis.jsx';
 
 export default function PapelModal({ aberto, aoConfirmar, aoFechar }) {

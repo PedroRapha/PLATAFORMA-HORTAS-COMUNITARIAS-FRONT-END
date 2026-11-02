@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
-import { useAuth } from '../context/AuthContext.jsx';
+import { useAuth } from '../../context/AuthContext.jsx';
 
 import FormularioTalhao, {
     TALHAO_VAZIO,
@@ -9,9 +9,9 @@ import FormularioTalhao, {
     prepararDadosTalhao,
 } from './FormularioTalhao.jsx';
 
-import { AlertaErro } from './CamposFormulario.jsx';
+import { AlertaErro } from '../gerais/CamposFormulario.jsx';
 
-import { criarTalhao, editarTalhao } from '../services/talhao.service.js'
+import { criarTalhao, editarTalhao } from '../../services/talhao.service.js'
 
 export default function EditorTalhao({ idHorta, talhao = null }) {
     const navigate = useNavigate();

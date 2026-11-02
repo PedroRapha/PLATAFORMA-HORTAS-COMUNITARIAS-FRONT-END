@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { useAuth } from '../context/AuthContext.jsx';
-import { alterarPalavraPasse } from '../services/auth.service.js';
+import { useAuth } from '../../context/AuthContext.jsx';
+import { alterarPalavraPasse } from '../../services/auth.service.js';
 import {
   Campo,
   InputPalavraPasse,
   AlertaErro,
   AlertaSucesso,
-} from './CamposFormulario.jsx';
+} from '../gerais/CamposFormulario.jsx';
 
 // Valores iniciais do formulário. Fica fora do componente para ser reutilizado
 // sempre que for preciso "limpar" os campos.

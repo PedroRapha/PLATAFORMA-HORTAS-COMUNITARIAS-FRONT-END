@@ -1,4 +1,4 @@
-import { Campo, classesInput } from './CamposFormulario.jsx';
+import { Campo, classesInput } from '../gerais/CamposFormulario.jsx';
 
 export const TALHAO_VAZIO = {
     nome: '',

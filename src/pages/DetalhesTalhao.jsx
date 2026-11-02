@@ -1,10 +1,10 @@
 import { Link, useLocation, useParams } from 'react-router-dom';
 
-import AppLayout from '../components/AppLayout.jsx';
-import EstadoTalhao from '../components/EstadoTalhao.jsx';
-import CartaoCanteiro from '../components/CartaoCanteiro.jsx';
+import AppLayout from '../components/layouts/AppLayout.jsx';
+import EstadoTalhao from '../components/gestaoTalhao/EstadoTalhao.jsx';
+import CartaoCanteiro from '../components/gestaoTalhao/CartaoCanteiro.jsx';
 
-import { AlertaErro, AlertaSucesso } from '../components/CamposFormulario.jsx';
+import { AlertaErro, AlertaSucesso } from '../components/gerais/CamposFormulario.jsx';
 
 import { usePapeis } from '../context/PapelContext.jsx';
 import useDadosTalhao from '../hooks/useDadosTalhao.js';

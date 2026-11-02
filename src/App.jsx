@@ -5,7 +5,7 @@ import Registo from "./pages/Registo.jsx";
 import RecuperarPalavraPasse from "./pages/RecuperarPalavraPasse.jsx";
 import RedefinirPalavraPasse from "./pages/RedefinirPalavraPasse.jsx";
 import PaginaInicial from "./pages/PaginaInicial.jsx";
-import RotaProtegida from "./components/RotaProtegida.jsx";
+import RotaProtegida from "./components/autenticacao/RotaProtegida.jsx";
 import { AuthProvider } from "./context/AuthContext.jsx";
 import { PapelProvider } from "./context/PapelContext.jsx";
 import Conta from "./pages/Conta.jsx";

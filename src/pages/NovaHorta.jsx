@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import AppLayout from '../components/AppLayout.jsx';
-import FormularioHorta, { HORTA_VAZIA } from '../components/FormularioHorta.jsx';
+import AppLayout from '../components/layouts/AppLayout.jsx';
+import FormularioHorta, { HORTA_VAZIA } from '../components/gestaoHorta/FormularioHorta.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { criarHorta } from '../services/horta.service.js';
-import { AlertaErro } from '../components/CamposFormulario.jsx';
-import { IconeSetaEsquerda } from '../components/Icones.jsx';
+import { AlertaErro } from '../components/gerais/CamposFormulario.jsx';
+import { IconeSetaEsquerda } from '../components/gerais/Icones.jsx';
 
 export default function NovaHorta() {
   const navigate = useNavigate();

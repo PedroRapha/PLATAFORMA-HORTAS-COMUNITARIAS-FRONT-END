@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 
-import AppLayout from '../components/AppLayout.jsx';
-import EstadoTalhao from '../components/EstadoTalhao.jsx';
-import { AlertaErro } from '../components/CamposFormulario.jsx';
+import AppLayout from '../components/layouts/AppLayout.jsx';
+import EstadoTalhao from '../components/gestaoTalhao/EstadoTalhao.jsx';
+import { AlertaErro } from '../components/gerais/CamposFormulario.jsx';
 
 import { useAuth } from '../context/AuthContext.jsx';
 import { usePapeis } from '../context/PapelContext.jsx';

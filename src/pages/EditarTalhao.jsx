@@ -1,11 +1,11 @@
 import { Link, useParams } from 'react-router-dom';
 
-import AppLayout from '../components/AppLayout';
-import EditorTalhao from '../components/EditorTalhao';
-import { AlertaErro } from '../components/CamposFormulario';
+import AppLayout from '../components/layouts/AppLayout.jsx';
+import EditorTalhao from '../components/gestaoTalhao/EditorTalhao.jsx';
+import { AlertaErro } from '../components/gerais/CamposFormulario.jsx';
 
-import { usePapeis } from '../context/PapelContext';
-import useDadosTalhao from '../hooks/useDadosTalhao';
+import { usePapeis } from '../context/PapelContext.jsx';
+import useDadosTalhao from '../hooks/useDadosTalhao.js';
 
 export default function EditarTalhao() {
     const { idHorta, idTalhao } = useParams();

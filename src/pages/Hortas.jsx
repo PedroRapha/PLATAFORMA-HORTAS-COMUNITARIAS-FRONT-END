@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import AppLayout from '../components/AppLayout.jsx';
+import AppLayout from '../components/layouts/AppLayout.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { listarHortas } from '../services/horta.service.js';
-import { classesInput, AlertaErro } from '../components/CamposFormulario.jsx';
-import { IconeMais, IconeMapaPin, IconePesquisa } from '../components/Icones.jsx';
+import { classesInput, AlertaErro } from '../components/gerais/CamposFormulario.jsx';
+import { IconeMais, IconeMapaPin, IconePesquisa } from '../components/gerais/Icones.jsx';
 
 // 2500 → "2 500 m²"
 const formatarArea = (area) => (area == null ? null : `${area.toLocaleString('pt-PT')} m²`);

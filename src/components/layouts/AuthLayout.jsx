@@ -2,7 +2,7 @@
 // Estrutura partilhada pelas páginas sem sessão (Login, Registo, Recuperação):
 // cabeçalho, painel verde à esquerda, área do formulário e rodapé.
 import { Link } from 'react-router-dom';
-import { IconeRebento, IconePessoa, IconePrancheta } from './Icones.jsx';
+import { IconeRebento, IconePessoa, IconePrancheta } from '../gerais/Icones.jsx';
 
 export default function AuthLayout({ pergunta, acao, children }) {
   // pergunta: texto ao lado do botão do cabeçalho (ex.: "Já tem conta?")

@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { usePapeis } from '../context/PapelContext.jsx';
-import PapelModal from './PapelModal.jsx';
+import { useAuth } from '../../context/AuthContext.jsx';
+import { usePapeis } from '../../context/PapelContext.jsx';
+import PapelModal from '../autenticacao/PapelModal.jsx';
 import {
   IconeRebento,
   IconePrancheta,
@@ -9,7 +10,7 @@ import {
   IconeSair,
   IconeFechar,
   IconeMapaPin,
-} from './Icones.jsx';
+} from '../gerais/Icones.jsx';
 
 // Ligações próprias de cada papel (pela abreviação, que não muda; o nome é só para mostrar)
 const LIGACOES_POR_PAPEL = {
@@ -32,7 +33,9 @@ const iniciais = (nome = '') => {
   return (primeira + ultima).toUpperCase();
 };
 
-export default function NavBar({ utilizador, aoSair, menuAberto, aoFechar }) {
+export default function NavBar({ menuAberto, aoFechar }) {
+  const { utilizador, terminarSessao: aoSair } = useAuth();
+  
   const navigate = useNavigate();
   const { perfilAtual, podeTrocarPerfil } = usePapeis();
   const [aTrocarPerfil, setATrocarPerfil] = useState(false);

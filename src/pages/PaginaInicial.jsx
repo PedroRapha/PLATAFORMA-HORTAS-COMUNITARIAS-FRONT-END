@@ -1,9 +1,9 @@
 // src/pages/PaginaInicial.jsx
 // Página inicial do Utilizador com Conta, depois do login.
 import { Link } from 'react-router-dom';
-import AppLayout from '../components/AppLayout.jsx';
+import AppLayout from '../components/layouts/AppLayout.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
-import { IconeInfo, IconeMais, IconePrancheta } from '../components/Icones.jsx';
+import { IconeInfo, IconeMais, IconePrancheta } from '../components/gerais/Icones.jsx';
 
 const passos = [
   {

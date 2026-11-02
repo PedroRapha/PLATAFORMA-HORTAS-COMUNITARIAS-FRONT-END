@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { obterGestor, retirarGestor } from '../services/horta.service.js';
+import { obterGestor, retirarGestor } from '../../services/horta.service.js';
 import ModalDefinirGestor from './ModalDefinirGestor.jsx';
-import { AlertaErro, AlertaSucesso } from './CamposFormulario.jsx';
+import { AlertaErro, AlertaSucesso } from '../gerais/CamposFormulario.jsx';
 
 // "Sofia Martins" → "SM"
 const iniciais = (nome = '') => {

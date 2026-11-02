@@ -1,4 +1,4 @@
-import { Campo, classesInput } from './CamposFormulario.jsx';
+import { Campo, classesInput } from '../gerais/CamposFormulario.jsx';
 
 // Nomes dos campos, iguais aos do model Horta e da validação do back-end
 export const CAMPOS_HORTA = [

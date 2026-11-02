@@ -1,7 +1,7 @@
-import { usePapeis } from '../context/PapelContext.jsx';
+import { usePapeis } from '../../context/PapelContext.jsx';
 import {
     IconeMenu,
-} from './Icones.jsx';
+} from '../gerais/Icones.jsx';
 
 export default function Header({ caminhoAtual, menuAberto, aoAbrirMenu }) {
     const { perfilAtual, papeis, aValidarPapeis, erroPapeis } = usePapeis();

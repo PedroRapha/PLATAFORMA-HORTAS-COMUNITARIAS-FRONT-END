@@ -13,7 +13,7 @@
 //   4. se a API responder 200, a página guarda o utilizador novo e volta ao modo de leitura.
 
 import { useState } from 'react';
-import AppLayout from '../components/AppLayout.jsx';
+import AppLayout from '../components/layouts/AppLayout.jsx';
 import { useAuth } from '../context/AuthContext.jsx'; 
 import { atualizarPerfil } from '../services/auth.service.js';
 import {
@@ -21,8 +21,8 @@ import {
   classesInput,
   AlertaErro,
   AlertaSucesso,
-} from '../components/CamposFormulario.jsx';
-import AlterarPalavraPasse from '../components/AlterarPalavraPasse.jsx';
+} from '../components/gerais/CamposFormulario.jsx';
+import AlterarPalavraPasse from '../components/autenticacao/AlterarPalavraPasse.jsx';
 
 /* ------------------------------------------------------------------
    Constantes e funções auxiliares (ficam fora do componente porque

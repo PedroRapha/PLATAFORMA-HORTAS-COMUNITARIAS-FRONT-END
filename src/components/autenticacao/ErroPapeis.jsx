@@ -1,5 +1,5 @@
-import { useAuth } from '../context/AuthContext';
-import { usePapeis } from '../context/PapelContext';
+import { useAuth } from '../../context/AuthContext';
+import { usePapeis } from '../../context/PapelContext';
 
 export default function ErroPapeis() {
     const { terminarSessao } = useAuth();

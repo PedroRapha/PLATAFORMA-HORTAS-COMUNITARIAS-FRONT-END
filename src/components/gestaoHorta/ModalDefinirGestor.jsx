@@ -3,9 +3,9 @@
 //   - fechar com a tecla Esc;
 //   - não deixar o Tab sair da janela (importante para quem usa teclado).
 import { useEffect, useRef, useState } from 'react';
-import { pesquisarUtilizadores, definirGestor } from '../services/horta.service.js';
-import { classesInput, AlertaErro } from './CamposFormulario.jsx';
-import { IconeFechar, IconePesquisa } from './Icones.jsx';
+import { pesquisarUtilizadores, definirGestor } from '../../services/horta.service.js';
+import { classesInput, AlertaErro } from '../gerais/CamposFormulario.jsx';
+import { IconeFechar, IconePesquisa } from '../gerais/Icones.jsx';
 
 export default function ModalDefinirGestor({ aberto, idHorta, gestorAtual, aoFechar, aoDefinir, aoSessaoExpirada }) {
   const dialogo = useRef(null); // referência ao elemento <dialog>
