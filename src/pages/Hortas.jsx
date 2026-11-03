@@ -4,10 +4,8 @@ import AppLayout from '../components/layouts/AppLayout.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { listarHortas } from '../services/horta.service.js';
 import { classesInput, AlertaErro } from '../components/gerais/CamposFormulario.jsx';
+import ImagemHorta from '../components/gestaoHorta/ImagemHorta.jsx';
 import { IconeMais, IconeMapaPin, IconePesquisa } from '../components/gerais/Icones.jsx';
-
-// 2500 → "2 500 m²"
-const formatarArea = (area) => (area == null ? null : `${area.toLocaleString('pt-PT')} m²`);
 
 export default function Hortas() {
   const { utilizador, terminarSessao } = useAuth();
@@ -119,26 +117,36 @@ export default function Hortas() {
           <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             {hortas.map((horta) => (
               <li key={horta.id}>
-                {/* O cartão inteiro é uma ligação para o detalhe */}
+                {/* O cartão inteiro é uma ligação para o detalhe.
+                    p-0 + overflow-hidden: a imagem encosta às bordas e segue os cantos arredondados */}
                 <Link
                   to={`/hortas/${horta.id}`}
-                  className="cartao flex h-full flex-col transition-colors hover:border-principal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-principal"
+                  className="cartao group flex h-full flex-col overflow-hidden p-0 transition-colors hover:border-principal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-principal"
                 >
-                  <div className="flex items-start gap-3">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-cartao bg-suave text-principal">
-                      <IconeMapaPin />
-                    </span>
-                    <div className="min-w-0">
-                      <h2 className="font-semibold leading-snug">{horta.nome}</h2>
-                      <p className="mt-1 text-apoio text-secundario">
-                        {horta.moradaLn1}, {horta.codPostal}
-                        {horta.codigoPostal?.localidade ? ` ${horta.codigoPostal.localidade}` : ''}
-                      </p>
+                  {/* 1. Imagem em cima (ou a imagem por defeito) */}
+                  <ImagemHorta fotoUrl={horta.fotoUrl} className="border-b border-contorno" />
+
+                  <div className="flex flex-1 flex-col p-5">
+                    <div className="flex items-start gap-2">
+                      <IconeMapaPin className="mt-0.5 shrink-0 text-principal" />
+                      <h2 className="font-semibold leading-snug group-hover:text-principal">{horta.nome}</h2>
                     </div>
+
+                    {/* 3. Rua */}
+                    <p className="mt-1 pl-6.5 text-apoio text-secundario">{horta.moradaLn1}</p>
+
+                    {/* 4. Gestor (ou o aviso de que não tem, útil para o Administrador) */}
+                    <p className="mt-auto pt-4 text-apoio">
+                      {horta.gestor ? (
+                        <>
+                          <span className="text-secundario">Gestor: </span>
+                          <span className="font-medium">{horta.gestor.nomeCompleto}</span>
+                        </>
+                      ) : (
+                        <span className="text-aviso">Sem Gestor atribuído</span>
+                      )}
+                    </p>
                   </div>
-                  {formatarArea(horta.areaTotal) && (
-                    <p className="mt-4 text-apoio text-secundario">Área: {formatarArea(horta.areaTotal)}</p>
-                  )}
                 </Link>
               </li>
             ))}

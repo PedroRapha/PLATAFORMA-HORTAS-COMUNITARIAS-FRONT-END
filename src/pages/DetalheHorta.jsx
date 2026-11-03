@@ -6,6 +6,7 @@ import FormularioHorta, {
   calcularAlteracoesHorta,
 } from '../components/gestaoHorta/FormularioHorta.jsx';
 import SeccaoGestor from '../components/gestaoHorta/SeccaoGestor.jsx';
+import SeccaoFotoHorta from '../components/gestaoHorta/SeccaoFotoHorta.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { usePapeis } from '../context/PapelContext.jsx';
 import { obterHorta, atualizarHorta } from '../services/horta.service.js';
@@ -237,7 +238,7 @@ export default function DetalheHorta() {
                         href={`https://www.openstreetmap.org/?mlat=${horta.latitude}&mlon=${horta.longitude}#map=17/${horta.latitude}/${horta.longitude}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="ml-2 font-semibold text-principal hover:underline"
+                        className="ml-2 font-semibold text-principal hover:underline ml-60"
                       >
                         Ver no mapa
                       </a>
@@ -254,17 +255,13 @@ export default function DetalheHorta() {
             )}
           </section>
 
-          {/* ============ Talhões da horta ============ */}
-          <section className="cartao mt-6">
-            <h2 className="titulo-seccao">Talhões</h2>
-
-            <Link
-              to={`/hortas/${horta.id}/talhoes`}
-              className="botao-secundario mt-6"
-            >
-              Ver talhões
-            </Link>
-          </section>
+          {/* ============ Foto da horta ============ */}
+          {/* Quando a foto muda, a secção devolve a horta atualizada e a página guarda-a */}
+          <SeccaoFotoHorta
+            horta={horta}
+            aoAtualizar={setHorta}
+            aoSessaoExpirada={terminarSessao}
+          />
 
           {/* ============ Gestor da horta ============ */}
           <SeccaoGestor

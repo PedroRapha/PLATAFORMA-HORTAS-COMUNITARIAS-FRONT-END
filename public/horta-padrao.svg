@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-label="Ilustração de uma horta comunitária">
+  <!-- Imagem por defeito das hortas da Colheita Ativa (ilustração original, formato 16:9) -->
+  <defs>
+    <linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eaf0e6"/>
+      <stop offset="1" stop-color="#f6f7f3"/>
+    </linearGradient>
+    <linearGradient id="terra" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8a6a4a"/>
+      <stop offset="1" stop-color="#6f5239"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Céu -->
+  <rect width="1600" height="900" fill="url(#ceu)"/>
+
+  <!-- Sol -->
+  <circle cx="1280" cy="190" r="80" fill="#f2d48a"/>
+
+  <!-- Colinas ao fundo -->
+  <path d="M0 470 C 250 380, 470 400, 700 450 S 1180 360, 1600 430 L1600 900 L0 900 Z" fill="#c9d8c1"/>
+  <path d="M0 540 C 300 470, 600 500, 900 530 S 1350 470, 1600 520 L1600 900 L0 900 Z" fill="#a9c29d"/>
+
+  <!-- Relva -->
+  <rect x="0" y="580" width="1600" height="320" fill="#8fb27f"/>
+
+  <!-- Canteiros (talhões) em perspetiva -->
+  <g>
+    <path d="M140 900 L420 610 L560 610 L380 900 Z" fill="url(#terra)"/>
+    <path d="M520 900 L640 610 L780 610 L760 900 Z" fill="url(#terra)"/>
+    <path d="M900 900 L860 610 L1000 610 L1140 900 Z" fill="url(#terra)"/>
+    <path d="M1280 900 L1080 610 L1220 610 L1520 900 Z" fill="url(#terra)"/>
+  </g>
+
+  <!-- Plantas: folhas simples em fila, maiores à frente -->
+  <g fill="#356548">
+    <!-- canteiro 1 -->
+    <ellipse cx="468" cy="640" rx="14" ry="9"/>
+    <ellipse cx="430" cy="700" rx="20" ry="13"/>
+    <ellipse cx="386" cy="770" rx="27" ry="17"/>
+    <ellipse cx="334" cy="850" rx="34" ry="22"/>
+    <!-- canteiro 2 -->
+    <ellipse cx="708" cy="640" rx="14" ry="9"/>
+    <ellipse cx="702" cy="700" rx="20" ry="13"/>
+    <ellipse cx="694" cy="770" rx="27" ry="17"/>
+    <ellipse cx="684" cy="850" rx="34" ry="22"/>
+    <!-- canteiro 3 -->
+    <ellipse cx="932" cy="640" rx="14" ry="9"/>
+    <ellipse cx="948" cy="700" rx="20" ry="13"/>
+    <ellipse cx="968" cy="770" rx="27" ry="17"/>
+    <ellipse cx="992" cy="850" rx="34" ry="22"/>
+    <!-- canteiro 4 -->
+    <ellipse cx="1152" cy="640" rx="14" ry="9"/>
+    <ellipse cx="1196" cy="700" rx="20" ry="13"/>
+    <ellipse cx="1252" cy="770" rx="27" ry="17"/>
+    <ellipse cx="1318" cy="850" rx="34" ry="22"/>
+  </g>
+
+  <!-- Rebento (o símbolo da Colheita Ativa), ao centro -->
+  <g transform="translate(800 330)" fill="none" stroke="#356548" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M0 150 V 30"/>
+    <path d="M0 30 C 0 -40, 50 -90, 110 -90 C 110 -20, 60 30, 0 30 Z" fill="#eaf0e6"/>
+    <path d="M0 60 C 0 10, -40 -30, -90 -30 C -90 20, -50 60, 0 60 Z" fill="#eaf0e6"/>
+  </g>
+</svg>

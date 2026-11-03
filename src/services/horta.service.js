@@ -58,3 +58,37 @@ export const pesquisarUtilizadores = (pesquisa) =>
     params: { pesquisa },
     headers: comToken(),
   });
+
+  /* ---------- Foto da horta (Cloudinary) ---------- */
+
+// 1. Pede ao NOSSO back-end a assinatura para enviar uma foto desta horta
+//    → { dados: { assinatura: { timestamp, folder, allowed_formats, signature, apiKey, cloudName } } }
+export const obterAssinaturaFoto = (idHorta) =>
+  pedido(`/horta/${idHorta}/foto/assinatura`, { 
+    method: 'POST', 
+    headers: comToken() 
+  });
+
+// 2. Envia a imagem DIRETAMENTE para o Cloudinary, com a assinatura.
+//    Usa o fetch (e não o "pedido"), porque o endereço é do Cloudinary e não da nossa API,
+//    e porque NÃO pode levar o nosso token (o Cloudinary não precisa dele, e não o deve ver).
+//    Devolve { ok, corpo }, onde corpo tem secure_url e public_id.
+export const enviarFotoCloudinary = async (ficheiro, assinatura) => {
+  const formulario = new FormData();
+  formulario.append('file', ficheiro);
+  formulario.append('api_key', assinatura.apiKey);
+  formulario.append('timestamp', assinatura.timestamp);
+  formulario.append('signature', assinatura.signature);
+  // Têm de ser EXATAMENTE os valores assinados, senão o Cloudinary recusa o envio
+  formulario.append('folder', assinatura.folder);
+  formulario.append('allowed_formats', assinatura.allowed_formats);
+
+  const resposta = await fetch(
+    `https://api.cloudinary.com/v1_1/${assinatura.cloudName}/image/upload`,
+    { method: 'POST', body: formulario }, // sem Content-Type: o browser trata dele com o FormData
+  );
+
+  const corpo = await resposta.json().catch(() => ({}));
+  return { ok: resposta.ok, corpo };
+};
+
