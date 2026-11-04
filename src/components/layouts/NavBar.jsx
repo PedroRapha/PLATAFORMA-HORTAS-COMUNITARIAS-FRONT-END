@@ -1,8 +1,8 @@
-import { useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext.jsx';
-import { usePapeis } from '../../context/PapelContext.jsx';
-import PapelModal from '../autenticacao/PapelModal.jsx';
+import { useState } from "react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext.jsx";
+import { usePapeis } from "../../context/PapelContext.jsx";
+import PapelModal from "../autenticacao/PapelModal.jsx";
 import {
   IconeRebento,
   IconePrancheta,
@@ -10,52 +10,77 @@ import {
   IconeSair,
   IconeFechar,
   IconeMapaPin,
-} from '../gerais/Icones.jsx';
-
-// Ligações próprias de cada papel (pela abreviação, que não muda; o nome é só para mostrar)
-const LIGACOES_POR_PAPEL = {
-  ADM: [{ para: '/hortas', texto: 'Hortas', Icone: IconeMapaPin }],
-  GES: [{ para: '/hortas', texto: 'As minhas hortas', Icone: IconeMapaPin }],
-};
-
-// Ligações de quem não tem nenhum dos papéis acima
-const LIGACOES_BASE = [{ para: '/painel', texto: 'Candidaturas', Icone: IconePrancheta }];
-
-// A "Conta" aparece sempre, em último
-const LIGACAO_CONTA = { para: '/conta', texto: 'Conta', Icone: IconePessoa };
+} from "../gerais/Icones.jsx";
 
 // "Sofia Martins" → "SM"
-const iniciais = (nome = '') => {
+const iniciais = (nome = "") => {
   const partes = nome.trim().split(/\s+/).filter(Boolean);
-  if (partes.length === 0) return '?';
+  if (partes.length === 0) return "?";
   const primeira = partes[0][0];
-  const ultima = partes.length > 1 ? partes[partes.length - 1][0] : '';
+  const ultima = partes.length > 1 ? partes[partes.length - 1][0] : "";
   return (primeira + ultima).toUpperCase();
 };
 
+// Ligações do Administrador (fixas: são iguais para todos os Administradores)
+const ligacoesAdmin = [
+  { para: "/hortas", texto: "Hortas", Icone: IconeMapaPin },
+];
+
+// Ligações de TODOS os perfis (ações comuns do Utilizador com Conta)
+const LIGACOES_COMUNS = [
+  { para: "/painel", texto: "Candidaturas", Icone: IconePrancheta },
+  { para: "/conta", texto: "Conta", Icone: IconePessoa },
+];
+
 export default function NavBar({ menuAberto, aoFechar }) {
   const { utilizador, terminarSessao: aoSair } = useAuth();
-  
+
   const navigate = useNavigate();
   const { perfilAtual, podeTrocarPerfil } = usePapeis();
   const [aTrocarPerfil, setATrocarPerfil] = useState(false);
 
-  const nome = utilizador?.nomeCompleto ?? '';
+  const nome = utilizador?.nomeCompleto ?? "";
 
-  // As ligações do perfil atual (ou as de base) + Conta
   const abreviacao = perfilAtual?.papel?.abreviacao;
-  const ligacoes = [...(LIGACOES_POR_PAPEL[abreviacao] ?? LIGACOES_BASE), LIGACAO_CONTA];
+
+  // O Gestor vai diretamente à horta do perfil escolhido
+  const ligacoesGestor = perfilAtual?.horta?.id
+    ? [
+        {
+          para: `/hortas/${perfilAtual.horta.id}/talhoes`,
+          texto: "A minha horta",
+          Icone: IconeMapaPin,
+        },
+      ]
+    : [];
+
+  // As ligações próprias do perfil escolhido (os outros perfis não têm)
+  const ligacoesDoPerfil =
+    abreviacao === "ADM"
+      ? ligacoesAdmin
+      : abreviacao === "GES"
+        ? ligacoesGestor
+        : [];
+
+  // As do perfil, seguidas das comuns a todos
+  const ligacoes = [...ligacoesDoPerfil, ...LIGACOES_COMUNS];
 
   return (
     <>
       <aside
         className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-contorno bg-superficie px-5 pt-7.5 pb-6 transition-transform duration-200 lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:w-60 lg:translate-x-0 ${
-          menuAberto ? 'visible translate-x-0' : 'invisible -translate-x-full lg:visible'
+          menuAberto
+            ? "visible translate-x-0"
+            : "invisible -translate-x-full lg:visible"
         }`}
         aria-label="Menu principal"
       >
         <div className="flex items-center justify-between px-1">
-          <Link to="/painel" onClick={aoFechar} className="flex items-center gap-3">
+          <Link
+            to="/painel"
+            onClick={aoFechar}
+            className="flex items-center gap-3"
+          >
             <span className="flex h-9 w-9 items-center justify-center rounded-cartao bg-suave text-principal">
               <IconeRebento />
             </span>
@@ -73,26 +98,32 @@ export default function NavBar({ menuAberto, aoFechar }) {
 
         {/* Perfil atual (com troca, se houver mais de um) */}
         <div className="mt-8 px-1">
-          <p className="text-apoio font-medium uppercase tracking-wide text-secundario">Perfil</p>
+          <p className="text-apoio font-medium uppercase tracking-wide text-secundario">
+            Perfil
+          </p>
           <button
             type="button"
             disabled={!podeTrocarPerfil}
-            aria-haspopup={podeTrocarPerfil ? 'dialog' : undefined}
+            aria-haspopup={podeTrocarPerfil ? "dialog" : undefined}
             onClick={() => {
               if (!podeTrocarPerfil) return;
               aoFechar();
               setATrocarPerfil(true);
             }}
             className={`mt-3 flex w-full items-center justify-between rounded-cartao border border-contorno bg-fundo p-3 text-left ${
-              podeTrocarPerfil ? 'cursor-pointer hover:bg-suave' : 'cursor-default'
+              podeTrocarPerfil
+                ? "cursor-pointer hover:bg-suave"
+                : "cursor-default"
             }`}
           >
             <span>
               <span className="block text-sm font-semibold">
-                {perfilAtual?.papel?.nome ?? 'Utilizador com Conta'}
+                {perfilAtual?.papel?.nome ?? "Utilizador com Conta"}
               </span>
               {perfilAtual?.horta?.nome && (
-                <span className="mt-1 block text-apoio text-secundario">{perfilAtual.horta.nome}</span>
+                <span className="mt-1 block text-apoio text-secundario">
+                  {perfilAtual.horta.nome}
+                </span>
               )}
             </span>
             {podeTrocarPerfil && <span aria-hidden="true">▾</span>}
@@ -109,7 +140,9 @@ export default function NavBar({ menuAberto, aoFechar }) {
               onClick={aoFechar}
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-controle px-3 py-2.5 text-sm transition-colors ${
-                  isActive ? 'bg-suave font-semibold text-principal' : 'text-texto hover:bg-suave'
+                  isActive
+                    ? "bg-suave font-semibold text-principal"
+                    : "text-texto hover:bg-suave"
                 }`
               }
             >
@@ -126,8 +159,12 @@ export default function NavBar({ menuAberto, aoFechar }) {
               {iniciais(nome)}
             </span>
             <span className="min-w-0 leading-tight">
-              <span className="block truncate text-sm font-semibold">{nome}</span>
-              <span className="text-apoio text-secundario">Sessão iniciada</span>
+              <span className="block truncate text-sm font-semibold">
+                {nome}
+              </span>
+              <span className="text-apoio text-secundario">
+                Sessão iniciada
+              </span>
             </span>
           </div>
           <button
@@ -146,7 +183,7 @@ export default function NavBar({ menuAberto, aoFechar }) {
         aoFechar={() => setATrocarPerfil(false)}
         aoConfirmar={() => {
           setATrocarPerfil(false);
-          navigate('/painel', { replace: true });
+          navigate("/painel", { replace: true });
         }}
       />
     </>

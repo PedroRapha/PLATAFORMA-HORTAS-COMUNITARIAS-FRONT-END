@@ -1,32 +1,29 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import AppLayout from '../components/layouts/AppLayout.jsx';
-import { useAuth } from '../context/AuthContext.jsx';
-import { usePapeis } from '../context/PapelContext.jsx';
-import { listarHortas } from '../services/horta.service.js';
-import { classesInput, AlertaErro } from '../components/gerais/CamposFormulario.jsx';
-import ImagemHorta from '../components/gestaoHorta/ImagemHorta.jsx';
-import { IconeMais, IconeMapaPin, IconePesquisa } from '../components/gerais/Icones.jsx';
+import { useEffect, useState } from "react";
+import { Link, Navigate } from "react-router-dom";
+import AppLayout from "../components/layouts/AppLayout.jsx";
+import { useAuth } from "../context/AuthContext.jsx";
+import { usePapeis } from "../context/PapelContext.jsx";
+import { listarHortas } from "../services/horta.service.js";
+import {
+  classesInput,
+  AlertaErro,
+} from "../components/gerais/CamposFormulario.jsx";
+import ImagemHorta from "../components/gestaoHorta/ImagemHorta.jsx";
+import {
+  IconeMais,
+  IconeMapaPin,
+  IconePesquisa,
+} from "../components/gerais/Icones.jsx";
 
 export default function Hortas() {
   const { utilizador, terminarSessao } = useAuth();
-  const { perfilAtual } = usePapeis();
+  const { perfilAtual, aValidarPapeis } = usePapeis();
 
-  const [pesquisa, setPesquisa] = useState('');
+  const [pesquisa, setPesquisa] = useState("");
   const [hortas, setHortas] = useState([]);
   const [podeCriar, setPodeCriar] = useState(false);
   const [aCarregar, setACarregar] = useState(true);
-  const [erro, setErro] = useState('');
-
-  const eGestor = perfilAtual?.papel?.abreviacao === 'GES';
-  const eAdministrador = perfilAtual?.papel?.abreviacao === 'ADM';
-
-  const hortasVisiveis = eGestor
-    ? hortas.filter((h) => h.id === perfilAtual.horta?.id)
-    : hortas;
-
-  // "Registar horta" só aparece no perfil de Administrador
-  const mostrarRegistar = podeCriar && eAdministrador;
+  const [erro, setErro] = useState("");
 
   // ---- Carregar a lista (e voltar a carregar quando a pesquisa muda) ----
   useEffect(() => {
@@ -45,14 +42,17 @@ export default function Hortas() {
         if (ok) {
           setHortas(corpo.dados.hortas);
           setPodeCriar(corpo.dados.podeCriarHortas);
-          setErro('');
+          setErro("");
         } else if (status === 401) {
           terminarSessao();
         } else {
-          setErro(corpo.mensagem ?? 'Não foi possível carregar as hortas.');
+          setErro(corpo.mensagem ?? "Não foi possível carregar as hortas.");
         }
       } catch {
-        if (ativo) setErro('Não foi possível ligar ao servidor. Verifique a sua ligação.');
+        if (ativo)
+          setErro(
+            "Não foi possível ligar ao servidor. Verifique a sua ligação.",
+          );
       } finally {
         if (ativo) setACarregar(false);
       }
@@ -64,19 +64,40 @@ export default function Hortas() {
     };
   }, [pesquisa, terminarSessao]);
 
+  const abreviacao = perfilAtual?.papel?.abreviacao;
+
+  console.log('Hortas →', { aValidarPapeis, abreviacao, perfilAtual });
+
+  if (aValidarPapeis) {
+    return (
+      <AppLayout caminhoAtual="Hortas" utilizador={utilizador} aoSair={terminarSessao}>
+        <p className="text-sm text-secundario">A carregar…</p>
+      </AppLayout>
+    );
+  }
+
+    // Enquanto os papéis carregam, ainda não se sabe o perfil: não redireciona já
+    if (!aValidarPapeis && abreviacao !== "ADM") {
+      // O Gestor vai para a sua horta; os outros, para o painel
+      const destino = abreviacao === "GES" && perfilAtual.horta?.id? `/hortas/${perfilAtual.horta.id}/talhoes`: "/painel";
+      return <Navigate to={destino} replace />;
+    }
+
   return (
-    <AppLayout caminhoAtual="Hortas" utilizador={utilizador} aoSair={terminarSessao}>
+    <AppLayout
+      caminhoAtual="Hortas"
+      utilizador={utilizador}
+      aoSair={terminarSessao}
+    >
       {/* Título + botão "Registar horta" (só para quem tem a permissão horta:criar) */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="titulo-pagina sm:text-3xl">Hortas</h1>
           <p className="mt-2 text-sm text-secundario sm:text-base">
-            {mostrarRegistar
-              ? 'Consulte, registe e configure as hortas comunitárias da plataforma.'
-              : 'Consulte e atualize as hortas que gere.'}
+            Consulte, registe e configure as hortas comunitárias da plataforma.
           </p>
         </div>
-        {mostrarRegistar && (
+        {podeCriar && (
           <Link to="/hortas/nova" className="botao-principal">
             <IconeMais tamanho={16} />
             Registar horta
@@ -106,19 +127,19 @@ export default function Hortas() {
 
       {/* aria-live: os leitores de ecrã anunciam quando a lista muda */}
       <div className="mt-6" aria-live="polite">
-        {aCarregar && hortasVisiveis.length === 0 ? (
+        {aCarregar && hortas.length === 0 ? (
           <p className="text-sm text-secundario">A carregar as hortas…</p>
-        ) : hortasVisiveis.length === 0 && !erro ? (
+        ) : hortas.length === 0 && !erro ? (
           /* Lista vazia: a mensagem depende do motivo */
           <section className="cartao text-center">
             <p className="font-semibold">
               {pesquisa
                 ? `Nenhuma horta corresponde a "${pesquisa}".`
-                : mostrarRegistar
-                  ? 'Ainda não há hortas registadas.'
-                  : 'Não tem hortas associadas.'}
+                : podeCriar
+                  ? "Ainda não há hortas registadas."
+                  : "Não tem hortas associadas."}
             </p>
-            {!pesquisa && mostrarRegistar && (
+            {!pesquisa && podeCriar && (
               <Link to="/hortas/nova" className="botao-principal mt-4">
                 Registar a primeira horta
               </Link>
@@ -127,32 +148,41 @@ export default function Hortas() {
         ) : (
           /* Uma coluna no telemóvel, duas a partir de "md", três a partir de "xl" */
           <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {hortasVisiveis.map((horta) => (
+            {hortas.map((horta) => (
               <li key={horta.id}>
                 {/* O cartão inteiro é uma ligação para o detalhe.
                     p-0 + overflow-hidden: a imagem encosta às bordas e segue os cantos arredondados */}
                 <Link
-                  to={`/hortas/${horta.id}`}
+                  to={`/hortas/${horta.id}/talhoes`}
                   className="cartao group flex h-full flex-col overflow-hidden p-0 transition-colors hover:border-principal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-principal"
                 >
                   {/* 1. Imagem em cima (ou a imagem por defeito) */}
-                  <ImagemHorta fotoUrl={horta.fotoUrl} className="border-b border-contorno" />
+                  <ImagemHorta
+                    fotoUrl={horta.fotoUrl}
+                    className="border-b border-contorno"
+                  />
 
                   <div className="flex flex-1 flex-col p-5">
                     <div className="flex items-start gap-2">
                       <IconeMapaPin className="mt-0.5 shrink-0 text-principal" />
-                      <h2 className="font-semibold leading-snug group-hover:text-principal">{horta.nome}</h2>
+                      <h2 className="font-semibold leading-snug group-hover:text-principal">
+                        {horta.nome}
+                      </h2>
                     </div>
 
                     {/* 3. Rua */}
-                    <p className="mt-1 pl-6.5 text-apoio text-secundario">{horta.moradaLn1}</p>
+                    <p className="mt-1 pl-6.5 text-apoio text-secundario">
+                      {horta.moradaLn1}
+                    </p>
 
                     {/* 4. Gestor (ou o aviso de que não tem, útil para o Administrador) */}
                     <p className="mt-auto pt-4 text-apoio">
                       {horta.gestor ? (
                         <>
                           <span className="text-secundario">Gestor: </span>
-                          <span className="font-medium">{horta.gestor.nomeCompleto}</span>
+                          <span className="font-medium">
+                            {horta.gestor.nomeCompleto}
+                          </span>
                         </>
                       ) : (
                         <span className="text-aviso">Sem Gestor atribuído</span>
