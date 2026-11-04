@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import AppLayout from '../components/layouts/AppLayout.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
+import { usePapeis } from '../context/PapelContext.jsx';
 import { listarHortas } from '../services/horta.service.js';
 import { classesInput, AlertaErro } from '../components/gerais/CamposFormulario.jsx';
 import ImagemHorta from '../components/gestaoHorta/ImagemHorta.jsx';
@@ -9,12 +10,23 @@ import { IconeMais, IconeMapaPin, IconePesquisa } from '../components/gerais/Ico
 
 export default function Hortas() {
   const { utilizador, terminarSessao } = useAuth();
+  const { perfilAtual } = usePapeis();
 
   const [pesquisa, setPesquisa] = useState('');
   const [hortas, setHortas] = useState([]);
   const [podeCriar, setPodeCriar] = useState(false);
   const [aCarregar, setACarregar] = useState(true);
   const [erro, setErro] = useState('');
+
+  const eGestor = perfilAtual?.papel?.abreviacao === 'GES';
+  const eAdministrador = perfilAtual?.papel?.abreviacao === 'ADM';
+
+  const hortasVisiveis = eGestor
+    ? hortas.filter((h) => h.id === perfilAtual.horta?.id)
+    : hortas;
+
+  // "Registar horta" só aparece no perfil de Administrador
+  const mostrarRegistar = podeCriar && eAdministrador;
 
   // ---- Carregar a lista (e voltar a carregar quando a pesquisa muda) ----
   useEffect(() => {
@@ -59,12 +71,12 @@ export default function Hortas() {
         <div>
           <h1 className="titulo-pagina sm:text-3xl">Hortas</h1>
           <p className="mt-2 text-sm text-secundario sm:text-base">
-            {podeCriar
+            {mostrarRegistar
               ? 'Consulte, registe e configure as hortas comunitárias da plataforma.'
               : 'Consulte e atualize as hortas que gere.'}
           </p>
         </div>
-        {podeCriar && (
+        {mostrarRegistar && (
           <Link to="/hortas/nova" className="botao-principal">
             <IconeMais tamanho={16} />
             Registar horta
@@ -94,19 +106,19 @@ export default function Hortas() {
 
       {/* aria-live: os leitores de ecrã anunciam quando a lista muda */}
       <div className="mt-6" aria-live="polite">
-        {aCarregar && hortas.length === 0 ? (
+        {aCarregar && hortasVisiveis.length === 0 ? (
           <p className="text-sm text-secundario">A carregar as hortas…</p>
-        ) : hortas.length === 0 && !erro ? (
+        ) : hortasVisiveis.length === 0 && !erro ? (
           /* Lista vazia: a mensagem depende do motivo */
           <section className="cartao text-center">
             <p className="font-semibold">
               {pesquisa
                 ? `Nenhuma horta corresponde a "${pesquisa}".`
-                : podeCriar
+                : mostrarRegistar
                   ? 'Ainda não há hortas registadas.'
                   : 'Não tem hortas associadas.'}
             </p>
-            {!pesquisa && podeCriar && (
+            {!pesquisa && mostrarRegistar && (
               <Link to="/hortas/nova" className="botao-principal mt-4">
                 Registar a primeira horta
               </Link>
@@ -115,7 +127,7 @@ export default function Hortas() {
         ) : (
           /* Uma coluna no telemóvel, duas a partir de "md", três a partir de "xl" */
           <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {hortas.map((horta) => (
+            {hortasVisiveis.map((horta) => (
               <li key={horta.id}>
                 {/* O cartão inteiro é uma ligação para o detalhe.
                     p-0 + overflow-hidden: a imagem encosta às bordas e segue os cantos arredondados */}

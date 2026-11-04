@@ -238,7 +238,7 @@ export default function DetalheHorta() {
                         href={`https://www.openstreetmap.org/?mlat=${horta.latitude}&mlon=${horta.longitude}#map=17/${horta.latitude}/${horta.longitude}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="ml-2 font-semibold text-principal hover:underline ml-60"
+                        className="ml-2 font-semibold text-principal hover:underline"
                       >
                         Ver no mapa
                       </a>
