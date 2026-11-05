@@ -28,7 +28,7 @@ const ligacoesAdmin = [
 
 // Ligações de TODOS os perfis (ações comuns do Utilizador com Conta)
 const LIGACOES_COMUNS = [
-  { para: "/painel", texto: "Candidaturas", Icone: IconePrancheta },
+  { para: "/candidaturas", texto: "Candidaturas", Icone: IconePrancheta },
   { para: "/conta", texto: "Conta", Icone: IconePessoa },
 ];
 

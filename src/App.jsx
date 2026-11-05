@@ -16,6 +16,9 @@ import TalhoesHorta from "./pages/TalhoesHorta.jsx";
 import NovoTalhao from "./pages/NovoTalhao.jsx";
 import DetalheTalhao from "./pages/DetalhesTalhao.jsx";
 import EditarTalhao from "./pages/EditarTalhao.jsx";
+import DetalheCandidatura from "./pages/DetalheCandidatura.jsx";
+import MinhasCandidaturas from "./pages/MinhasCandidaturas.jsx";
+import SubmeterCandidatura from "./pages/SubmeterCandidatura.jsx";
 
 export default function App() {
   return (
@@ -110,6 +113,31 @@ export default function App() {
               element={
                 <RotaProtegida>
                   <EditarTalhao />
+                </RotaProtegida>
+              }
+            />
+
+            <Route
+              path="/candidaturas"
+              element={
+                <RotaProtegida>
+                  <MinhasCandidaturas />
+                </RotaProtegida>
+              }
+            />
+            <Route
+              path="/candidaturas/nova"
+              element={
+                <RotaProtegida>
+                  <SubmeterCandidatura />
+                </RotaProtegida>
+              }
+            />
+            <Route
+              path="/candidaturas/:idCandidatura"
+              element={
+                <RotaProtegida>
+                  <DetalheCandidatura />
                 </RotaProtegida>
               }
             />
