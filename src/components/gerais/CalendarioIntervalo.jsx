@@ -1,0 +1,144 @@
+import { useState } from 'react';
+
+const diasSemana = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
+const formatoMes = new Intl.DateTimeFormat('pt-PT', {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+});
+
+const formatoDia = new Intl.DateTimeFormat('pt-PT', {
+    dateStyle: 'full',
+    timeZone: 'UTC',
+});
+
+const dataUTC = (ano, mes, dia) => new Date(Date.UTC(ano, mes, dia));
+
+export default function CalendarioIntervalo({
+    inicio,
+    fim,
+    hoje,
+    aoSelecionar,
+    desativado,
+}) {
+    const [mes, setMes] = useState(() =>
+        new Date(`${inicio || hoje}T00:00:00.000Z`),
+    );
+    const [diaEmPrevisao, setDiaEmPrevisao] = useState('');
+
+    const ano = mes.getUTCFullYear();
+    const numeroMes = mes.getUTCMonth();
+    const primeiroDia = dataUTC(ano, numeroMes, 1);
+    const espacos = (primeiroDia.getUTCDay() + 6) % 7;
+    const totalDias = dataUTC(ano, numeroMes +1, 0).getUTCDate();
+
+    const aEscolherFim = Boolean(inicio && !fim);
+    const fimEmPrevisao = aEscolherFim && diaEmPrevisao >= inicio
+        ? diaEmPrevisao
+        : '';
+    const limite = fim || fimEmPrevisao;
+
+    const escolherDia = (dia) => {
+        if (aEscolherFim && dia >= inicio) {
+            aoSelecionar(inicio, dia);
+        } else {
+            aoSelecionar(dia, '');
+        }
+        setDiaEmPrevisao('');
+    };
+
+    const mudarMes = (passo) => {
+        setMes(dataUTC(ano, numeroMes + passo, 1));
+        setDiaEmPrevisao('');
+    };
+
+    return (
+        <fieldset disabled={desativado} className="max-w-sm">
+            <legend className="titulo-seccao">Período</legend>
+
+            <p className="mt-2 text-apoio text-secundario" aria-live="polite">
+                {aEscolherFim
+                    ? 'Selecione o último dia de bloqueio.'
+                    : 'Selecione o primeiro dia de bloqueio.'}
+            </p>
+
+            <div className="mt-3 rounded-controle border border-contorno bg-superficie p-3">
+                <div className="mb-2 flex items-center justify-between gap-2">
+                    <button
+                        type="button"
+                        aria-label="Mês anterior"
+                        className="botao-secundario"
+                        onClick={() => mudarMes(-1)}
+                    >
+                        ‹
+                    </button>
+
+                    <span className="font-semibold capitalize" aria-live="polite">
+                        {formatoMes.format(mes)}
+                    </span>
+
+                    <button
+                        type="button"
+                        aria-label="Mês seguinte"
+                        className="botao-secundario"
+                        onClick={() => mudarMes(1)}
+                    >
+                        ›
+                    </button>
+                </div>
+
+                <div
+                    className="grid grid-cols-7 gay-y-1 text-center"
+                    onMouseLeave={() => setDiaEmPrevisao('')}
+                >
+                    {diasSemana.map((dia) => (
+                        <span key={dia} className="text-apoio text-secundario">
+                            {dia}
+                        </span>
+                    ))}
+                    
+                    {Array.from({ length: espacos }, (_, i) => (
+                        <span key={`espaco-${i}`} aria-hidden="true" />
+                    ))}
+
+                    {Array.from({ length: totalDias }, (_, i) => {
+                        const data = dataUTC(ano, numeroMes, i + 1);
+                        const dia = data.toISOString().slice(0,10);
+                        const extremo = dia === inicio || dia === fim;
+                        const selecionado = extremo || Boolean(fim && dia >= inicio && dia <= fim);
+                        const noIntervalo = Boolean( limite && dia >= inicio && dia <= limite);
+
+                        const cor = extremo
+                            ? 'bg-principal text-sobre-principal'
+                            : noIntervalo
+                                ? 'bg-suave text-principal'
+                                : 'hover:bg-suave';
+                        return (
+                            <button
+                                key={dia}
+                                type="button"
+                                aria-label={formatoDia.format(data)}
+                                aria-pressed={selecionado}
+                                aria-current={dia === hoje ? 'date' : undefined}
+                                className={`min-h-10 text-sm focus-visible:outline-2
+                                    focus-visible:outline-principal ${cor}
+                                    ${extremo ? 'rounded-controle font-semibold' : ''}`}
+                                    onMouseEnter={() => setDiaEmPrevisao(dia)}
+                                    onFocus={() => setDiaEmPrevisao(dia)}
+                                    onBlur={() => setDiaEmPrevisao('')}
+                                    onClick={() => escolherDia(dia)}
+                            >
+                                {i + 1}
+                            </button>
+                        );
+                    })}
+                </div>
+            </div>
+
+            <p className="mt-2 text-apoio text-secundario" aria-live="polite">
+                Início: {inicio || '-'} · Fim: {fim || '-'}
+            </p>
+        </fieldset>
+    );
+}
