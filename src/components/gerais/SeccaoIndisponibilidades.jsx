@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import CalendarioIntervalo from "./CalendarioIntervalo.jsx";
 import {
@@ -37,7 +37,7 @@ export default function SeccaoIndisponibilidades({
     aoSessaoExpirada,
 }) {
     const [indisponibilidades, setIndisponibilidades] = useState([]);
-    const [filtro, setFiltro] = useState('Todas');
+    const [filtro, setFiltro] = useState('Em vigor e agendadas');
     const [formulario, setFormulario] = useState(null);
     const [idACancelar, setIdACancelar] = useState(null);
     const [aCarregar, setACarregar] = useState(true);
@@ -46,6 +46,35 @@ export default function SeccaoIndisponibilidades({
     const [erroAcao, setErroAcao] = useState('');
     const [mensagem, setMensagem] = useState('');
     const [tentativa, setTentativa] = useState(0);
+
+    const dialogo = useRef(null);
+
+    const modalAberto = formulario !== null;
+
+    const fecharFormulario = () => {
+        if (aGuardar) return;
+
+        setFormulario(null);
+        setErroAcao('');
+    };
+
+    useEffect(() => {
+        if (!modalAberto) return;
+
+        const elemento = dialogo.current;
+        if (!elemento) return;
+
+        const overflowAnterior = document.body.style.overflow;
+
+        elemento.showModal();
+        document.body.style.overflow = 'hidden';
+
+        return () => {
+            if (elemento.open) elemento.close();
+
+            document.body.style.overflow = overflowAnterior;
+        };
+    }, [modalAberto]);
 
     useEffect(() => {
         let aceitarResposta = true;
@@ -85,7 +114,9 @@ export default function SeccaoIndisponibilidades({
         .map((item) => ({ ...item, estado: obterEstado(item, hoje) }))
         .filter(({ estado }) => {
             if (filtro === 'Todas') return true;
-            if (filtro === 'Histórico') return estado === 'Terminada' || estado === 'Cancelada';
+
+            if (filtro === 'Em vigor e agendadas') return estado === 'Em vigor' || estado === 'Agendada';
+
             return estado === filtro;
         })
         .sort((a, b) => a.dataInicio.localeCompare(b.dataInicio));
@@ -133,7 +164,6 @@ export default function SeccaoIndisponibilidades({
             ]);
             setFormulario(null);
             setIdACancelar(null);
-            setFiltro('Todas');
             setMensagem(textoSucesso);
         } catch {
             setErroAcao('Não foi possível ligar ao servidor.');
@@ -177,10 +207,10 @@ export default function SeccaoIndisponibilidades({
                     Indisponibilidades
                 </h2>
 
-                {!aCarregar && !erroLista && !formulario && (
+                {!aCarregar && !erroLista && (
                     <button
                         type="button"
-                        className="botao-principal"
+                        className="botao-secundario"
                         disabled={aGuardar}
                         onClick={() => abrirFormulario()}
                     >
@@ -212,65 +242,87 @@ export default function SeccaoIndisponibilidades({
                 </button>
             )}
 
-            {formulario && (
-                <form onSubmit={guardar} className="mt-6 space-y-4">
-                    <h3 className="font-semibold">
-                        {aEditar ? 'Editar indisponibilidade' : 'Nova indisponibilidade'}
-                    </h3>
+            <dialog
+                ref={dialogo}
+                aria-labelledby="titulo-modal-indisponibilidade"
+                className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-cartao border border-contorno bg-superficie p-6 text-texto backdrop:bg-sobreposicao/30"
+                onCancel={(evento) => {
+                    evento.preventDefault();
+                    fecharFormulario();
+                }}
+            >
+                {formulario && (
+                    <form onSubmit={guardar} className="space-y-6">
+                        <div>
+                            <h2
+                                id="titulo-modal-indisponibilidade"
+                                className="titulo-seccao"
+                            >
+                                {aEditar
+                                    ? 'Editar indisponibilidade'
+                                    : 'Registar indisponibilidade'}
+                            </h2>
+                            <p className="mt-2 text-sm text-secundario">
+                                Selecione o período e indique o motivo.
+                            </p>
+                        </div>
 
-                    <CalendarioIntervalo
-                        key={formulario.id ?? 'novo'}
-                        inicio={formulario.dataInicio}
-                        fim={formulario.dataFim}
-                        hoje={hoje}
-                        desativado={aGuardar}
-                        aoSelecionar={(dataInicio, dataFim) =>
-                            setFormulario((anterior) => ({
-                                ...anterior,
-                                dataInicio,
-                                dataFim,
-                            }))
-                        }
-                    />
-
-                    <Campo id="motivo-indisponibilidade" label="Motivo">
-                        <textarea
-                            id="motivo-indisponibilidade"
-                            className={classesInput()}
-                            value={formulario.motivo}
-                            disabled={aGuardar}
-                            onChange={(evento) => {
-                                const motivo = evento.target.value;
-                                setFormulario((anterior) => ({ ...anterior, motivo }));
-                            }}
+                        <CalendarioIntervalo
+                            key={formulario.id ?? 'novo'}
+                            inicio={formulario.dataInicio}
+                            fim={formulario.dataFim}
+                            hoje={hoje}
+                            desativado={aGuardar}
+                            aoSelecionar={(dataInicio, dataFim) =>
+                                setFormulario((anterior) => ({
+                                    ...anterior,
+                                    dataInicio,
+                                    dataFim,
+                                }))
+                            }
                         />
-                    </Campo>
 
-                    <AlertaErro>{erroAcao}</AlertaErro>
+                        <Campo id="motivo-indisponibilidade" label="Motivo">
+                            <textarea
+                                id="motivo-indisponibilidade"
+                                rows={3}
+                                className={classesInput()}
+                                value={formulario.motivo}
+                                disabled={aGuardar}
+                                onChange={(evento) => {
+                                    const motivo = evento.target.value;
+                                    setFormulario((anterior) => ({ ...anterior, motivo }));
+                                }}
+                            />
+                        </Campo>
 
-                    <div className="flex flex-wrap gap-3">
-                        <button
-                            type="button"
-                            className="botao-secundario"
-                            disabled={aGuardar}
-                            onClick={() => {
-                                setFormulario(null);
-                                setErroAcao('');
-                            }}
-                        >
-                            Fechar formulário
-                        </button>
+                        <p className="text-apoio text-secundario">
+                            * Campos obrigatórios
+                        </p>
 
-                        <button
-                            type="submit"
-                            className="botao-principal"
-                            disabled={aGuardar}
-                        >
-                            {aGuardar ? 'A guardar...' : 'Guardar'}
-                        </button>
-                    </div>
-                </form>
-            )}
+                        <AlertaErro>{erroAcao}</AlertaErro>
+
+                        <div className="flex flex-wrap justify-end gap-3 border-t border-contorno pt-4">
+                            <button
+                                type="button"
+                                className="botao-secundario"
+                                disabled={aGuardar}
+                                onClick={fecharFormulario}
+                            >
+                                Cancelar
+                            </button>
+
+                            <button
+                                type="submit"
+                                className="botao-principal"
+                                disabled={aGuardar}
+                            >
+                                {aGuardar ? 'A guardar...' : 'Guardar'}
+                            </button>
+                        </div>
+                    </form>
+                )}
+            </dialog>
 
             {!aCarregar && !erroLista && (
                 <>
@@ -282,10 +334,12 @@ export default function SeccaoIndisponibilidades({
                                 value={filtro}
                                 onChange={(evento) => setFiltro(evento.target.value)}
                             >
-                                <option value="Todas">Todas</option>
-                                <option value="Agendada">Agendadas</option>
+                                <option value="Em vigor e agendadas">Em vigor e agendadas</option>
                                 <option value="Em vigor">Em vigor</option>
-                                <option value="Histórico">Terminadas e canceladas</option>
+                                <option value="Agendada">Agendadas</option>
+                                <option value="Cancelada">Canceladas</option>
+                                <option value="Terminada">Terminadas</option>
+                                <option value="Todas">Todas</option>
                             </select>
                         </Campo>
                     </div>
@@ -344,7 +398,7 @@ export default function SeccaoIndisponibilidades({
                                             </button>
                                         </div>
                                     </div>
-                                ) : item.ativo && !formulario && idACancelar === null && (
+                                ) : item.ativo && item.estado !== 'Terminada' && !formulario && idACancelar === null && (
                                     <div className="mt-3 flex flex-wrap gap-3">
                                         <button
                                             type="button"
