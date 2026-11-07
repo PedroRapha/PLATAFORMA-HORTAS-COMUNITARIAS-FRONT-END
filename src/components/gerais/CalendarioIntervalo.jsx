@@ -30,7 +30,7 @@ export default function CalendarioIntervalo({
     const ano = mes.getUTCFullYear();
     const numeroMes = mes.getUTCMonth();
     const primeiroDia = dataUTC(ano, numeroMes, 1);
-    const espacos = (primeiroDia.getUTCDay() + 6) % 7;
+    const espacos = (primeiroDia.getUTCDay());
     const totalDias = dataUTC(ano, numeroMes +1, 0).getUTCDate();
 
     const aEscolherFim = Boolean(inicio && !fim);
@@ -55,12 +55,12 @@ export default function CalendarioIntervalo({
 
     return (
         <fieldset disabled={desativado} className="max-w-sm">
-            <legend className="titulo-seccao">Período</legend>
+            <legend className="titulo-seccao">Período *</legend>
 
             <p className="mt-2 text-apoio text-secundario" aria-live="polite">
                 {aEscolherFim
-                    ? 'Selecione o último dia de bloqueio.'
-                    : 'Selecione o primeiro dia de bloqueio.'}
+                    ? 'Selecione o último dia de indisponibilidade.'
+                    : 'Selecione o primeiro dia de indisponibilidade.'}
             </p>
 
             <div className="mt-3 rounded-controle border border-contorno bg-superficie p-3">
@@ -89,7 +89,7 @@ export default function CalendarioIntervalo({
                 </div>
 
                 <div
-                    className="grid grid-cols-7 gay-y-1 text-center"
+                    className="grid grid-cols-7 gap-y-1 text-center"
                     onMouseLeave={() => setDiaEmPrevisao('')}
                 >
                     {diasSemana.map((dia) => (

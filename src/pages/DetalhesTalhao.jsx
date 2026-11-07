@@ -1,11 +1,14 @@
 import { Link, useLocation, useParams } from 'react-router-dom';
 
+import SeccaoIndisponibilidades from '../components/gerais/SeccaoIndisponibilidades.jsx';
+
 import AppLayout from '../components/layouts/AppLayout.jsx';
 import EstadoTalhao from '../components/gestaoTalhao/EstadoTalhao.jsx';
 import CartaoCanteiro from '../components/gestaoTalhao/CartaoCanteiro.jsx';
 
 import { AlertaErro, AlertaSucesso } from '../components/gerais/CamposFormulario.jsx';
 
+import { useAuth } from '../context/AuthContext.jsx';
 import { usePapeis } from '../context/PapelContext.jsx';
 import useDadosTalhao from '../hooks/useDadosTalhao.js';
 
@@ -13,6 +16,7 @@ const formatarArea = (area) =>
     `${Number(area).toLocaleString('pt-PT')} m²`;
 
 export default function DetalheTalhao() {
+    const { terminarSessao } = useAuth();
     const { idHorta, idTalhao } = useParams();
     const location = useLocation();
     const { perfilAtual } = usePapeis();
@@ -125,6 +129,14 @@ export default function DetalheTalhao() {
                             </div>
                         </dl>
                     </section>
+
+                    {podeGerir && (
+                        <SeccaoIndisponibilidades
+                            key={talhao.id}
+                            idTalhao={talhao.id}
+                            aoSessaoExpirada={terminarSessao}
+                        />
+                    )}
 
                     <section
                         className="mt-8"

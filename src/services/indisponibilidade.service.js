@@ -6,6 +6,9 @@ const comToken = () => ({
     Authorization: `Bearer ${obterToken()}`,
 });
 
+export const listarIndisponibilidadesDeTalhoes = () =>
+    pedido(`${base}/talhoes`, { headers: comToken() });
+
 export const criarIndisponibilidade = (dados) =>
     pedido(base, {
         method: 'POST',
@@ -20,7 +23,7 @@ export const atualizarIndisponibilidade = (id, dados) =>
         data: dados,
     });
 
-export const cancelarIndisponiblidade = (id) =>
+export const cancelarIndisponibilidade = (id) =>
     pedido(`${base}/${id}`, {
         method: 'DELETE',
         headers: comToken(),
