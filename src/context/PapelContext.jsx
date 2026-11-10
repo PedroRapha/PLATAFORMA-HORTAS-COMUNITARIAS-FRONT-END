@@ -47,10 +47,13 @@ export function PapelProvider({ children }) {
                 }
 
                 //Só recupera uma escolha pertencente à mesma pessoa e cuja associação continua em vigor na API.
-                const perfilGuardado = selecaoGuardada?.idUtilizador === idUtilizador ? lista.find(
-                    (item) => item.id === selecaoGuardada.idPerfil
-                )
-                : null;
+                const perfilGuardado = selecaoGuardada?.idUtilizador === idUtilizador
+                    ? lista.find((item) =>
+                        selecaoGuardada.chaveContexto
+                            ? item.chaveContexto === selecaoGuardada.chaveContexto
+                            : item.id === selecaoGuardada.idPerfil
+                    )
+                    : null;
 
                 // Só permite um contexto
                 const perfil = perfilGuardado ?? (lista.length === 1 ? lista[0] : null);
@@ -59,6 +62,7 @@ export function PapelProvider({ children }) {
                     localStorage.setItem('contextoSelecionado', JSON.stringify({
                         idUtilizador,
                         idPerfil: perfil.id, //este é o id da relação utilizador-papel-horta, o que permite diferenciar 
+                        chaveContexto: perfil.chaveContexto,
                     }));
                 } else {
                     localStorage.removeItem('contextoSelecionado');
@@ -112,6 +116,7 @@ export function PapelProvider({ children }) {
             JSON.stringify({
                 idUtilizador,
                 idPerfil: perfil.id,
+                chaveContexto: perfil.chaveContexto,
             })
         );
 
