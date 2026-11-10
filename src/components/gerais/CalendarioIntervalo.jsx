@@ -21,6 +21,7 @@ export default function CalendarioIntervalo({
     hoje,
     aoSelecionar,
     desativado,
+    nomePeriodo = 'indisponibilidade',
 }) {
     const [mes, setMes] = useState(() =>
         new Date(`${inicio || hoje}T00:00:00.000Z`),
@@ -59,8 +60,8 @@ export default function CalendarioIntervalo({
 
             <p className="mt-2 text-apoio text-secundario" aria-live="polite">
                 {aEscolherFim
-                    ? 'Selecione o último dia de indisponibilidade.'
-                    : 'Selecione o primeiro dia de indisponibilidade.'}
+                    ? `Selecione o último dia de ${nomePeriodo}.`
+                    : `Selecione o primeiro dia de ${nomePeriodo}.`}
             </p>
 
             <div className="mt-3 rounded-controle border border-contorno bg-superficie p-3">
