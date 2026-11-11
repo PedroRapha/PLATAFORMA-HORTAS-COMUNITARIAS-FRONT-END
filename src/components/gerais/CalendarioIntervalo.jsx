@@ -59,8 +59,8 @@ export default function CalendarioIntervalo({
 
     const fimEmPrevisao =
         aEscolherFim &&
-        diaEmPrevisao >= inicio &&
-        !selecaoImpedida(diaEmPrevisao)
+            diaEmPrevisao >= inicio &&
+            !selecaoImpedida(diaEmPrevisao)
             ? diaEmPrevisao
             : '';
 
@@ -68,7 +68,7 @@ export default function CalendarioIntervalo({
 
     const escolherDia = (dia) => {
         if (desativado || selecaoImpedida(dia)) return;
-        
+
         if (aEscolherFim && dia >= inicio) {
             aoSelecionar(inicio, dia);
         } else {
@@ -79,6 +79,20 @@ export default function CalendarioIntervalo({
 
     const mudarMes = (passo) => {
         setMes(dataUTC(ano, numeroMes + passo, 1));
+        setDiaEmPrevisao('');
+    };
+
+    const voltarAHoje = () => {
+        const agora = new Date(`${hoje}T00:00:00.000Z`);
+
+        setMes(
+            dataUTC(
+                agora.getUTCFullYear(),
+                agora.getUTCMonth(),
+                1,
+            ),
+        );
+
         setDiaEmPrevisao('');
     };
 
@@ -93,30 +107,41 @@ export default function CalendarioIntervalo({
             </p>
 
             <div className="mt-3 rounded-controle border border-contorno bg-superficie p-3">
-                <div className="mb-2 flex items-center justify-between gap-2">
+                {/* Menu de navegação dos meses */}
+                <div className="mb-3 flex items-center gap-1 sm-gap-2">
+                    <button
+                        type="button"
+                        className="shrink-0 rounded-full border border-contorno px-2.5 py-1 text-xs font-medium text-secundario hover:bg-suave hover:text-principal focus-visible:outline-2 focus-visible:outline-principal"
+                        aria-label="Hoje - voltar ao mês atual"
+                        onClick={voltarAHoje}
+                    >
+                        Hoje
+                    </button>
+
                     <button
                         type="button"
                         aria-label="Mês anterior"
-                        className="botao-secundario"
+                        className="grid size-8 shrink-0 place-items-center rounded-full text-xl leading-none text-secundario hover:bg-suave hover:text-principal focus-visible:outline-2 focus-visible:outline-principal"
                         onClick={() => mudarMes(-1)}
                     >
                         ‹
                     </button>
 
-                    <span className="font-semibold capitalize" aria-live="polite">
-                        {formatoMes.format(mes)}
-                    </span>
-
                     <button
                         type="button"
                         aria-label="Mês seguinte"
-                        className="botao-secundario"
+                        className="grid size-8 shrink-0 place-items-center rounded-full text-xl leading-none text-secundario hover:bg-suave hover:text-principal focus-visible:outline-2 focus-visible:outline-principal"
                         onClick={() => mudarMes(1)}
                     >
                         ›
                     </button>
+
+                    <span className="flex-1 text-center text-base font-semibold capitalize text-texto" aria-live="polite">
+                        {formatoMes.format(mes)}
+                    </span>
                 </div>
 
+                {/* Grelha dos dias */}
                 <div
                     className="grid grid-cols-7 gap-y-1 text-center"
                     onMouseLeave={() => setDiaEmPrevisao('')}

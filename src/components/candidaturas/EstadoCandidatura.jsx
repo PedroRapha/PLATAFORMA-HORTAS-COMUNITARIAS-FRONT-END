@@ -2,6 +2,7 @@
 const ESTADOS = {
   PENDENTE: { texto: 'Pendente', classes: 'bg-aviso-fundo text-aviso' },
   APROVADA: { texto: 'Aprovada', classes: 'bg-sucesso-fundo text-sucesso' },
+  ATRIBUIDA: { texto: 'Atribuída', classes: 'bg-sucesso-fundo text-sucesso' },
   REPROVADA: { texto: 'Reprovada', classes: 'bg-erro-fundo text-erro' },
   CANCELADA: { texto: 'Cancelada', classes: 'bg-desativado text-texto-desativado' },
 };

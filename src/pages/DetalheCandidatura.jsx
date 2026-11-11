@@ -129,7 +129,9 @@ export default function DetalheCandidatura() {
               <Dado rotulo="Submissão">{formatarData(c.submetidoEm)}</Dado>
               {c.avaliadoEm && (
                 <Dado rotulo="Decisão">
-                  {c.estado === 'APROVADA' ? 'Aprovada' : 'Reprovada'} em {formatarData(c.avaliadoEm)}
+                  {c.estado === 'APROVADA' || c.estado === 'ATRIBUIDA'
+                    ? 'Aprovada'
+                    : 'Reprovada'} em {formatarData(c.avaliadoEm)}
                 </Dado>
               )}
               {decisor && <Dado rotulo="Decisor">{decisor}</Dado>}
@@ -162,6 +164,21 @@ export default function DetalheCandidatura() {
                 {c.papelPretendido === 'UTILIZADOR_TALHAO'
                   ? 'A aprovação não atribui logo um talhão. O Gestor da horta vai atribuir-lhe um talhão quando houver disponibilidade.'
                   : 'O Gestor da horta vai ativar a sua colaboração. A partir daí, pode participar nas tarefas da horta.'}
+              </p>
+            </section>
+          )}
+
+          {c.estado === 'ATRIBUIDA' && (
+            <section
+              className="cartao"
+              aria-labelledby="titulo-candidatura-atribuida"
+            >
+              <h2 id="titulo-candidatura-atribuida" className="titulo-seccao">
+                Talhão atribuído
+              </h2>
+
+              <p className="mt-3 text-sm">
+                Esta candidatura já deu origem a uma atribuição de talhão. O período e a situação atual podem ser consultados nas informações da atribuição.
               </p>
             </section>
           )}
