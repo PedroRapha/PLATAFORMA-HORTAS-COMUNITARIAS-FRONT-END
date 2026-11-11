@@ -1,0 +1,291 @@
+import { useEffect, useState } from "react";
+
+import AtribuirTalhaoModal from "./AtribuirTalhaoModal.jsx";
+import TerminarAtribuicaoModal from "./TerminarAtribuicaoModal.jsx";
+
+import {
+    AlertaErro,
+    AlertaSucesso,
+    classesInput,
+} from "../gerais/CamposFormulario.jsx";
+
+import {
+    listarAtribuicoesDoTalhao,
+} from "../../services/atribuicao.service.js";
+
+//as situações existem pois precisamos diferenciar uma atribuição com estado ATIVA que já começou de uma que está no futuro
+const situacoes = {
+    AGENDADA: {
+        texto: 'Agendada',
+        classes: 'bg-aviso-fundo text-aviso',
+    },
+    EM_VIGOR: {
+        texto: 'Em vigor',
+        classes: 'bg-sucesso-fundo text-sucesso',
+    },
+    TERMINADA: {
+        texto: 'Terminada',
+        classes: 'bg-fundo text-secundario',
+    },
+};
+
+const mostrarData = (data) => data.slice(0, 10).split('-').reverse().join('/');
+
+export default function SeccaoAtribuicoes({ talhao, aoSessaoExpirada }) {
+    const [atribuicoes, setAtribuicoes] = useState([]);
+    const [filtro, setFiltro] = useState('ATUAIS');
+    const [formulario, setFormulario] = useState(false);
+    const [atribuicaoATerminar, setAtribuicaoATerminar] = useState(null);
+    const [aCarregar, setACarrregar] = useState(true);
+    const [erro, setErro] = useState('');
+    const [mensagem, setMensagem] = useState('');
+    const [tentativa, setTentativa] = useState(0);
+
+    useEffect(() => {
+        let aceitarResposta = true;
+
+        async function carregar() {
+            try {
+                const { ok, status, corpo } = await listarAtribuicoesDoTalhao(talhao.id);
+
+                if (!aceitarResposta) return;
+
+                if (status === 401) {
+                    aoSessaoExpirada();
+                    return;
+                }
+
+                if (!ok) {
+                    setErro(
+                        corpo.mensagem ??
+                        'Não foi possível consultar as atribuições',
+                    );
+
+                    return;
+                }
+
+                const lista = corpo.dados?.atribuicoes;
+
+                if (!Array.isArray(lista)) {
+                    setErro('A resposta das atribuições é inválida.');
+                    return;
+                }
+
+                setAtribuicoes(lista);
+            } catch {
+                if (aceitarResposta) {
+                    setErro('Não foi possível ligar ao servidor.');
+                }
+            } finally {
+                if (aceitarResposta) setACarrregar(false);
+            }
+        }
+
+        carregar();
+
+        return () => aceitarResposta = false;
+    }, [talhao.id, tentativa, aoSessaoExpirada]);
+
+    function recarregarLista() {
+        setACarrregar(true);
+        setErro('');
+        setTentativa((valor) => valor + 1);
+    }
+
+    //filtra as atribuições, escondendo as terminadas
+    const atribuicoesVisiveis = atribuicoes.filter(({ situacao }) => {
+        if (filtro === 'TODAS') return true;
+
+        if (filtro === 'ATUAIS') return situacao === 'AGENDADA' || situacao === 'EM_VIGOR';
+
+        return situacao === filtro;
+    });
+
+    return (
+        <section className="cartao mt-6" aria-labelledby="titulo-atribuicoes">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+                <h2 id="titulo-atribuicoes" className="titulo-seccao">
+                    Atribuições
+                </h2>
+
+                <button
+                    type="button"
+                    className="botao-secundario"
+                    onClick={() => {
+                        setMensagem('');
+                        setFormulario({ atribuicao: null });
+                    }}
+                >
+                    Atribuir talhão
+                </button>
+            </div>
+
+            <AlertaSucesso>{mensagem}</AlertaSucesso>
+
+            {aCarregar && (
+                <p role="status" className="mt-4 text-sm text-secundario">
+                    A carregar atribuicoes...
+                </p>
+            )}
+
+            {erro && (
+                <>
+                    <AlertaErro>{erro}</AlertaErro>
+
+                    <button
+                        type="button"
+                        className="botao-secundario mt-4"
+                        onClick={recarregarLista}
+                    >
+                        Tentar novamente
+                    </button>
+                </>
+            )}
+
+            {!aCarregar && !erro && (
+                <>
+                    <div className="mt-6 max-w-xs">
+                        <label
+                            htmlFor="filtro-atribuicoes"
+                            className="mb-2 block text-sm"
+                        >
+                            Situação
+                        </label>
+
+                        <select
+                            id="filtro-atribuicoes"
+                            className={classesInput()}
+                            value={filtro}
+                            onChange={(evento) => setFiltro(evento.target.value)}
+                        >
+                            <option value="ATUAIS">Agendadas e em vigor</option>
+                            <option value="AGENDADA">Agendadas</option>
+                            <option value="EM_VIGOR">Em vigor</option>
+                            <option value="TERMINADA">Terminadas</option>
+                            <option value="TODAS">Todas</option>
+                        </select>
+                    </div>
+
+                    {atribuicoesVisiveis.length === 0 ? (
+                        <p className="mt-4 text-sm text-secundario">
+                            {atribuicoes.length === 0
+                                ? 'Este talhão ainda não tem atribuições.'
+                                : 'Não há atribuições para o filtro selecionado.'}
+                        </p>
+                    ) : (
+                        <div className="mt-4 overflow-x-auto">
+                            <table className="w-full text-center text-sm">
+                                <caption className="sr-only">
+                                    Atribuições de {talhao.nome}
+                                </caption>
+
+                                <thead className="bg-suave text-secundario">
+                                    <tr>
+                                        <th scope="col" className="px-3 py-3 text-center">Utilizador</th>
+                                        <th scope="col" className="px-3 py-3 text-center">Início</th>
+                                        <th scope="col" className="px-3 py-3 text-center">Fim</th>
+                                        <th scope="col" className="px-3 py-3 text-center">Situação</th>
+                                        <th scope="col" className="w-px px-3 py-3 text-center">Ações</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    {atribuicoesVisiveis.map((atribuicao) => {
+                                        const situacao = situacoes[atribuicao.situacao];
+
+                                        return (
+                                            <tr key={atribuicao.id} className="border-b border-contorno">
+                                                <th scope="row" className="px-3 py-3 font-medium">
+                                                    {atribuicao.utilizador.nomeCompleto}
+                                                </th>
+
+                                                <td className="whitespace-nowrap px-3 py-3">
+                                                    {mostrarData(atribuicao.dataInicio)}
+                                                </td>
+                                                <td className="whitespace-nowrap px-3 py-3">
+                                                    {mostrarData(atribuicao.dataFim)}
+                                                </td>
+                                                <td className="px-3 py-3">
+                                                    <span className={`whitespace-nowrap rounded-full px-2 py-1 ${situacao.classes}`}>
+                                                        {situacao.texto}
+                                                    </span>
+                                                </td>
+                                                <td className="px-3 py-3">
+                                                    <div className="flex flex-nowrap justify-center gap-2">
+                                                        {['AGENDADA', 'EM_VIGOR'].includes(atribuicao.situacao) && (
+                                                            <button
+                                                                type="button"
+                                                                className="botao-secundario"
+                                                                onClick={() => {
+                                                                    setMensagem('');
+                                                                    setFormulario({ atribuicao });
+                                                                }}
+                                                            >
+                                                                Editar datas
+                                                            </button>
+                                                        )}
+
+                                                        {atribuicao.situacao === 'EM_VIGOR' && (
+                                                            <button
+                                                                type="button"
+                                                                className="botao-secundario"
+                                                                onClick={() => {
+                                                                    setMensagem('')
+                                                                    setAtribuicaoATerminar(atribuicao)
+                                                                }}
+                                                            >
+                                                                Terminar utilização
+                                                            </button>
+                                                        )}
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
+                </>
+            )}
+
+            {formulario && (
+                <AtribuirTalhaoModal
+                    talhao={talhao}
+                    atribuicao={formulario.atribuicao}
+                    aoFechar={() => setFormulario(null)}
+                    aoSessaoExpirada={aoSessaoExpirada}
+                    aoGuardar={() => {
+                        const foiEdicao = formulario.atribuicao !== null;
+
+                        setFormulario(null);
+                        setMensagem(
+                            foiEdicao
+                                ? 'Datas da atribuição atualizadas.'
+                                : 'Atribuição registada com sucesso.'
+                        );
+
+                        if (!foiEdicao) setFiltro('ATUAIS');
+
+                        recarregarLista();
+                    }}
+                />
+            )}
+
+            {atribuicaoATerminar && (
+                <TerminarAtribuicaoModal
+                    atribuicao={atribuicaoATerminar}
+                    talhao={talhao}
+                    aoFechar={() => setAtribuicaoATerminar(null)}
+                    aoSessaoExpirada={aoSessaoExpirada}
+                    aoTerminar={() => {
+                        setAtribuicaoATerminar(null);
+                        setMensagem('Utilização terminada com sucesso.');
+                        setFiltro('TERMINADA');
+                        recarregarLista();
+                    }}
+                />
+            )}
+        </section>
+    )
+}

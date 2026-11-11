@@ -21,6 +21,7 @@ const dataUTC = (ano, mes, dia) => new Date(Date.UTC(ano, mes, dia));
 
 export default function CalendarioIntervalo({
     inicio,
+    inicioFixo = false,
     fim,
     hoje,
     dataMinima = '',
@@ -40,7 +41,7 @@ export default function CalendarioIntervalo({
     const espacos = (primeiroDia.getUTCDay());
     const totalDias = dataUTC(ano, numeroMes + 1, 0).getUTCDate();
 
-    const aEscolherFim = Boolean(inicio && !fim);
+    const aEscolherFim = Boolean(inicio && (inicioFixo || !fim));
 
     const antesDaDataMinima = (dia) => Boolean(dataMinima && dia < dataMinima);
 
@@ -48,6 +49,8 @@ export default function CalendarioIntervalo({
 
     const selecaoImpedida = (dia) => {
         if (antesDaDataMinima(dia) || diaImpedido(dia)) return true;
+
+        if (inicioFixo && dia < inicio) return true;
 
         //verifica também os dias intermédios dos períodos
         return Boolean(
@@ -64,7 +67,7 @@ export default function CalendarioIntervalo({
             ? diaEmPrevisao
             : '';
 
-    const limite = fim || fimEmPrevisao;
+    const limite = fimEmPrevisao || fim;
 
     const escolherDia = (dia) => {
         if (desativado || selecaoImpedida(dia)) return;

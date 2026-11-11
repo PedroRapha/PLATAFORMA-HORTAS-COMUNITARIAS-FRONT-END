@@ -1,12 +1,11 @@
 import { Link, useLocation, useParams } from 'react-router-dom';
-import { useState } from 'react';
 
 import SeccaoIndisponibilidades from '../components/gerais/SeccaoIndisponibilidades.jsx';
 
 import AppLayout from '../components/layouts/AppLayout.jsx';
 import EstadoTalhao from '../components/gestaoTalhao/EstadoTalhao.jsx';
 import CartaoCanteiro from '../components/gestaoTalhao/CartaoCanteiro.jsx';
-import AtribuirTalhaoModal from '../components/gestaoTalhao/AtribuirTalhaoModal.jsx';
+import SeccaoAtribuicoes from '../components/gestaoTalhao/SeccaoAtribuicoes.jsx';
 
 import { AlertaErro, AlertaSucesso } from '../components/gerais/CamposFormulario.jsx';
 
@@ -22,9 +21,6 @@ export default function DetalheTalhao() {
     const { idHorta, idTalhao } = useParams();
     const location = useLocation();
     const { perfilAtual } = usePapeis();
-
-    const [atribuicaoAberta, setAtribuicaoAberta] = useState(false);
-    const [mensagemAtribuicao, setMensagemAtribuicao] = useState('');
 
     const { horta, talhao, erro, aCarregar, tentarNovamente } = useDadosTalhao(idHorta, idTalhao);
 
@@ -136,43 +132,11 @@ export default function DetalheTalhao() {
                     </section>
 
                     {podeGerir && (
-                        <section className='cartao mt-6'>
-                            <div className='flex flex-wrap items-center justify-between gap-4'>
-                                <div>
-                                    <h2 className='titulo-seccao'>Atribuições</h2>
-
-                                    <p className='mt-2 text-sm text-secundario'>
-                                        Atribua este talhão a um candidato aprovado.
-                                    </p>
-                                </div>
-
-                                <button
-                                    type='button'
-                                    className='botao-secundario'
-                                    onClick={() => {
-                                        setMensagemAtribuicao('');
-                                        setAtribuicaoAberta(true);
-                                    }}
-                                >
-                                    Atribuir talhão
-                                </button>
-                            </div>
-
-                            <AlertaSucesso>{mensagemAtribuicao}</AlertaSucesso>
-
-                            {atribuicaoAberta && (
-                                <AtribuirTalhaoModal
-                                    key={talhao.id}
-                                    talhao={talhao}
-                                    aoFechar={() => setAtribuicaoAberta(false)}
-                                    aoSessaoExpirada={terminarSessao}
-                                    aoGuardar={() => {
-                                        setAtribuicaoAberta(false);
-                                        setMensagemAtribuicao('Atribuição registada com sucesso.');
-                                    }}
-                                />
-                            )}
-                        </section>
+                        <SeccaoAtribuicoes
+                            key={talhao.id}
+                            talhao={talhao}
+                            aoSessaoExpirada={terminarSessao}
+                        />
                     )}
 
                     {podeGerir && (

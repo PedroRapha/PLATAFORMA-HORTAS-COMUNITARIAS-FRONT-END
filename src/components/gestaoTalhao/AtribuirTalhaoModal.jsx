@@ -12,6 +12,8 @@ import {
     listarCandidaturasElegiveis,
     listarAtribuicoesDoTalhao,
     criarAtribuicao,
+    atualizarAtribuicao,
+    listarTalhoesDisponiveis,
 } from "../../services/atribuicao.service.js";
 
 import {
@@ -32,7 +34,10 @@ const obterHoje = () =>
     }).format(new Date());
 
 export default function AtribuirTalhaoModal({
-    talhao,
+    talhao = null,
+    candidatura = null,
+    idHorta,
+    atribuicao = null,
     aoFechar,
     aoGuardar,
     aoSessaoExpirada,
@@ -40,13 +45,29 @@ export default function AtribuirTalhaoModal({
     const dialogo = useRef(null);
     const aEnviar = useRef(false);
 
+    const idAtribuicao = atribuicao?.id;
+    const emEdicao = atribuicao !== null;
+
+    //identifica se o modal foi aberto à partir da página de candidaturas ou da página de talhões
+    const aPartirDaCandidatura = candidatura !== null;
+    const idHortaConsulta = talhao?.idHorta ?? idHorta;
+    //se o modal foi aberto da página do talhão, não vai poder mudar o talhão no formulário:
+    const idTalhaoFixo = talhao?.id;
+    const diasPousio = talhao?.diasPousio;
+
+    const inicioOriginal = atribuicao?.dataInicio.slice(0, 10) ?? '';
+    const hoje = obterHoje();
+    const inicioFixo = emEdicao && inicioOriginal <= hoje;
+
     const [candidaturas, setCandidaturas] = useState([]);
     const [idCandidatura, setIdCandidatura] = useState('');
-    const [inicio, setInicio] = useState('');
-    const [fim, setFim] = useState('');
+    const [inicio, setInicio] = useState(inicioOriginal);
+    const [fim, setFim] = useState(atribuicao?.dataFim.slice(0, 10) ?? '');
     const [periodosImpedidos, setPeriodosImpedidos] = useState([]);
+    const [idTalhaoSelecionado, setIdTalhaoSelecionado] = useState('');
+    const [resultadoTalhoes, setResultadoTalhoes] = useState(null);
 
-    const [aCarregar, setACarregar] = useState(true);
+    const [aCarregar, setACarregar] = useState(!aPartirDaCandidatura);
     const [aGuardar, setAGuardar] = useState(false);
     const [erroConsulta, setErroConsulta] = useState('');
     const [erroAcao, setErroAcao] = useState('');
@@ -68,31 +89,38 @@ export default function AtribuirTalhaoModal({
     }, []);
 
     useEffect(() => {
+        //se estiver abrindo o modal desde a página de candidatura, não preciso encontrar candidaturas
+        if (aPartirDaCandidatura) return;
+
         let aceitarResposta = true;
 
-        async function carregar() {
+        //preciso dos dados do talhao em questão
+        async function carregarDadosDoTalhao() {
             setACarregar(true);
             setErroConsulta('');
 
             try {
+                //para consultar as candidaturas elegíveis e os períodos de disponibilidade do talhão em questão
                 const respostas = await Promise.all([
-                    listarCandidaturasElegiveis(talhao.idHorta),
-                    listarAtribuicoesDoTalhao(talhao.id),
+                    emEdicao
+                        ? Promise.resolve(null)
+                        : listarCandidaturasElegiveis(idHortaConsulta),
+                    listarAtribuicoesDoTalhao(idTalhaoFixo),
                     listarIndisponibilidadesDeTalhoes(),
                 ]);
 
                 if (!aceitarResposta) return;
 
-                if (respostas.some((resposta) => resposta.status === 401)) {
+                if (respostas.some((resposta) => resposta?.status === 401)) {
                     aoSessaoExpirada();
                     return;
                 }
 
-                const falha = respostas.find((resposta) => !resposta.ok);
+                const falha = respostas.find((resposta) => resposta && !resposta.ok);
 
                 if (falha) {
                     throw new Error(
-                        corpo.mensagem ??
+                        falha.corpo.mensagem ??
                         'Não foi possível consultar os dados da atribuição.',
                     );
                 }
@@ -103,9 +131,11 @@ export default function AtribuirTalhaoModal({
                     respostaIndisponibilidades,
                 ] = respostas;
 
-                const listaCandidaturas = respostaCandidaturas.corpo.dados?.candidaturas;
+                const listaCandidaturas = emEdicao
+                    ? []
+                    : respostaCandidaturas.corpo.dados?.candidaturas;
                 const listaAtribuicoes = respostaAtribuicoes.corpo.dados?.atribuicoes;
-                const listaIndisponibilidades= respostaIndisponibilidades.corpo.dados;
+                const listaIndisponibilidades = respostaIndisponibilidades.corpo.dados;
 
                 if (
                     !Array.isArray(listaCandidaturas) ||
@@ -116,16 +146,16 @@ export default function AtribuirTalhaoModal({
                 }
 
                 const indisponibilidadesDoTalhao = listaIndisponibilidades.filter(
-                    (item) => Number(item.idTalhao) === Number(talhao.id),
+                    (item) => Number(item.idTalhao) === Number(idTalhaoFixo),
                 );
 
                 setCandidaturas(listaCandidaturas);
 
                 setPeriodosImpedidos(
                     criarPeriodosImpedidos(
-                        listaAtribuicoes,
+                        listaAtribuicoes.filter((item) => item.id !== idAtribuicao), //na edição, ignora a própria atribuição nos impedimentos
                         indisponibilidadesDoTalhao,
-                        Number(talhao.diasPousio ?? 0),
+                        Number(diasPousio ?? 0),
                     ),
                 );
             } catch (erro) {
@@ -135,14 +165,65 @@ export default function AtribuirTalhaoModal({
             } finally {
                 if (aceitarResposta) setACarregar(false);
             }
-        };
+        }
 
-        carregar();
+        carregarDadosDoTalhao();
 
         return () => {
             aceitarResposta = false;
         };
-    }, [talhao.id, talhao.idHorta, talhao.diasPousio, tentativa, aoSessaoExpirada]);
+    }, [aPartirDaCandidatura, emEdicao, idAtribuicao, idHortaConsulta, idTalhaoFixo, diasPousio, tentativa, aoSessaoExpirada]);
+
+    useEffect(() => {
+        //este efeito é só para quando abre a partir da página de detalhes de candidatura
+        if (!aPartirDaCandidatura || !inicio || !fim) return;
+
+        let aceitarResposta = true;
+
+        //busca os talhões disponíveis na horta para a qual se candidatou o candidato
+        async function carregarTalhoesDisponiveis() {
+            try {
+                const { ok, status, corpo } = await listarTalhoesDisponiveis(
+                    idHortaConsulta,
+                    inicio,
+                    fim,
+                );
+
+                if (!aceitarResposta) return;
+
+                if (status === 401) {
+                    aoSessaoExpirada();
+                    return;
+                }
+
+                if (!ok) {
+                    throw new Error(corpo.mensagem ?? 'Não foi possível consultar os talhões.');
+                }
+
+                const lista = corpo.dados?.talhoes;
+
+                if (!Array.isArray(lista)) {
+                    throw new Error('A resposta dos talhões disponíveis é inválida.');
+                }
+
+                setResultadoTalhoes({ lista, erro: '' });
+            } catch (erro) {
+                if (aceitarResposta) {
+                    setResultadoTalhoes({
+                        lista: [],
+                        erro: erro.message ?? 'Não foi possível ligar ao servidor.',
+                    });
+                }
+            }
+        }
+
+        carregarTalhoesDisponiveis();
+
+        return () => {
+            aceitarResposta = false;
+        };
+        //se as datas mudam, é preciso consultar novamente a disponibilidade
+    }, [aPartirDaCandidatura, idHortaConsulta, inicio, fim, tentativa, aoSessaoExpirada]);
 
     function fechar() {
         if (aEnviar.current) return;
@@ -158,13 +239,35 @@ export default function AtribuirTalhaoModal({
         setErroAcao('');
         setErros({});
 
-        if (!idCandidatura || !inicio || !fim) {
-            setErroAcao('Selecione o candidato e o período completo.');
+        const idCandidaturaFinal = aPartirDaCandidatura
+            ? candidatura.id
+            : Number(idCandidatura);
+
+        const idTalhaoFinal = aPartirDaCandidatura
+            ? Number(idTalhaoSelecionado)
+            : idTalhaoFixo;
+
+        if (!inicio || !fim || (!emEdicao && (!idCandidaturaFinal || !idTalhaoFinal))) {
+            setErroAcao(
+                aPartirDaCandidatura
+                    ? 'Selecione o período completo e um talhão disponível.'
+                    : emEdicao
+                        ? 'Selecione um período completo.'
+                        : 'Selecione o candidato e um período completo.'
+            );
+
             return;
         }
 
-        if (inicio < obterHoje()) {
-            setErroAcao('A data de início não pode ser anterior ao dia atual.');
+        const hojeAoGuardar = obterHoje();
+
+        if (inicioFixo && inicio !== inicioOriginal) {
+            setErroAcao('O início de uma atribuição em vigor não pode ser alterado.');
+            return;
+        }
+
+        if ((!inicioFixo && inicio < hojeAoGuardar) || fim < hojeAoGuardar) {
+            setErroAcao('Selecione datas a partir de hoje.');
             return;
         }
 
@@ -182,12 +285,18 @@ export default function AtribuirTalhaoModal({
         let atribuicaoCriada = null;
 
         try {
-            const { ok, status, corpo } = await criarAtribuicao({
-                idCandidatura: Number(idCandidatura),
-                idTalhao: talhao.id,
+            const periodo = {
                 dataInicio: inicio,
                 dataFim: fim,
-            });
+            };
+
+            const { ok, status, corpo } = emEdicao
+                ? await atualizarAtribuicao(idAtribuicao, periodo)
+                : await criarAtribuicao({
+                    ...periodo,
+                    idCandidatura: idCandidaturaFinal,
+                    idTalhao: idTalhaoFinal,
+                });
 
             if (status === 401) {
                 aoSessaoExpirada();
@@ -227,11 +336,19 @@ export default function AtribuirTalhaoModal({
             "
         >
             <h2 id="titulo-atribuir-talhao" className="titulo-seccao">
-                Atribuir {talhao.nome}
+                {aPartirDaCandidatura
+                    ? 'Atribuir talhão'
+                    : emEdicao
+                        ? 'Editar datas de atribuição'
+                        : `Atribuir ${talhao.nome}`}
             </h2>
 
             <p className="mt-2 text-sm text-secundario">
-                Selecione uma candidatura aprovada e o período de utilização.
+                {aPartirDaCandidatura
+                    ? 'Selecione o período de utilização e escolha um talhão disponível.'
+                    : emEdicao
+                        ? 'Altere o período de utilização.'
+                        : 'Selecione uma candidatura aprovada e o período de utilização.'}
             </p>
 
             {aCarregar ? (
@@ -250,7 +367,7 @@ export default function AtribuirTalhaoModal({
                         Tentar novamente
                     </button>
                 </>
-            ) : candidaturas.length === 0 ? (
+            ) : !emEdicao && !aPartirDaCandidatura && candidaturas.length === 0 ? (
                 <p className="mt-6 text-secundario">
                     Não existem candidaturas elegíveis para esta atribuição.
                 </p>
@@ -260,50 +377,122 @@ export default function AtribuirTalhaoModal({
                         Os campos com * são obrigatórios.
                     </p>
 
-                    <Campo
-                        id="candidato-atribuicao"
-                        label="Candidato *"
-                        erro={erros.idCandidatura}
-                    >
-                        <select
+                    {aPartirDaCandidatura ? (
+                        <p className="text-sm">
+                            Candidato: {candidatura.candidato.nomeCompleto}
+                        </p>
+                    ) : emEdicao ? (
+                        <p className="text-sm">
+                            Utilizador: {atribuicao.utilizador.nomeCompleto}
+                        </p>
+                    ) : (
+                        <Campo
                             id="candidato-atribuicao"
-                            value={idCandidatura}
-                            onChange={(evento) => setIdCandidatura(evento.target.value)}
-                            disabled={aGuardar}
-                            required
-                            className={classesInput(erros.idCandidatura)}
-                            aria-invalid={Boolean(erros.idCandidatura)}
-                            aria-describedby={
-                                erros.idCandidatura
-                                    ? 'candidato-atribuicao-erro'
-                                    : undefined
-                            }
+                            label="Candidato *"
+                            erro={erros.idCandidatura}
                         >
-                            <option value="">Selecione um candidato</option>
+                            <select
+                                id="candidato-atribuicao"
+                                value={idCandidatura}
+                                onChange={(evento) => setIdCandidatura(evento.target.value)}
+                                disabled={aGuardar}
+                                required
+                                className={classesInput(erros.idCandidatura)}
+                                aria-invalid={Boolean(erros.idCandidatura)}
+                                aria-describedby={
+                                    erros.idCandidatura
+                                        ? 'candidato-atribuicao-erro'
+                                        : undefined
+                                }
+                            >
+                                <option value="">Selecione um candidato</option>
 
-                            {candidaturas.map((candidatura) => (
-                                <option key={candidatura.id} value={candidatura.id}>
-                                    {candidatura.candidato.nomeCompleto}
-                                    {' - '}
-                                    {candidatura.candidato.email}
-                                </option>
-                            ))}
-                        </select>
-                    </Campo>
+                                {candidaturas.map((candidatura) => (
+                                    <option key={candidatura.id} value={candidatura.id}>
+                                        {candidatura.candidato.nomeCompleto}
+                                        {' - '}
+                                        {candidatura.candidato.email}
+                                    </option>
+                                ))}
+                            </select>
+                        </Campo>
+                    )}
 
                     <CalendarioIntervalo
                         inicio={inicio}
                         fim={fim}
-                        hoje={obterHoje()}
-                        dataMinima={obterHoje()}
+                        hoje={hoje}
+                        dataMinima={hoje}
+                        inicioFixo={inicioFixo}
                         nomePeriodo="utilização"
                         periodosImpedidos={periodosImpedidos}
                         desativado={aGuardar}
                         aoSelecionar={(novoInicio, novoFim) => {
+                            if (novoInicio === inicio && novoFim === fim) return;
+
                             setInicio(novoInicio);
                             setFim(novoFim);
+
+                            if (aPartirDaCandidatura) {
+                                setIdTalhaoSelecionado('');
+                                setResultadoTalhoes(null);
+                                setErroAcao('');
+                                setErros({});
+                            }
                         }}
                     />
+
+                    {aPartirDaCandidatura && inicio && fim && (
+                        !resultadoTalhoes ? (
+                            <p role="status" className="text-sm text-secundario">
+                                A consultar talhões disponíveis...
+                            </p>
+                        ) : resultadoTalhoes.erro ? (
+                            <>
+                                <AlertaErro>{resultadoTalhoes.erro}</AlertaErro>
+
+                                <button
+                                    type="button"
+                                    className="botao-secundario"
+                                    onClick={() => {
+                                        setResultadoTalhoes(null);
+                                        setTentativa((valor) => valor + 1);
+                                    }}
+                                >
+                                    Tentar novamente
+                                </button>
+                            </>
+                        ) : resultadoTalhoes.lista.length === 0 ? (
+                            <p role="status" className="text-sm text-secundario">
+                                Não há talhões disponíveis nesse período. Escolha outras datas.
+                            </p>
+                        ) : (
+                            <Campo
+                                id="talhao-atribuicao"
+                                label="Talhão *"
+                                erro={erros.idTalhao}
+                            >
+                                <select
+                                    id="talhao-atribuicao"
+                                    value={idTalhaoSelecionado}
+                                    onChange={(evento) => setIdTalhaoSelecionado(evento.target.value)}
+                                    className={classesInput(erros.idTalhao?.length)}
+                                    aria-invalid={Boolean(erros.idTalhao?.length)}
+                                    aria-describedby={erros.idTalhao?.length ? 'talhao-atribuicao-erro' : undefined}
+                                    disabled={aGuardar}
+                                    required
+                                >
+                                    <option value="">Selecione um talhão</option>
+
+                                    {resultadoTalhoes.lista.map((opcao) => (
+                                        <option key={opcao.id} value={opcao.id}>
+                                            {opcao.nome}
+                                        </option>
+                                    ))}
+                                </select>
+                            </Campo>
+                        )
+                    )}
 
                     {erroPeriodo && (
                         <p role="alert" className="text-sm text-erro">
@@ -317,9 +506,14 @@ export default function AtribuirTalhaoModal({
                         <button
                             type="submit"
                             className="botao-principal"
-                            disabled={aGuardar}
+                            disabled={aGuardar || (aPartirDaCandidatura && !idTalhaoSelecionado)}
                         >
-                            {aGuardar ? 'A registar...' : 'Confirmar atribuição'}
+                            {aGuardar
+                                ? 'A registar...'
+                                : emEdicao
+                                    ? 'Guardar datas'
+                                    : 'Confirmar atribuição'
+                            }
                         </button>
 
                         <button
@@ -334,7 +528,7 @@ export default function AtribuirTalhaoModal({
                 </form>
             )}
 
-            {(aCarregar || erroConsulta || candidaturas.length === 0) && (
+            {(aCarregar || erroConsulta || (!emEdicao && !aPartirDaCandidatura && candidaturas.length === 0)) && (
                 <button
                     type="button"
                     className="botao-secundario mt-6"
