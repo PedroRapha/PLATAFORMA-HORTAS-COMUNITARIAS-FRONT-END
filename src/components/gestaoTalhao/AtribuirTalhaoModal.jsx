@@ -1,4 +1,4 @@
-import {    useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import CalendarioIntervalo from "../gerais/CalendarioIntervalo.jsx";
 
@@ -10,8 +10,18 @@ import {
 
 import {
     listarCandidaturasElegiveis,
+    listarAtribuicoesDoTalhao,
     criarAtribuicao,
 } from "../../services/atribuicao.service.js";
+
+import {
+    listarIndisponibilidadesDeTalhoes,
+} from "../../services/indisponibilidade.service.js";
+
+import {
+    criarPeriodosImpedidos,
+    existeConflitoNoPeriodo,
+} from "../../utils/periodosAtribuicao.js"
 
 const obterHoje = () =>
     new Intl.DateTimeFormat('sv-SE', {
@@ -34,6 +44,7 @@ export default function AtribuirTalhaoModal({
     const [idCandidatura, setIdCandidatura] = useState('');
     const [inicio, setInicio] = useState('');
     const [fim, setFim] = useState('');
+    const [periodosImpedidos, setPeriodosImpedidos] = useState([]);
 
     const [aCarregar, setACarregar] = useState(true);
     const [aGuardar, setAGuardar] = useState(false);
@@ -64,29 +75,59 @@ export default function AtribuirTalhaoModal({
             setErroConsulta('');
 
             try {
-                const { ok, status, corpo } = await listarCandidaturasElegiveis(talhao.idHorta);
+                const respostas = await Promise.all([
+                    listarCandidaturasElegiveis(talhao.idHorta),
+                    listarAtribuicoesDoTalhao(talhao.id),
+                    listarIndisponibilidadesDeTalhoes(),
+                ]);
 
                 if (!aceitarResposta) return;
 
-                if (status === 401) {
+                if (respostas.some((resposta) => resposta.status === 401)) {
                     aoSessaoExpirada();
                     return;
                 }
 
-                if (!ok) {
+                const falha = respostas.find((resposta) => !resposta.ok);
+
+                if (falha) {
                     throw new Error(
                         corpo.mensagem ??
-                        'Não foi possível consultar os candidatos.',
+                        'Não foi possível consultar os dados da atribuição.',
                     );
                 }
 
-                const lista = corpo.dados?.candidaturas;
+                const [
+                    respostaCandidaturas,
+                    respostaAtribuicoes,
+                    respostaIndisponibilidades,
+                ] = respostas;
 
-                if (!Array.isArray(lista)) {
-                    throw new Error('A resposta dos candidatos é inválida.');
+                const listaCandidaturas = respostaCandidaturas.corpo.dados?.candidaturas;
+                const listaAtribuicoes = respostaAtribuicoes.corpo.dados?.atribuicoes;
+                const listaIndisponibilidades= respostaIndisponibilidades.corpo.dados;
+
+                if (
+                    !Array.isArray(listaCandidaturas) ||
+                    !Array.isArray(listaAtribuicoes) ||
+                    !Array.isArray(listaIndisponibilidades)
+                ) {
+                    throw new Error('A resposta dos dados da atribuição é inválida.');
                 }
 
-                setCandidaturas(lista);
+                const indisponibilidadesDoTalhao = listaIndisponibilidades.filter(
+                    (item) => Number(item.idTalhao) === Number(talhao.id),
+                );
+
+                setCandidaturas(listaCandidaturas);
+
+                setPeriodosImpedidos(
+                    criarPeriodosImpedidos(
+                        listaAtribuicoes,
+                        indisponibilidadesDoTalhao,
+                        Number(talhao.diasPousio ?? 0),
+                    ),
+                );
             } catch (erro) {
                 if (aceitarResposta) {
                     setErroConsulta(erro.message ?? 'Não foi possível ligar ao servidor.');
@@ -101,7 +142,7 @@ export default function AtribuirTalhaoModal({
         return () => {
             aceitarResposta = false;
         };
-    }, [talhao.idHorta, tentativa, aoSessaoExpirada]);
+    }, [talhao.id, talhao.idHorta, talhao.diasPousio, tentativa, aoSessaoExpirada]);
 
     function fechar() {
         if (aEnviar.current) return;
@@ -119,6 +160,19 @@ export default function AtribuirTalhaoModal({
 
         if (!idCandidatura || !inicio || !fim) {
             setErroAcao('Selecione o candidato e o período completo.');
+            return;
+        }
+
+        if (inicio < obterHoje()) {
+            setErroAcao('A data de início não pode ser anterior ao dia atual.');
+            return;
+        }
+
+        if (
+            inicio > fim ||
+            existeConflitoNoPeriodo(inicio, fim, periodosImpedidos)
+        ) {
+            setErroAcao('O período selecionado atravessa uma ocupação, ou um período de indisponibilidade ou de descanso do solo.');
             return;
         }
 
@@ -241,7 +295,9 @@ export default function AtribuirTalhaoModal({
                         inicio={inicio}
                         fim={fim}
                         hoje={obterHoje()}
+                        dataMinima={obterHoje()}
                         nomePeriodo="utilização"
+                        periodosImpedidos={periodosImpedidos}
                         desativado={aGuardar}
                         aoSelecionar={(novoInicio, novoFim) => {
                             setInicio(novoInicio);

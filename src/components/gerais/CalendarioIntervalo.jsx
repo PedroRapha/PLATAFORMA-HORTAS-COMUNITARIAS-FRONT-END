@@ -1,5 +1,9 @@
 import { useState } from 'react';
 
+import {
+    existeConflitoNoPeriodo,
+} from '../../utils/periodosAtribuicao.js';
+
 const diasSemana = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
 const formatoMes = new Intl.DateTimeFormat('pt-PT', {
@@ -19,6 +23,8 @@ export default function CalendarioIntervalo({
     inicio,
     fim,
     hoje,
+    dataMinima = '',
+    periodosImpedidos = [],
     aoSelecionar,
     desativado,
     nomePeriodo = 'indisponibilidade',
@@ -32,15 +38,37 @@ export default function CalendarioIntervalo({
     const numeroMes = mes.getUTCMonth();
     const primeiroDia = dataUTC(ano, numeroMes, 1);
     const espacos = (primeiroDia.getUTCDay());
-    const totalDias = dataUTC(ano, numeroMes +1, 0).getUTCDate();
+    const totalDias = dataUTC(ano, numeroMes + 1, 0).getUTCDate();
 
     const aEscolherFim = Boolean(inicio && !fim);
-    const fimEmPrevisao = aEscolherFim && diaEmPrevisao >= inicio
-        ? diaEmPrevisao
-        : '';
+
+    const antesDaDataMinima = (dia) => Boolean(dataMinima && dia < dataMinima);
+
+    const diaImpedido = (dia) => existeConflitoNoPeriodo(dia, dia, periodosImpedidos);
+
+    const selecaoImpedida = (dia) => {
+        if (antesDaDataMinima(dia) || diaImpedido(dia)) return true;
+
+        //verifica também os dias intermédios dos períodos
+        return Boolean(
+            aEscolherFim &&
+            dia >= inicio &&
+            existeConflitoNoPeriodo(inicio, dia, periodosImpedidos),
+        );
+    };
+
+    const fimEmPrevisao =
+        aEscolherFim &&
+        diaEmPrevisao >= inicio &&
+        !selecaoImpedida(diaEmPrevisao)
+            ? diaEmPrevisao
+            : '';
+
     const limite = fim || fimEmPrevisao;
 
     const escolherDia = (dia) => {
+        if (desativado || selecaoImpedida(dia)) return;
+        
         if (aEscolherFim && dia >= inicio) {
             aoSelecionar(inicio, dia);
         } else {
@@ -98,39 +126,62 @@ export default function CalendarioIntervalo({
                             {dia}
                         </span>
                     ))}
-                    
+
                     {Array.from({ length: espacos }, (_, i) => (
                         <span key={`espaco-${i}`} aria-hidden="true" />
                     ))}
 
                     {Array.from({ length: totalDias }, (_, i) => {
                         const data = dataUTC(ano, numeroMes, i + 1);
-                        const dia = data.toISOString().slice(0,10);
-                        const extremo = dia === inicio || dia === fim;
-                        const selecionado = extremo || Boolean(fim && dia >= inicio && dia <= fim);
-                        const noIntervalo = Boolean( limite && dia >= inicio && dia <= limite);
+                        const dia = data.toISOString().slice(0, 10);
 
-                        const cor = extremo
-                            ? 'bg-principal text-sobre-principal'
-                            : noIntervalo
-                                ? 'bg-suave text-principal'
-                                : 'hover:bg-suave';
+                        const impedido = diaImpedido(dia);
+                        const naoSelecionavel = selecaoImpedida(dia);
+
+                        const extremo = dia === inicio || dia === fim;
+
+                        const selecionado = extremo || Boolean(fim && dia >= inicio && dia <= fim);
+                        const noIntervalo = Boolean(limite && dia >= inicio && dia <= limite);
+
+                        const motivo = antesDaDataMinima(dia)
+                            ? 'Dia anterior à data mínima permitida.'
+                            : impedido
+                                ? 'Dia impedido por ocupação, indisponibilidade ou pousio.'
+                                : naoSelecionavel
+                                    ? 'O intervalo atravessa dias impedidos. Escolha outro início.'
+                                    : '';
+
+                        const cor = naoSelecionavel
+                            ? 'cursor-not-allowed bg-fundo text-texto-desativado'
+                            : extremo
+                                ? 'bg-principal text-sobre-principal'
+                                : noIntervalo
+                                    ? 'bg-suave text-principal'
+                                    : 'hover:bg-suave';
                         return (
                             <button
                                 key={dia}
                                 type="button"
-                                aria-label={formatoDia.format(data)}
+                                aria-label={`${formatoDia.format(data)}${motivo ? `. ${motivo}` : ''}`}
                                 aria-pressed={selecionado}
+                                aria-disabled={naoSelecionavel}
                                 aria-current={dia === hoje ? 'date' : undefined}
+                                title={motivo || undefined}
                                 className={`min-h-10 text-sm focus-visible:outline-2
                                     focus-visible:outline-principal ${cor}
                                     ${extremo ? 'rounded-controle font-semibold' : ''}`}
-                                    onMouseEnter={() => setDiaEmPrevisao(dia)}
-                                    onFocus={() => setDiaEmPrevisao(dia)}
-                                    onBlur={() => setDiaEmPrevisao('')}
-                                    onClick={() => escolherDia(dia)}
+                                onMouseEnter={() => setDiaEmPrevisao(naoSelecionavel ? '' : dia)}
+                                onFocus={() => setDiaEmPrevisao(naoSelecionavel ? '' : dia)}
+                                onBlur={() => setDiaEmPrevisao('')}
+                                onClick={() => escolherDia(dia)}
                             >
                                 {i + 1}
+
+                                {naoSelecionavel && (
+                                    <span aria-hidden="true" className="ml-0.5">
+                                        ×
+                                    </span>
+                                )}
                             </button>
                         );
                     })}
