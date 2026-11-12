@@ -89,6 +89,7 @@ export default function AtribuirTalhaoModal({
     }, []);
 
     useEffect(() => {
+        //efeito para quando abrir o modal a partir da pagina de detalhes do talhão
         //se estiver abrindo o modal desde a página de candidatura, não preciso encontrar candidaturas
         if (aPartirDaCandidatura) return;
 

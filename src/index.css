@@ -45,6 +45,17 @@
     body {
         @apply bg-fundo font-sans text-texto antialiased;
     }
+
+    a[href]:not([aria-disabled="true"]),
+    button:enabled:not([aria-disabled="true"]) {
+        cursor: pointer;
+    }
+
+    button:disabled,
+    a[aria-disabled="true"],
+    button[aria-disabled="true"] {
+        cursor: not-allowed;
+    }
 }
 
 @layer components {

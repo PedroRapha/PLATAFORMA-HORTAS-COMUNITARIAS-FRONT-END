@@ -19,6 +19,7 @@ import EditarTalhao from "./pages/EditarTalhao.jsx";
 import DetalheCandidatura from "./pages/DetalheCandidatura.jsx";
 import MinhasCandidaturas from "./pages/MinhasCandidaturas.jsx";
 import SubmeterCandidatura from "./pages/SubmeterCandidatura.jsx";
+import MeusTalhoes from "./pages/MeusTalhoes.jsx";
 
 export default function App() {
   return (
@@ -146,6 +147,14 @@ export default function App() {
               element={
                 <RotaProtegida>
                   <DetalheCandidatura />
+                </RotaProtegida>
+              }
+            />
+            <Route
+              path="/meus-talhoes"
+              element={
+                <RotaProtegida>
+                  <MeusTalhoes />
                 </RotaProtegida>
               }
             />

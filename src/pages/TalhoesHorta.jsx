@@ -155,7 +155,7 @@ export default function TalhoesHorta() {
               <article className="cartao h-full">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <h2 className="titulo-seccao">{esteTalhao.nome}</h2>
-                  <EstadoTalhao estado={esteTalhao.estado} />
+                  <EstadoTalhao estado={esteTalhao.estadoAtual} />
                 </div>
 
                 <p className="mt-6">

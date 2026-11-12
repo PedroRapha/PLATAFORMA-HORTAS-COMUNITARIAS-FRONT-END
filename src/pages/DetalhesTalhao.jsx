@@ -125,7 +125,7 @@ export default function DetalheTalhao() {
                                     Estado
                                 </dt>
                                 <dd className="mt-2">
-                                    <EstadoTalhao estado={talhao.estado} />
+                                    <EstadoTalhao estado={talhao.estadoAtual} />
                                 </dd>
                             </div>
                         </dl>
