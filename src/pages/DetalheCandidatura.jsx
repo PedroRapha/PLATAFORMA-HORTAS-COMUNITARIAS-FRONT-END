@@ -12,7 +12,9 @@ import ResumoCandidatura from '../components/candidaturas/ResumoCandidatura.jsx'
 import CartaoHorta from '../components/candidaturas/CartaoHorta.jsx';
 import EstadoCandidatura from '../components/candidaturas/EstadoCandidatura.jsx';
 import { NOMES_PAPEL, formatarData, referencia } from '../components/candidaturas/formatosCandidatura.js';
-import { obterCandidatura } from '../services/candidatura.service.js';
+import { obterCandidatura, obterCandidaturaParaAtribuicao } from '../services/candidatura.service.js';
+import AtribuirTalhaoModal from '../components/gestaoTalhao/AtribuirTalhaoModal.jsx';
+import { usePapeis } from '../context/PapelContext.jsx';
 
 function Dado({ rotulo, children }) {
   return (
@@ -23,10 +25,13 @@ function Dado({ rotulo, children }) {
   );
 }
 
-export default function DetalheCandidatura() {
+export default function DetalheCandidatura({ emGestao = false }) {
   const { idCandidatura } = useParams();
-  const { terminarSessao } = useAuth();
+  const { utilizador, terminarSessao } = useAuth();
+  const { perfilAtual } = usePapeis();
 
+  const [modalAberto, setModalAberto] = useState(false);
+  const [mensagemAtribuicao, setMensagemAtribuicao] = useState('');
   const [candidatura, setCandidatura] = useState(null);
   const [erro, setErro] = useState('');
 
@@ -34,8 +39,14 @@ export default function DetalheCandidatura() {
     let ativo = true;
     setCandidatura(null);
     setErro('');
+    setModalAberto(false);
+    setMensagemAtribuicao('');
 
-    obterCandidatura(idCandidatura)
+    const consultar = emGestao
+      ? obterCandidaturaParaAtribuicao
+      : obterCandidatura;
+
+    consultar(idCandidatura)
       .then(({ ok, status, corpo }) => {
         if (!ativo) return;
         if (ok) setCandidatura(corpo.dados.candidatura);
@@ -47,7 +58,7 @@ export default function DetalheCandidatura() {
     return () => {
       ativo = false;
     };
-  }, [idCandidatura, terminarSessao]);
+  }, [idCandidatura, terminarSessao, emGestao]);//emGestao faz que a mudança de contexto volte a renderizar este efeito
 
   if (erro) {
     return (
@@ -69,6 +80,16 @@ export default function DetalheCandidatura() {
   }
 
   const c = candidatura;
+
+  const papel = perfilAtual?.papel?.abreviacao;
+  const podeGerirHorta = papel === 'ADM' || (
+    papel === 'GES' && Number(perfilAtual?.horta?.id) === Number(c.horta.id)
+  );
+
+  const podeAtribuir =
+    emGestao && podeGerirHorta && Boolean(utilizador) && Number(c.idCandidato) !== Number(utilizador.id) &&
+    c.estado === 'APROVADA' && c.papelPretendido === 'UTILIZADOR_TALHAO';
+
   const decisor = c.avaliador?.nomeCompleto;
 
   return (
@@ -77,6 +98,8 @@ export default function DetalheCandidatura() {
       <p className="mt-2 text-sm text-secundario sm:text-base">
         {c.horta.nome} · {NOMES_PAPEL[c.papelPretendido]}
       </p>
+
+      <AlertaSucesso>{mensagemAtribuicao}</AlertaSucesso>
 
       {/* Faixa com a decisão (RF016) */}
       {c.estado === 'APROVADA' && (
@@ -165,6 +188,15 @@ export default function DetalheCandidatura() {
                   ? 'A aprovação não atribui logo um talhão. O Gestor da horta vai atribuir-lhe um talhão quando houver disponibilidade.'
                   : 'O Gestor da horta vai ativar a sua colaboração. A partir daí, pode participar nas tarefas da horta.'}
               </p>
+              {podeAtribuir && (
+                <button
+                  type="button"
+                  className="botao-principal mt-4"
+                  onClick={() => setModalAberto(true)}
+                >
+                  Atribuir talhão
+                </button>
+              )}
             </section>
           )}
 
@@ -210,6 +242,24 @@ export default function DetalheCandidatura() {
           </Link>
         )}
       </div>
+
+      {podeAtribuir && modalAberto && (
+        <AtribuirTalhaoModal
+          candidatura={c}
+          idHorta={c.horta.id}
+          aoFechar={() => setModalAberto(false)}
+          aoSessaoExpirada={terminarSessao}
+          aoGuardar={() => {
+            setModalAberto(false);
+            setCandidatura((atual) =>
+              atual?.id === c.id
+                ? { ...atual, estado: 'ATRIBUIDA' }
+                : atual,
+            );
+            setMensagemAtribuicao('Atribuicao registada com sucesso.');
+          }}
+        />
+      )}
     </AppLayout>
   );
 }

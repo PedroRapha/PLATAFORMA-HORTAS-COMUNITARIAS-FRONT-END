@@ -134,6 +134,14 @@ export default function App() {
               }
             />
             <Route
+              path="/candidaturas/gestao/:idCandidatura"
+              element={
+                <RotaProtegida>
+                  <DetalheCandidatura emGestao />
+                </RotaProtegida>
+              }
+            />
+            <Route
               path="/candidaturas/:idCandidatura"
               element={
                 <RotaProtegida>

@@ -8,7 +8,6 @@ export const listarHortasDisponiveis = () =>
 
 export const obterRegulamento = (idHorta) =>
   pedido(`/candidaturas/hortas/${idHorta}/regulamento`, {
-    method: "GET",
     headers: comToken(),
   });
 
@@ -50,6 +49,10 @@ export const listarMinhasCandidaturas = () =>
 
 export const obterCandidatura = (idCandidatura) =>
   pedido(`/candidaturas/${idCandidatura}`, {
-    method: "GET",
+    headers: comToken(),
+  });
+
+export const obterCandidaturaParaAtribuicao = (idCandidatura) =>
+  pedido(`/candidaturas/gestao/${idCandidatura}`, {
     headers: comToken(),
   });
