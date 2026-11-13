@@ -85,17 +85,29 @@ export default function TalhoesHorta() {
 
   return (
     <AppLayout caminhoAtual="Talhões">
-      {papel === "ADM" ? <Link
-        to={`/hortas`}
-        className="font-semibold text-principal hover:underline"
-      >
-        ← Voltar à horta
-      </Link> : <Link
-        to={`/painel`}
-        className="font-semibold text-principal hover:underline"
-      >
-        ← Fazer Candidatura
-      </Link> }
+      {papel === "ADM" ? (
+        <Link
+          to={`/hortas`}
+          className="font-semibold text-principal hover:underline"
+        >
+          ← Voltar à horta
+        </Link>
+      ) : (
+        <Link
+          to={`/painel`}
+          className="font-semibold text-principal hover:underline"
+        >
+          ← Fazer Candidatura
+        </Link>
+      )}
+      {podeGerir && (
+        <Link
+          to={`/hortas/${idHorta}/candidaturas`}
+          className="botao-secundario"
+        >
+          Candidaturas
+        </Link>
+      )}
 
       <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
