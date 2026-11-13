@@ -28,7 +28,7 @@ const ligacoesAdmin = [
 
 // Ligações de TODOS os perfis (ações comuns do Utilizador com Conta)
 const LIGACOES_COMUNS = [
-  { para: "/candidaturas", texto: "Candidaturas", Icone: IconePrancheta },
+  { para: "/candidaturas", texto: "Minhas candidaturas", Icone: IconePrancheta },
   { para: "/conta", texto: "Conta", Icone: IconePessoa },
 ];
 
@@ -51,6 +51,7 @@ export default function NavBar({ menuAberto, aoFechar }) {
           texto: "A minha horta",
           Icone: IconeMapaPin,
         },
+        { para: `/hortas/${perfilAtual.horta.id}/candidaturas`, texto: 'Candidaturas da horta', Icone: IconePrancheta },
       ]
     : [];
 

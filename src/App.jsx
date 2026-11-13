@@ -20,6 +20,8 @@ import DetalheCandidatura from "./pages/DetalheCandidatura.jsx";
 import MinhasCandidaturas from "./pages/MinhasCandidaturas.jsx";
 import SubmeterCandidatura from "./pages/SubmeterCandidatura.jsx";
 import MeusTalhoes from "./pages/MeusTalhoes.jsx";
+import CandidaturasHorta from "./pages/CandidaturasHorta.jsx";
+import AvaliarCandidatura from "./pages/AvaliarCandidatura.jsx";
 import DetalheAtribuicao from "./pages/DetalheAtribuicao.jsx";
 
 export default function App() {
@@ -156,6 +158,23 @@ export default function App() {
               element={
                 <RotaProtegida>
                   <MeusTalhoes />
+                </RotaProtegida>
+              }
+            />
+
+            <Route
+              path="/hortas/:idHorta/candidaturas"
+              element={
+                <RotaProtegida>
+                  <CandidaturasHorta />
+                </RotaProtegida>
+              }
+            />
+            <Route
+              path="/hortas/:idHorta/candidaturas/:idCandidatura"
+              element={
+                <RotaProtegida>
+                  <AvaliarCandidatura />
                 </RotaProtegida>
               }
             />
