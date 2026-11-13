@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 
 import AtribuirTalhaoModal from "./AtribuirTalhaoModal.jsx";
 import TerminarAtribuicaoModal from "./TerminarAtribuicaoModal.jsx";
@@ -13,23 +14,10 @@ import {
     listarAtribuicoesDoTalhao,
 } from "../../services/atribuicao.service.js";
 
-//as situações existem pois precisamos diferenciar uma atribuição com estado ATIVA que já começou de uma que está no futuro
-const situacoes = {
-    AGENDADA: {
-        texto: 'Agendada',
-        classes: 'bg-aviso-fundo text-aviso',
-    },
-    EM_VIGOR: {
-        texto: 'Em vigor',
-        classes: 'bg-sucesso-fundo text-sucesso',
-    },
-    TERMINADA: {
-        texto: 'Terminada',
-        classes: 'bg-fundo text-secundario',
-    },
-};
-
-const mostrarData = (data) => data.slice(0, 10).split('-').reverse().join('/');
+import {
+    situacoesAtribuicao,
+    formatarDataAtribuicao,
+} from './formatosAtribuicao.js';
 
 export default function SeccaoAtribuicoes({ talhao, aoSessaoExpirada }) {
     const [atribuicoes, setAtribuicoes] = useState([]);
@@ -191,19 +179,24 @@ export default function SeccaoAtribuicoes({ talhao, aoSessaoExpirada }) {
 
                                 <tbody>
                                     {atribuicoesVisiveis.map((atribuicao) => {
-                                        const situacao = situacoes[atribuicao.situacao];
+                                        const situacao = situacoesAtribuicao[atribuicao.situacao];
 
                                         return (
                                             <tr key={atribuicao.id} className="border-b border-contorno">
                                                 <th scope="row" className="px-3 py-3 font-medium">
-                                                    {atribuicao.utilizador.nomeCompleto}
+                                                    <Link
+                                                        to={`/atribuicoes/${atribuicao.id}`}
+                                                        className="text-principal underline underline-offset-4"
+                                                    >
+                                                        {atribuicao.utilizador.nomeCompleto}
+                                                    </Link>
                                                 </th>
 
                                                 <td className="whitespace-nowrap px-3 py-3">
-                                                    {mostrarData(atribuicao.dataInicio)}
+                                                    {formatarDataAtribuicao(atribuicao.dataInicio)}
                                                 </td>
                                                 <td className="whitespace-nowrap px-3 py-3">
-                                                    {mostrarData(atribuicao.dataFim)}
+                                                    {formatarDataAtribuicao(atribuicao.dataFim)}
                                                 </td>
                                                 <td className="px-3 py-3">
                                                     <span className={`whitespace-nowrap rounded-full px-2 py-1 ${situacao.classes}`}>

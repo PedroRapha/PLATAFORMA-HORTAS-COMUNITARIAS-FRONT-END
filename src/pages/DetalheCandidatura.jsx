@@ -210,7 +210,15 @@ export default function DetalheCandidatura({ emGestao = false }) {
               </h2>
 
               <p className="mt-3 text-sm">
-                Esta candidatura já deu origem a uma atribuição de talhão. O período e a situação atual podem ser consultados nas informações da atribuição.
+                Esta candidatura já deu origem a uma atribuição de talhão.
+                {c.atribuicoes?.[0] && (
+                  <Link
+                    to={`/atribuicoes/${c.atribuicoes[0].id}`}
+                    className='botao-secundario mt-4'
+                  >
+                    Ver detalhes da atribuição
+                  </Link>
+                )}
               </p>
             </section>
           )}
@@ -249,11 +257,15 @@ export default function DetalheCandidatura({ emGestao = false }) {
           idHorta={c.horta.id}
           aoFechar={() => setModalAberto(false)}
           aoSessaoExpirada={terminarSessao}
-          aoGuardar={() => {
+          aoGuardar={(atribuicao) => {
             setModalAberto(false);
             setCandidatura((atual) =>
               atual?.id === c.id
-                ? { ...atual, estado: 'ATRIBUIDA' }
+                ? {
+                    ...atual,
+                    estado: 'ATRIBUIDA',
+                    atribuicoes: [{ id: atribuicao.id }],
+                  }
                 : atual,
             );
             setMensagemAtribuicao('Atribuicao registada com sucesso.');

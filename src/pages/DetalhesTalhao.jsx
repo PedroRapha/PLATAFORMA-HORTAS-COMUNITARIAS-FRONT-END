@@ -12,6 +12,7 @@ import { AlertaErro, AlertaSucesso } from '../components/gerais/CamposFormulario
 import { useAuth } from '../context/AuthContext.jsx';
 import { usePapeis } from '../context/PapelContext.jsx';
 import useDadosTalhao from '../hooks/useDadosTalhao.js';
+import MinhasAtribuicoesDoTalhao from '../components/gestaoTalhao/MinhasAtribuicoesDoTalhao.jsx';
 
 const formatarArea = (area) =>
     `${Number(area).toLocaleString('pt-PT')} m²`;
@@ -131,10 +132,16 @@ export default function DetalheTalhao() {
                         </dl>
                     </section>
 
-                    {podeGerir && (
+                    {podeGerir ? (
                         <SeccaoAtribuicoes
                             key={talhao.id}
                             talhao={talhao}
+                            aoSessaoExpirada={terminarSessao}
+                        />
+                    ) :(
+                        <MinhasAtribuicoesDoTalhao
+                            key={talhao.id}
+                            idTalhao={talhao.id}
                             aoSessaoExpirada={terminarSessao}
                         />
                     )}
@@ -147,7 +154,7 @@ export default function DetalheTalhao() {
                         />
                     )}
 
-                    <section
+                    {talhao.canteiros !== undefined && (<section
                         className="mt-8"
                         aria-labelledby="titulo-canteiros"
                     >
@@ -223,7 +230,7 @@ export default function DetalheTalhao() {
                                 </p>
                             )}
                         </div>
-                    </section>
+                    </section>)}
                 </>
             )}
         </AppLayout>

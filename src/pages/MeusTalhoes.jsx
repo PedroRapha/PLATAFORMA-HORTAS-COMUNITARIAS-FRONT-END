@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 
 import AppLayout from "../components/layouts/AppLayout.jsx";
 import {
@@ -9,21 +8,15 @@ import {
 } from "../components/gerais/CamposFormulario.jsx"
 import { useAuth } from "../context/AuthContext.jsx";
 import { listarMinhasAtribuicoes } from "../services/atribuicao.service.js";
-
-const situacoes = {
-    AGENDADA: { texto: 'Agendada', classes: 'bg-aviso-fundo text-aviso' },
-    EM_VIGOR: { texto: 'Em vigor', classes: 'bg-sucesso-fundo text-sucesso' },
-    TERMINADA: { texto: 'Terminada', classes: 'bg-suave text-secundario' },
-};
-
-const mostrarData = (valor) => valor.slice(0, 10).split('-').reverse().join('/');
+import CartaoAtribuicao from "../components/gestaoTalhao/CartaoAtribuicao.jsx";
+import { opcoesFiltroAtribuicao } from "../components/gestaoTalhao/formatosAtribuicao.js";
 
 export default function MeusTalhoes() {
     const { terminarSessao } = useAuth();
     const [filtro, setFiltro] = useState('ATUAIS');
     const [resultado, setResultado] = useState(null);
     const [tentativa, setTentativa] = useState(0);
-    
+
     useEffect(() => {
         let aceitarResposta = true;
 
@@ -109,11 +102,11 @@ export default function MeusTalhoes() {
                                     onChange={(evento) => setFiltro(evento.target.value)}
                                     className={classesInput()}
                                 >
-                                    <option value="ATUAIS">Agendadas e em vigor</option>
-                                    <option value="AGENDADA">Agendadas</option>
-                                    <option value="EM_VIGOR">Em vigor</option>
-                                    <option value="TERMINADA">Terminadas</option>
-                                    <option value="TODAS">Todas</option>
+                                    {opcoesFiltroAtribuicao.map(({ valor, texto }) => (
+                                        <option key={valor} value={valor}>
+                                            {texto}
+                                        </option>
+                                    ))}
                                 </select>
                             </Campo>
                         </div>
@@ -127,45 +120,14 @@ export default function MeusTalhoes() {
                         </p>
                     ) : (
                         <ul className="mt-6 grid gap-4 xl:grid-cols-2">
-                            {visiveis.map((atribuicao) => {
-                                const { talhao } = atribuicao;
-                                const situacao = situacoes[atribuicao.situacao];
-
-                                return (
-                                    <li key={atribuicao.id} className="cartao">
-                                        <div className="flex flex-wrap items-start justify-between gap-3">
-                                            <div>
-                                                <h2 className="titulo-seccao">{talhao.nome}</h2>
-                                                <p className="mt-1 text-sm text-secundario">
-                                                    {talhao.horta.nome}
-                                                </p>
-                                            </div>
-
-                                            <span className={`rounded-full px-3 py-1 text-sm ${situacao.classes}`}>
-                                                {situacao.texto}
-                                            </span>
-                                        </div>
-
-                                        <dl className="mt-4 grid grid-cols-2 gap-4 text-sm">
-                                            <div>
-                                                <dt className="text-secundario">Inicio</dt>
-                                                <dd>{mostrarData(atribuicao.dataInicio)}</dd>
-                                            </div>
-                                            <div>
-                                                <dt className="text-secundario">Último dia</dt>
-                                                <dd>{mostrarData(atribuicao.dataFim)}</dd>
-                                            </div>
-                                        </dl>
-
-                                        <Link
-                                            to={`/candidaturas/${atribuicao.idCandidatura}`}
-                                            className="mt-4 inline-block text-sm font-semibold text-principal hover:underline"
-                                        >
-                                            Ver candidatura
-                                        </Link>
-                                    </li>
-                                );
-                            })}
+                            {visiveis.map((atribuicao) => (
+                                <li key={atribuicao.id}>
+                                    <CartaoAtribuicao
+                                        atribuicao={atribuicao}
+                                        destino={`/hortas/${atribuicao.talhao.idHorta}/talhoes/${atribuicao.talhao.id}`}
+                                    />
+                                </li>
+                            ))}
                         </ul>
                     )}
                 </>

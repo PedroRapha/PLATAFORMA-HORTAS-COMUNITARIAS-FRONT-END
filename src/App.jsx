@@ -20,6 +20,7 @@ import DetalheCandidatura from "./pages/DetalheCandidatura.jsx";
 import MinhasCandidaturas from "./pages/MinhasCandidaturas.jsx";
 import SubmeterCandidatura from "./pages/SubmeterCandidatura.jsx";
 import MeusTalhoes from "./pages/MeusTalhoes.jsx";
+import DetalheAtribuicao from "./pages/DetalheAtribuicao.jsx";
 
 export default function App() {
   return (
@@ -155,6 +156,14 @@ export default function App() {
               element={
                 <RotaProtegida>
                   <MeusTalhoes />
+                </RotaProtegida>
+              }
+            />
+            <Route
+              path="/atribuicoes/:idAtribuicao"
+              element={
+                <RotaProtegida>
+                  <DetalheAtribuicao />
                 </RotaProtegida>
               }
             />

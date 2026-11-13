@@ -29,7 +29,6 @@ const ligacoesAdmin = [
 // Ligações de TODOS os perfis (ações comuns do Utilizador com Conta)
 const LIGACOES_COMUNS = [
   { para: "/candidaturas", texto: "Candidaturas", Icone: IconePrancheta },
-  { para: "/meus-talhoes", texto: "Meus talhões", Icone: IconeRebento },
   { para: "/conta", texto: "Conta", Icone: IconePessoa },
 ];
 
@@ -55,13 +54,20 @@ export default function NavBar({ menuAberto, aoFechar }) {
       ]
     : [];
 
+  // Um UT só existe no front-end quando tem atribuição, então não precisa da validação prévia
+  const ligacoesUtilizadorDeTalhao = [
+      { para: "/meus-talhoes", texto: "Meus talhões", Icone: IconeRebento },
+  ]
+
   // As ligações próprias do perfil escolhido (os outros perfis não têm)
   const ligacoesDoPerfil =
     abreviacao === "ADM"
       ? ligacoesAdmin
       : abreviacao === "GES"
         ? ligacoesGestor
-        : [];
+        : abreviacao === "UT"
+          ? ligacoesUtilizadorDeTalhao
+          : [];
 
   // As do perfil, seguidas das comuns a todos
   const ligacoes = [...ligacoesDoPerfil, ...LIGACOES_COMUNS];

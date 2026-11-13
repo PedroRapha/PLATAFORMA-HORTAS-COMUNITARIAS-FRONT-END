@@ -17,32 +17,27 @@ export default function useDadosTalhao(idHorta, idTalhao) {
 
         const carregar = async () => {
             try {
-                const respostas = await Promise.all([
-                    obterHorta(idHorta),
-                    ...(idTalhao ? [obterTalhao(idTalhao)] : []),
-                ]);
+                const { ok, status, corpo } = idTalhao
+                    ? await obterTalhao(idTalhao)
+                    : await obterHorta(idHorta);
 
                 if (!aceitaResultado) return;
 
-                if (respostas.some((resposta) => resposta.status === 401)) {
+                if (status === 401) {
                     terminarSessao();
                     return;
                 }
 
-                const falha = respostas.find((resposta) => !resposta.ok);
-
-                if (falha) {
+                if (!ok) {
                     setResultado({
                         chave,
-                        erro: falha.corpo.mensagem ?? 'Não foi possível carregar os dados.',
+                        erro: corpo.mensagem ?? 'Não foi possível carregar os dados.',
                     });
                     return;
                 }
 
-                const horta = respostas[0].corpo.dados.horta;
-                const talhao = idTalhao
-                    ? respostas[1].corpo.dados
-                    : null;
+                const talhao = idTalhao ? corpo.dados: null;
+                const horta = talhao ? talhao.horta : corpo.dados.horta;
 
                 if (talhao && talhao.idHorta !== Number(idHorta)) {
                     setResultado({
