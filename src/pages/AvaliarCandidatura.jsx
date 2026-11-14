@@ -47,7 +47,7 @@ export default function AvaliarCandidatura() {
   const [mensagem, setMensagem] = useState('');
   const [tentativa, setTentativa] = useState(0); // para voltar a carregar (ex.: depois de um 409)
 
- 
+
   useEffect(() => {
     let ativo = true;
 
@@ -81,7 +81,7 @@ export default function AvaliarCandidatura() {
 
     if (corpo.codigo === 'JA_DECIDIDA') setTentativa((n) => n + 1);
 
-    
+
     if (corpo.codigo === 'COLABORACAO_ATIVA') {
       setCandidatura((c) => ({ ...c, avisos: { ...c.avisos, colaboracaoAtiva: corpo.dados.horta } }));
     }
@@ -221,6 +221,14 @@ export default function AvaliarCandidatura() {
             </dl>
             {ePendente && (
               <p className="mt-4 text-apoio text-secundario">Decisão ainda não tomada.</p>
+            )}
+            {c.estado === 'ATRIBUIDA' && c.atribuicoes?.[0] && (
+              <Link
+                to={`/atribuicoes/${c.atribuicoes[0].id}`}
+                className="botao-secundario mt-4"
+              >
+                Ver detalhes da atribuição
+              </Link>
             )}
           </section>
 
