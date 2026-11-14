@@ -120,3 +120,10 @@ export const IconePesquisa = (p) => (
     <path d="m20 20-4.2-4.2" />
   </Base>
 );
+
+export const IconeCaixaEntrada = (p) => (
+  <Base {...p}>
+    <path d="M4 13V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7" />
+    <path d="M4 13h4l1.5 3h5L16 13h4v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z" />
+  </Base>
+);

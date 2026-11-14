@@ -85,27 +85,12 @@ export default function TalhoesHorta() {
 
   return (
     <AppLayout caminhoAtual="Talhões">
-      {papel === "ADM" ? (
+      {papel === "ADM" && (
         <Link
-          to={`/hortas`}
+          to="/hortas"
           className="font-semibold text-principal hover:underline"
         >
-          ← Voltar à horta
-        </Link>
-      ) : (
-        <Link
-          to={`/painel`}
-          className="font-semibold text-principal hover:underline"
-        >
-          ← Fazer Candidatura
-        </Link>
-      )}
-      {podeGerir && (
-        <Link
-          to={`/hortas/${idHorta}/candidaturas`}
-          className="botao-secundario"
-        >
-          Candidaturas
+          ← Hortas
         </Link>
       )}
 
@@ -121,6 +106,15 @@ export default function TalhoesHorta() {
           <Link to={`/hortas/${idHorta}`} className="botao-secundario">
             {podeGerir ? "Ver e editar dados da horta" : "Ver dados da horta"}
           </Link>
+
+          {papel === "ADM" && (
+            <Link
+              to={`/hortas/${idHorta}/candidaturas`}
+              className="botao-secundario"
+            >
+              Avaliar candidaturas
+            </Link>
+          )}
 
           {podeGerir && (
             <Link

@@ -10,6 +10,7 @@ import {
   IconeSair,
   IconeFechar,
   IconeMapaPin,
+  IconeCaixaEntrada
 } from "../gerais/Icones.jsx";
 
 // "Sofia Martins" → "SM"
@@ -51,7 +52,7 @@ export default function NavBar({ menuAberto, aoFechar }) {
           texto: "A minha horta",
           Icone: IconeMapaPin,
         },
-        { para: `/hortas/${perfilAtual.horta.id}/candidaturas`, texto: 'Candidaturas da horta', Icone: IconePrancheta },
+        { para: `/hortas/${perfilAtual.horta.id}/candidaturas`, texto: 'Avaliar Candidaturas', Icone: IconeCaixaEntrada },
       ]
     : [];
 
