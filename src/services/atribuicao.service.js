@@ -17,9 +17,10 @@ export const listarTalhoesDisponiveis = (idHorta, dataInicio, dataFim) =>
         params: { dataInicio, dataFim },
     });
 
-export const listarAtribuicoesDoTalhao = (idTalhao) =>
+export const listarAtribuicoesDoTalhao = (idTalhao, params) =>
     pedido(`${base}/talhoes/${idTalhao}`, {
         headers: comToken(),
+        params,
     });
 
 export const listarMinhasAtribuicoes = () =>
@@ -53,6 +54,13 @@ export const atualizarAtribuicao = (id, dados) =>
 
 export const terminarAtribuicao = (id, motivo) =>
     pedido(`${base}/${id}/terminar`, {
+        method: 'PATCH',
+        headers: comToken(),
+        data: { motivo },
+    });
+
+export const cancelarAtribuicao = (id, motivo) =>
+    pedido(`${base}/${id}/cancelar`, {
         method: 'PATCH',
         headers: comToken(),
         data: { motivo },

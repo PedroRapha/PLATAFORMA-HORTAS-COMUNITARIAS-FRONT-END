@@ -48,10 +48,10 @@ export default function DetalheTalhao() {
     return (
         <AppLayout caminhoAtual={talhao?.nome ?? 'Talhão'}>
             <Link
-                to={`/hortas/${idHorta}/talhoes`}
+                to={podeGerir ? `/hortas/${idHorta}/talhoes` : '/meus-talhoes'}
                 className="font-semibold text-principal hover:underline"
             >
-                ← Voltar aos talhões
+                {podeGerir ? '← Voltar aos talhões' : '← Voltar aos meus talhões'}
             </Link>
 
             <h1 className="titulo-pagina mt-6">

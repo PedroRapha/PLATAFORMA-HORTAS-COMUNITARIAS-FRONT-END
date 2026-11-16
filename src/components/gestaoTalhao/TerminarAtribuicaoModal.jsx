@@ -8,14 +8,16 @@ import {
 
 import {
     terminarAtribuicao,
+    cancelarAtribuicao,
 } from "../../services/atribuicao.service.js";
 
 export default function TerminarAtribuicaoModal({
     atribuicao,
     talhao,
     aoFechar,
-    aoTerminar,
+    aoConfirmar,
     aoSessaoExpirada,
+    acao = 'terminar',
 }) {
     const dialogo = useRef(null);
     const aEnviar = useRef(false);
@@ -24,6 +26,10 @@ export default function TerminarAtribuicaoModal({
     const [erroMotivo, setErroMotivo] = useState([]);
     const [erro, setErro] = useState('');
     const [aGuardar, setAGuardar] = useState(false);
+
+    const eCancelamento = acao === 'cancelar';
+    const executarAcao = eCancelamento ? cancelarAtribuicao : terminarAtribuicao;
+    const nomeUtilizador = atribuicao.utilizador.nomeCompleto;
 
     useEffect(() => {
         const elemento = dialogo.current;
@@ -52,7 +58,7 @@ export default function TerminarAtribuicaoModal({
         setErroMotivo([]);
 
         if (!motivoLimpo) {
-            setErroMotivo(['Indique o motivo do término.']);
+            setErroMotivo(['Indique o motivo da operação.']);
             return;
         }
 
@@ -60,7 +66,7 @@ export default function TerminarAtribuicaoModal({
         setAGuardar(true);
 
         try {
-            const { ok, status, corpo } = await terminarAtribuicao(
+            const { ok, status, corpo } = await executarAcao(
                 atribuicao.id,
                 motivoLimpo,
             );
@@ -77,15 +83,18 @@ export default function TerminarAtribuicaoModal({
                     setErroMotivo(errosMotivo);
                 } else {
                     setErro(
-                        corpo?.mensagem ??
-                        'Não foi possível terminar a utilização.',
+                        corpo?.mensagem ?? (
+                            eCancelamento
+                                ? 'Não foi possível cancelar a utilização.'
+                                : 'Não foi possível terminar a utilização.'
+                        ),
                     );
                 }
 
                 return;
             }
 
-            aoTerminar();
+            aoConfirmar();
         } catch {
             setErro('Não foi possível ligar ao servidor.');
         } finally {
@@ -109,18 +118,21 @@ export default function TerminarAtribuicaoModal({
             "
         >
             <h2 id="titulo-terminar-atribuicao" className="titulo-seccao">
-                Terminar utilização
+                {eCancelamento ? 'Cancelar atribuição' : 'Terminar utilização'}
             </h2>
 
             <p id="descricao-terminar-atribuicao" className="mt-2 text-sm text-secundario">
-                A utilização de {talhao.nome} por {' '} {atribuicao.utilizador.nomeCompleto} será terminada.
-                Hoje conta como o último dia de utilização.
+                {eCancelamento
+                    ? `A atribuição do talhão ${talhao.nome} a ${nomeUtilizador} será cancelada. O período reservado ficará livre, sem gerar pousio.`
+                    : `A utilização do talhão ${talhao.nome} por ${nomeUtilizador} será terminada. Hoje conta como o último dia de utilização.`}
             </p>
 
             <form onSubmit={confirmar} className="mt-6 space-y-4">
                 <Campo
                     id="motivo-termino"
-                    label="Motivo de término *"
+                    label={eCancelamento
+                        ? 'Motivo do cancelamento *'
+                        : 'Motivo do término *'}
                     erro={erroMotivo}
                 >
                     <textarea
@@ -145,7 +157,11 @@ export default function TerminarAtribuicaoModal({
                         className="botao-principal"
                         disabled={aGuardar}
                     >
-                        {aGuardar ? 'A terminar...' : 'Confirmar término'}
+                        {aGuardar
+                            ? 'A terminar...'
+                            : eCancelamento
+                                ? 'Confirmar cancelamento'
+                                : 'Confirmar término'}
                     </button>
 
                     <button
@@ -154,7 +170,7 @@ export default function TerminarAtribuicaoModal({
                         onClick={fechar}
                         disabled={aGuardar}
                     >
-                        Cancelar
+                        Voltar
                     </button>
                 </div>
             </form>
