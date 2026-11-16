@@ -9,10 +9,12 @@ const somarDias = (valor, quantidade) => {
 };
 
 export const criarPeriodosImpedidos = (atribuicoes, indisponibilidades, diasPousio) => {
-    const ocupacoes = atribuicoes.map((atribuicao) => ({
-        inicio: somarDias(atribuicao.dataInicio, -diasPousio),
-        fim: somarDias(atribuicao.dataFim, diasPousio),
-    }));
+    const ocupacoes = atribuicoes
+        .filter((atribuicao) => atribuicao.estado !== 'CANCELADA')
+        .map((atribuicao) => ({
+            inicio: somarDias(atribuicao.dataInicio, -diasPousio),
+            fim: somarDias(atribuicao.dataFim, diasPousio),
+        }));
 
     const indisponiveis = indisponibilidades
         .filter((item) => item.ativo)

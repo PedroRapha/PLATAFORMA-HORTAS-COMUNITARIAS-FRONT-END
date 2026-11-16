@@ -57,3 +57,10 @@ export const terminarAtribuicao = (id, motivo) =>
         headers: comToken(),
         data: { motivo },
     });
+
+export const cancelarAtribuicao = (id, motivo) =>
+    pedido(`${base}/${id}/cancelar`, {
+        method: 'PATCH',
+        headers: comToken(),
+        data: { motivo },
+    });

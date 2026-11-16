@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
 import AppLayout from "../components/layouts/AppLayout.jsx";
+import HistoricoAtribuicao from "../components/gestaoTalhao/HistoricoAtribuicao.jsx";
 import { AlertaErro } from "../components/gerais/CamposFormulario.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { obterAtribuicao } from "../services/atribuicao.service.js";
@@ -63,51 +64,52 @@ export default function DetalheAtribuicao() {
             {atual?.erro && <AlertaErro>{atual.erro}</AlertaErro>}
 
             {atribuicao && (
-                <section className="cartao mt-6">
-                    <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                            <h2 className="titulo-seccao break-words">{talhao.nome}</h2>
-                            <p className="mt-1 text-secundario">{talhao.horta.nome}</p>
+                <>
+                    <section className="cartao mt-6" aria-labelledby="titulo-resumo-atribuicao">
+                        <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0">
+                                <h2 id="titulo-resumo-atribuicao" className="titulo-seccao break-words">
+                                    {talhao.nome}
+                                </h2>
+                                <p className="mt-1 text-sm text-secundario">
+                                    {talhao.horta.nome}
+                                </p>
+                            </div>
+
+                            {situacao && (
+                                <span className={`inline-flex shrink-0 rounded-full px-3 py-1 text-apoio font-medium ${situacao.classes}`}>
+                                    {situacao.texto}
+                                </span>
+                            )}
                         </div>
 
-                        <span className={`inline-flex shrink-0 rounded-full px-3 py-1 text-apoio font-medium ${situacao.classes}`}>
-                            {situacao.texto}
-                        </span>
-                    </div>
-
-                    <div className="mt-5 space-y-4">
-                        <dl className="text-sm">
-                            <dt className="text-apoio text-secundario">Utilizador</dt>
-                            <dd className="mt-1 font-medium">{atribuicao.utilizador.nomeCompleto}</dd>
-                        </dl>
-
-                        <div>
-                            <h3 className="text-sm font-semibold">Período de Utilização</h3>
-
-                            <dl className="mt-2 space-y-3 text-sm">
-                                <div className="flex items-baseline gap-2">
-                                    <dt className="text-secundario">Início</dt>
-                                    <dd>{formatarDataAtribuicao(atribuicao.dataInicio)}</dd>
-                                </div>
-
-                                <div className="flex items-baseline gap-2">
-                                    <dt className="text-secundario">Último dia</dt>
-                                    <dd>{formatarDataAtribuicao(atribuicao.dataFim)}</dd>
-                                </div>
+                        <div className="mt-6 grid gap-5 border-t border-contorno pt-5 sm:grid-cols-2">
+                            <dl className="text-sm">
+                                <dt className="font-semibold">Utilizador</dt>
+                                <dd className="mt-2">{atribuicao.utilizador.nomeCompleto}</dd>
                             </dl>
-                        </div>
-                    </div>
 
-                    {atribuicao.motivoTermino && (
-                        <div className="mt-5">
-                            <h3 className="text-sm font-semibold">Registo do término</h3>
-                            <p className="mt-2 whitespace-pre-line text-sm">
-                                {atribuicao.motivoTermino}
-                            </p>
-                        </div>
-                    )}
+                            <div>
+                                <h3 className="text-sm font-semibold">Período de Utilização</h3>
 
-                    <div className="mt-6 flex flex-wrap gap-3">
+                                <dl className="mt-2 space-y-3 text-sm">
+                                    <div className="flex items-baseline gap-2">
+                                        <dt className="text-secundario">Início</dt>
+                                        <dd>{formatarDataAtribuicao(atribuicao.dataInicio)}</dd>
+                                    </div>
+
+                                    <div className="flex items-baseline gap-2">
+                                        <dt className="text-secundario">Último dia</dt>
+                                        <dd>{formatarDataAtribuicao(atribuicao.dataFim)}</dd>
+                                    </div>
+                                </dl>
+                            </div>
+                        </div>
+                    </section>
+
+                    <HistoricoAtribuicao atribuicao={atribuicao} />
+
+                    <div className="mt-6 flex flex-col gap-3 sm:flex-row">
                         <Link
                             to={`/hortas/${talhao.idHorta}/talhoes/${talhao.id}`}
                             className="botao-secundario"
@@ -121,7 +123,7 @@ export default function DetalheAtribuicao() {
                             Ver candidatura associada
                         </Link>
                     </div>
-                </section>
+                </>
             )}
         </AppLayout>
     );

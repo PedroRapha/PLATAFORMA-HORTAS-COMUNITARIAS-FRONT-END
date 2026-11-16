@@ -17,13 +17,14 @@ import {
 import {
     situacoesAtribuicao,
     formatarDataAtribuicao,
+    opcoesFiltroAtribuicao,
 } from './formatosAtribuicao.js';
 
 export default function SeccaoAtribuicoes({ talhao, aoSessaoExpirada }) {
     const [atribuicoes, setAtribuicoes] = useState([]);
     const [filtro, setFiltro] = useState('ATUAIS');
     const [formulario, setFormulario] = useState(false);
-    const [atribuicaoATerminar, setAtribuicaoATerminar] = useState(null);
+    const [acaoPendente, setAcaoPendente] = useState(null);
     const [aCarregar, setACarrregar] = useState(true);
     const [erro, setErro] = useState('');
     const [mensagem, setMensagem] = useState('');
@@ -146,11 +147,11 @@ export default function SeccaoAtribuicoes({ talhao, aoSessaoExpirada }) {
                             value={filtro}
                             onChange={(evento) => setFiltro(evento.target.value)}
                         >
-                            <option value="ATUAIS">Agendadas e em vigor</option>
-                            <option value="AGENDADA">Agendadas</option>
-                            <option value="EM_VIGOR">Em vigor</option>
-                            <option value="TERMINADA">Terminadas</option>
-                            <option value="TODAS">Todas</option>
+                            {opcoesFiltroAtribuicao.map(({ valor, texto}) => (
+                                <option key={valor} value={valor}>
+                                    {texto}
+                                </option>
+                            ))}
                         </select>
                     </div>
 
@@ -224,10 +225,22 @@ export default function SeccaoAtribuicoes({ talhao, aoSessaoExpirada }) {
                                                                 className="botao-secundario"
                                                                 onClick={() => {
                                                                     setMensagem('')
-                                                                    setAtribuicaoATerminar(atribuicao)
+                                                                    setAcaoPendente({ atribuicao, acao: 'terminar' })
                                                                 }}
                                                             >
                                                                 Terminar utilização
+                                                            </button>
+                                                        )}
+                                                        {atribuicao.situacao === 'AGENDADA' && (
+                                                            <button
+                                                                type="button"
+                                                                className="botao-secundario"
+                                                                onClick={() => {
+                                                                    setMensagem('');
+                                                                    setAcaoPendente({ atribuicao, acao: 'cancelar' });
+                                                                }}
+                                                            >
+                                                                Cancelar utilização
                                                             </button>
                                                         )}
                                                     </div>
@@ -265,16 +278,23 @@ export default function SeccaoAtribuicoes({ talhao, aoSessaoExpirada }) {
                 />
             )}
 
-            {atribuicaoATerminar && (
+            {acaoPendente && (
                 <TerminarAtribuicaoModal
-                    atribuicao={atribuicaoATerminar}
+                    atribuicao={acaoPendente.atribuicao}
+                    acao={acaoPendente.acao}
                     talhao={talhao}
-                    aoFechar={() => setAtribuicaoATerminar(null)}
+                    aoFechar={() => setAcaoPendente(null)}
                     aoSessaoExpirada={aoSessaoExpirada}
-                    aoTerminar={() => {
-                        setAtribuicaoATerminar(null);
-                        setMensagem('Utilização terminada com sucesso.');
-                        setFiltro('TERMINADA');
+                    aoConfirmar={() => {
+                        const foiCancelamento = acaoPendente.acao === 'cancelar';
+
+                        setAcaoPendente(null);
+                        setMensagem(
+                            foiCancelamento
+                                ? 'Atribuição cancelada com sucesso.'
+                                : 'Utilização terminada com sucesso.'
+                        );
+                        setFiltro(foiCancelamento ? 'CANCELADA' : 'TERMINADA');
                         recarregarLista();
                     }}
                 />
