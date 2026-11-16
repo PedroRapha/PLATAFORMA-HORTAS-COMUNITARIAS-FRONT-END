@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import AtribuirTalhaoModal from "./AtribuirTalhaoModal.jsx";
 import TerminarAtribuicaoModal from "./TerminarAtribuicaoModal.jsx";
@@ -21,11 +21,14 @@ import {
 } from './formatosAtribuicao.js';
 
 export default function SeccaoAtribuicoes({ talhao, aoSessaoExpirada }) {
+    const navigate = useNavigate();
     const [atribuicoes, setAtribuicoes] = useState([]);
     const [filtro, setFiltro] = useState('ATUAIS');
     const [formulario, setFormulario] = useState(false);
     const [acaoPendente, setAcaoPendente] = useState(null);
     const [aCarregar, setACarrregar] = useState(true);
+    const [pagina, setPagina] = useState(1);
+    const [paginacao, setPaginacao] = useState(null);
     const [erro, setErro] = useState('');
     const [mensagem, setMensagem] = useState('');
     const [tentativa, setTentativa] = useState(0);
@@ -35,7 +38,10 @@ export default function SeccaoAtribuicoes({ talhao, aoSessaoExpirada }) {
 
         async function carregar() {
             try {
-                const { ok, status, corpo } = await listarAtribuicoesDoTalhao(talhao.id);
+                const { ok, status, corpo } = await listarAtribuicoesDoTalhao(talhao.id, {
+                    pagina,
+                    situacao: filtro,
+                });
 
                 if (!aceitarResposta) return;
 
@@ -61,6 +67,7 @@ export default function SeccaoAtribuicoes({ talhao, aoSessaoExpirada }) {
                 }
 
                 setAtribuicoes(lista);
+                setPaginacao(corpo.dados.paginacao);
             } catch {
                 if (aceitarResposta) {
                     setErro('Não foi possível ligar ao servidor.');
@@ -73,22 +80,13 @@ export default function SeccaoAtribuicoes({ talhao, aoSessaoExpirada }) {
         carregar();
 
         return () => aceitarResposta = false;
-    }, [talhao.id, tentativa, aoSessaoExpirada]);
+    }, [talhao.id, tentativa, aoSessaoExpirada, pagina, filtro]);
 
     function recarregarLista() {
         setACarrregar(true);
         setErro('');
         setTentativa((valor) => valor + 1);
     }
-
-    //filtra as atribuições, escondendo as terminadas
-    const atribuicoesVisiveis = atribuicoes.filter(({ situacao }) => {
-        if (filtro === 'TODAS') return true;
-
-        if (filtro === 'ATUAIS') return situacao === 'AGENDADA' || situacao === 'EM_VIGOR';
-
-        return situacao === filtro;
-    });
 
     return (
         <section className="cartao mt-6" aria-labelledby="titulo-atribuicoes">
@@ -145,9 +143,13 @@ export default function SeccaoAtribuicoes({ talhao, aoSessaoExpirada }) {
                             id="filtro-atribuicoes"
                             className={classesInput()}
                             value={filtro}
-                            onChange={(evento) => setFiltro(evento.target.value)}
+                            onChange={(evento) => {
+                                setFiltro(evento.target.value);
+                                setPagina(1);
+                                recarregarLista();
+                            }}
                         >
-                            {opcoesFiltroAtribuicao.map(({ valor, texto}) => (
+                            {opcoesFiltroAtribuicao.map(({ valor, texto }) => (
                                 <option key={valor} value={valor}>
                                     {texto}
                                 </option>
@@ -155,102 +157,147 @@ export default function SeccaoAtribuicoes({ talhao, aoSessaoExpirada }) {
                         </select>
                     </div>
 
-                    {atribuicoesVisiveis.length === 0 ? (
+                    {atribuicoes.length === 0 ? (
                         <p className="mt-4 text-sm text-secundario">
-                            {atribuicoes.length === 0
+                            {filtro === 'TODAS'
                                 ? 'Este talhão ainda não tem atribuições.'
-                                : 'Não há atribuições para o filtro selecionado.'}
+                                : 'Não há atribuições para a situação selecionada.'}
                         </p>
                     ) : (
-                        <div className="mt-4 overflow-x-auto">
-                            <table className="w-full text-center text-sm">
-                                <caption className="sr-only">
-                                    Atribuições de {talhao.nome}
-                                </caption>
+                        <>
+                            <div className="mt-4 overflow-x-auto">
+                                <table className="w-full text-center text-sm">
+                                    <caption className="sr-only">
+                                        Atribuições de {talhao.nome}
+                                    </caption>
 
-                                <thead className="bg-suave text-secundario">
-                                    <tr>
-                                        <th scope="col" className="px-3 py-3 text-center">Utilizador</th>
-                                        <th scope="col" className="px-3 py-3 text-center">Início</th>
-                                        <th scope="col" className="px-3 py-3 text-center">Fim</th>
-                                        <th scope="col" className="px-3 py-3 text-center">Situação</th>
-                                        <th scope="col" className="w-px px-3 py-3 text-center">Ações</th>
-                                    </tr>
-                                </thead>
+                                    <thead className="bg-suave text-secundario">
+                                        <tr>
+                                            <th scope="col" className="px-3 py-3 text-center">Utilizador</th>
+                                            <th scope="col" className="px-3 py-3 text-center">Início</th>
+                                            <th scope="col" className="px-3 py-3 text-center">Fim</th>
+                                            <th scope="col" className="px-3 py-3 text-center">Situação</th>
+                                            <th scope="col" className="w-px px-3 py-3 text-center">Ações</th>
+                                        </tr>
+                                    </thead>
 
-                                <tbody>
-                                    {atribuicoesVisiveis.map((atribuicao) => {
-                                        const situacao = situacoesAtribuicao[atribuicao.situacao];
+                                    <tbody>
+                                        {atribuicoes.map((atribuicao) => {
+                                            const situacao = situacoesAtribuicao[atribuicao.situacao];
 
-                                        return (
-                                            <tr key={atribuicao.id} className="border-b border-contorno">
-                                                <th scope="row" className="px-3 py-3 font-medium">
-                                                    <Link
-                                                        to={`/atribuicoes/${atribuicao.id}`}
-                                                        className="text-principal underline underline-offset-4"
-                                                    >
-                                                        {atribuicao.utilizador.nomeCompleto}
-                                                    </Link>
-                                                </th>
+                                            return (
+                                                <tr
+                                                    key={atribuicao.id}
+                                                    className="cursor-pointer border-b border-contorno hover:bg-suave focus-within:bg-suave"
+                                                    onClick={(evento) => {
+                                                        if (evento.target.closest('a, button')) return;
 
-                                                <td className="whitespace-nowrap px-3 py-3">
-                                                    {formatarDataAtribuicao(atribuicao.dataInicio)}
-                                                </td>
-                                                <td className="whitespace-nowrap px-3 py-3">
-                                                    {formatarDataAtribuicao(atribuicao.dataFim)}
-                                                </td>
-                                                <td className="px-3 py-3">
-                                                    <span className={`whitespace-nowrap rounded-full px-2 py-1 ${situacao.classes}`}>
-                                                        {situacao.texto}
-                                                    </span>
-                                                </td>
-                                                <td className="px-3 py-3">
-                                                    <div className="flex flex-nowrap justify-center gap-2">
-                                                        {['AGENDADA', 'EM_VIGOR'].includes(atribuicao.situacao) && (
-                                                            <button
-                                                                type="button"
-                                                                className="botao-secundario"
-                                                                onClick={() => {
-                                                                    setMensagem('');
-                                                                    setFormulario({ atribuicao });
-                                                                }}
-                                                            >
-                                                                Editar datas
-                                                            </button>
-                                                        )}
+                                                        navigate(`/atribuicoes/${atribuicao.id}`)
+                                                    }}
+                                                >
+                                                    <th scope="row" className="px-3 py-3 font-medium">
+                                                        <Link
+                                                            to={`/atribuicoes/${atribuicao.id}`}
+                                                            className="text-principal underline underline-offset-4"
+                                                        >
+                                                            {atribuicao.utilizador.nomeCompleto}
+                                                        </Link>
+                                                    </th>
 
-                                                        {atribuicao.situacao === 'EM_VIGOR' && (
-                                                            <button
-                                                                type="button"
-                                                                className="botao-secundario"
-                                                                onClick={() => {
-                                                                    setMensagem('')
-                                                                    setAcaoPendente({ atribuicao, acao: 'terminar' })
-                                                                }}
-                                                            >
-                                                                Terminar utilização
-                                                            </button>
-                                                        )}
-                                                        {atribuicao.situacao === 'AGENDADA' && (
-                                                            <button
-                                                                type="button"
-                                                                className="botao-secundario"
-                                                                onClick={() => {
-                                                                    setMensagem('');
-                                                                    setAcaoPendente({ atribuicao, acao: 'cancelar' });
-                                                                }}
-                                                            >
-                                                                Cancelar utilização
-                                                            </button>
-                                                        )}
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        );
-                                    })}
-                                </tbody>
-                            </table>
-                        </div>
+                                                    <td className="whitespace-nowrap px-3 py-3">
+                                                        {formatarDataAtribuicao(atribuicao.dataInicio)}
+                                                    </td>
+                                                    <td className="whitespace-nowrap px-3 py-3">
+                                                        {formatarDataAtribuicao(atribuicao.dataFim)}
+                                                    </td>
+                                                    <td className="px-3 py-3">
+                                                        <span className={`whitespace-nowrap rounded-full px-2 py-1 ${situacao.classes}`}>
+                                                            {situacao.texto}
+                                                        </span>
+                                                    </td>
+                                                    <td className="px-3 py-3">
+                                                        <div className="flex flex-nowrap justify-center gap-2">
+                                                            {['AGENDADA', 'EM_VIGOR'].includes(atribuicao.situacao) && (
+                                                                <button
+                                                                    type="button"
+                                                                    className="botao-secundario"
+                                                                    onClick={() => {
+                                                                        setMensagem('');
+                                                                        setFormulario({ atribuicao });
+                                                                    }}
+                                                                >
+                                                                    Editar datas
+                                                                </button>
+                                                            )}
+
+                                                            {atribuicao.situacao === 'EM_VIGOR' && (
+                                                                <button
+                                                                    type="button"
+                                                                    className="botao-secundario"
+                                                                    onClick={() => {
+                                                                        setMensagem('')
+                                                                        setAcaoPendente({ atribuicao, acao: 'terminar' })
+                                                                    }}
+                                                                >
+                                                                    Terminar utilização
+                                                                </button>
+                                                            )}
+                                                            {atribuicao.situacao === 'AGENDADA' && (
+                                                                <button
+                                                                    type="button"
+                                                                    className="botao-secundario"
+                                                                    onClick={() => {
+                                                                        setMensagem('');
+                                                                        setAcaoPendente({ atribuicao, acao: 'cancelar' });
+                                                                    }}
+                                                                >
+                                                                    Cancelar utilização
+                                                                </button>
+                                                            )}
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {paginacao && paginacao.totalPaginas > 1 && (
+                                <nav
+                                    aria-label="Paginação das atribuições"
+                                    className="mt-4 flex flex-wrap items-center justify-between gap-3"
+                                >
+                                    <button
+                                        type="button"
+                                        className="botao-secundario"
+                                        disabled={paginacao.pagina <= 1}
+                                        onClick={() => {
+                                            setPagina(paginacao.pagina - 1);
+                                            recarregarLista();
+                                        }}
+                                    >
+                                        Anterior
+                                    </button>
+
+                                    <p className="text-sm text-secundario">
+                                        Página {paginacao.pagina} de {paginacao.totalPaginas}
+                                        {' · '}{paginacao.total} atribuições
+                                    </p>
+
+                                    <button
+                                        type="button"
+                                        className="botao-secundario"
+                                        disabled={paginacao.pagina >= paginacao.totalPaginas}
+                                        onClick={() => {
+                                            setPagina(paginacao.pagina + 1);
+                                            recarregarLista();
+                                        }}
+                                    >
+                                        Seguinte
+                                    </button>
+                                </nav>
+                            )}
+                        </>
                     )}
                 </>
             )}
@@ -271,7 +318,10 @@ export default function SeccaoAtribuicoes({ talhao, aoSessaoExpirada }) {
                                 : 'Atribuição registada com sucesso.'
                         );
 
-                        if (!foiEdicao) setFiltro('ATUAIS');
+                        if (!foiEdicao) {
+                            setFiltro('ATUAIS');
+                            setPagina(1);
+                        }
 
                         recarregarLista();
                     }}
@@ -295,6 +345,7 @@ export default function SeccaoAtribuicoes({ talhao, aoSessaoExpirada }) {
                                 : 'Utilização terminada com sucesso.'
                         );
                         setFiltro(foiCancelamento ? 'CANCELADA' : 'TERMINADA');
+                        setPagina(1);
                         recarregarLista();
                     }}
                 />

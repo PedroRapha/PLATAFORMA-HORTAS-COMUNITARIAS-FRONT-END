@@ -17,9 +17,10 @@ export const listarTalhoesDisponiveis = (idHorta, dataInicio, dataFim) =>
         params: { dataInicio, dataFim },
     });
 
-export const listarAtribuicoesDoTalhao = (idTalhao) =>
+export const listarAtribuicoesDoTalhao = (idTalhao, params) =>
     pedido(`${base}/talhoes/${idTalhao}`, {
         headers: comToken(),
+        params,
     });
 
 export const listarMinhasAtribuicoes = () =>

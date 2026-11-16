@@ -95,7 +95,7 @@ export default function MeusTalhoes() {
                 <>
                     {atribuicoes.length > 0 && (
                         <div className="mt-6 max-w-xs">
-                            <Campo id="filtro-meus-talhoes" label="Situação">
+                            <Campo id="filtro-meus-talhoes" label="Situação da atribuição">
                                 <select
                                     id="filtro-meus-talhoes"
                                     value={filtro}
