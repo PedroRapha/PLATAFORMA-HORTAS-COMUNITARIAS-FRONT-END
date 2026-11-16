@@ -1,28 +1,32 @@
-import { useEffect, useState } from 'react';
-import { Link, useLocation, useParams } from 'react-router-dom';
-import AppLayout from '../components/layouts/AppLayout.jsx';
+import { useEffect, useState } from "react";
+import { Link, useLocation, useParams } from "react-router-dom";
+import AppLayout from "../components/layouts/AppLayout.jsx";
 import FormularioHorta, {
   hortaParaFormulario,
   calcularAlteracoesHorta,
-} from '../components/gestaoHorta/FormularioHorta.jsx';
-import SeccaoGestor from '../components/gestaoHorta/SeccaoGestor.jsx';
-import SeccaoFotoHorta from '../components/gestaoHorta/SeccaoFotoHorta.jsx';
-import { useAuth } from '../context/AuthContext.jsx';
-import { usePapeis } from '../context/PapelContext.jsx';
-import { obterHorta, atualizarHorta } from '../services/horta.service.js';
-import { AlertaErro, AlertaSucesso } from '../components/gerais/CamposFormulario.jsx';
-import { IconeSetaEsquerda } from '../components/gerais/Icones.jsx';
+} from "../components/gestaoHorta/FormularioHorta.jsx";
+import SeccaoGestor from "../components/gestaoHorta/SeccaoGestor.jsx";
+import SeccaoFotoHorta from "../components/gestaoHorta/SeccaoFotoHorta.jsx";
+import { useAuth } from "../context/AuthContext.jsx";
+import { usePapeis } from "../context/PapelContext.jsx";
+import { obterHorta, atualizarHorta } from "../services/horta.service.js";
+import {
+  AlertaErro,
+  AlertaSucesso,
+} from "../components/gerais/CamposFormulario.jsx";
+import { IconeSetaEsquerda } from "../components/gerais/Icones.jsx";
 
 /* ---------- Formatação para o modo de leitura ---------- */
 
 const vazio = <span className="text-secundario">Não indicado</span>;
-const ouVazio = (valor) => (valor == null || valor === '' ? vazio : valor);
-const formatarArea = (area) => (area == null ? vazio : `${area.toLocaleString('pt-PT')} m²`);
+const ouVazio = (valor) => (valor == null || valor === "" ? vazio : valor);
+const formatarArea = (area) =>
+  area == null ? vazio : `${area.toLocaleString("pt-PT")} m²`;
 
 // Um par "rótulo → valor" do modo de leitura
 function Dado({ rotulo, children, largo = false }) {
   return (
-    <div className={largo ? 'sm:col-span-2' : undefined}>
+    <div className={largo ? "sm:col-span-2" : undefined}>
       <dt className="text-apoio text-secundario">{rotulo}</dt>
       <dd className="mt-1 text-sm font-medium">{children}</dd>
     </div>
@@ -36,25 +40,27 @@ export default function DetalheHorta() {
   const { perfilAtual } = usePapeis();
 
   // Só o Administrador vê os botões do Gestor. (A API confirma sempre: RNF001.)
-  const eAdministrador = perfilAtual?.papel?.abreviacao === 'ADM';
+  const eAdministrador = perfilAtual?.papel?.abreviacao === "ADM";
 
   // ---- Estado da página ----
   const [horta, setHorta] = useState(null);
-  const [estado, setEstado] = useState('a-carregar'); // 'a-carregar' | 'pronto' | 'erro'
-  const [mensagemCarregar, setMensagemCarregar] = useState('');
+  const [estado, setEstado] = useState("a-carregar"); // 'a-carregar' | 'pronto' | 'erro'
+  const [mensagemCarregar, setMensagemCarregar] = useState("");
 
   const [aEditar, setAEditar] = useState(false);
   const [valores, setValores] = useState(hortaParaFormulario(null));
   const [erros, setErros] = useState({});
-  const [erroGeral, setErroGeral] = useState('');
+  const [erroGeral, setErroGeral] = useState("");
   // Mensagem vinda do registo (NovaHorta) ou de uma edição
-  const [mensagemSucesso, setMensagemSucesso] = useState(location.state?.mensagem ?? '');
+  const [mensagemSucesso, setMensagemSucesso] = useState(
+    location.state?.mensagem ?? "",
+  );
   const [aEnviar, setAEnviar] = useState(false);
 
   // ---- Carregar a horta ----
   useEffect(() => {
     let ativo = true;
-    setEstado('a-carregar');
+    setEstado("a-carregar");
 
     obterHorta(idHorta)
       .then(({ ok, status, corpo }) => {
@@ -62,7 +68,7 @@ export default function DetalheHorta() {
 
         if (ok) {
           setHorta(corpo.dados.horta);
-          setEstado('pronto');
+          setEstado("pronto");
           return;
         }
         if (status === 401) {
@@ -72,17 +78,19 @@ export default function DetalheHorta() {
         // 400 (id inválido), 403 (sem permissão), 404 (não existe)
         setMensagemCarregar(
           status === 403
-            ? 'Não tem permissão para gerir esta horta.'
+            ? "Não tem permissão para gerir esta horta."
             : status === 404 || status === 400
-              ? 'Esta horta não existe.'
-              : corpo.mensagem ?? 'Não foi possível carregar a horta.',
+              ? "Esta horta não existe."
+              : (corpo.mensagem ?? "Não foi possível carregar a horta."),
         );
-        setEstado('erro');
+        setEstado("erro");
       })
       .catch(() => {
         if (!ativo) return;
-        setMensagemCarregar('Não foi possível ligar ao servidor. Verifique a sua ligação.');
-        setEstado('erro');
+        setMensagemCarregar(
+          "Não foi possível ligar ao servidor. Verifique a sua ligação.",
+        );
+        setEstado("erro");
       });
 
     return () => {
@@ -95,27 +103,28 @@ export default function DetalheHorta() {
   const comecarEdicao = () => {
     setValores(hortaParaFormulario(horta)); // preenche com os dados ATUAIS
     setErros({});
-    setErroGeral('');
-    setMensagemSucesso('');
+    setErroGeral("");
+    setMensagemSucesso("");
     setAEditar(true);
   };
 
   const cancelarEdicao = () => {
     setErros({});
-    setErroGeral('');
+    setErroGeral("");
     setAEditar(false);
   };
 
   const alterar = (e) => {
     const { name, value } = e.target;
     setValores((anterior) => ({ ...anterior, [name]: value }));
-    if (erros[name]) setErros((anteriores) => ({ ...anteriores, [name]: undefined }));
+    if (erros[name])
+      setErros((anteriores) => ({ ...anteriores, [name]: undefined }));
   };
 
   const guardar = async (e) => {
     e.preventDefault();
     setErros({});
-    setErroGeral('');
+    setErroGeral("");
 
     // Só envia o que mudou. Nada mudou? Volta ao modo de leitura sem pedir nada à API.
     const alteracoes = calcularAlteracoesHorta(valores, horta);
@@ -130,7 +139,7 @@ export default function DetalheHorta() {
 
       if (ok) {
         setHorta(corpo.dados.horta); // a API devolve a horta já atualizada
-        setMensagemSucesso('Os dados da horta foram atualizados.');
+        setMensagemSucesso("Os dados da horta foram atualizados.");
         setAEditar(false);
         return;
       }
@@ -143,9 +152,14 @@ export default function DetalheHorta() {
         terminarSessao();
         return;
       }
-      setErroGeral(corpo.mensagem ?? 'Não foi possível guardar as alterações. Tente novamente.');
+      setErroGeral(
+        corpo.mensagem ??
+          "Não foi possível guardar as alterações. Tente novamente.",
+      );
     } catch {
-      setErroGeral('Não foi possível ligar ao servidor. Verifique a sua ligação e tente novamente.');
+      setErroGeral(
+        "Não foi possível ligar ao servidor. Verifique a sua ligação e tente novamente.",
+      );
     } finally {
       setAEnviar(false);
     }
@@ -154,7 +168,11 @@ export default function DetalheHorta() {
   /* ------------------------------------------------------------------ */
 
   return (
-    <AppLayout caminhoAtual={horta?.nome ?? 'Horta'} utilizador={utilizador} aoSair={terminarSessao}>
+    <AppLayout
+      caminhoAtual={horta?.nome ?? "Horta"}
+      utilizador={utilizador}
+      aoSair={terminarSessao}
+    >
       <Link
         to="/hortas"
         className="inline-flex items-center gap-2 py-1 text-sm font-semibold text-principal hover:underline"
@@ -163,9 +181,11 @@ export default function DetalheHorta() {
         Hortas
       </Link>
 
-      {estado === 'a-carregar' && <p className="mt-6 text-sm text-secundario">A carregar a horta…</p>}
+      {estado === "a-carregar" && (
+        <p className="mt-6 text-sm text-secundario">A carregar a horta…</p>
+      )}
 
-      {estado === 'erro' && (
+      {estado === "erro" && (
         <section className="cartao mt-6">
           <p className="font-semibold">{mensagemCarregar}</p>
           <Link to="/hortas" className="botao-secundario mt-4">
@@ -174,12 +194,16 @@ export default function DetalheHorta() {
         </section>
       )}
 
-      {estado === 'pronto' && horta && (
+      {estado === "pronto" && horta && (
         <>
-          <h1 className="titulo-pagina mt-4 break-words sm:text-3xl">{horta.nome}</h1>
+          <h1 className="titulo-pagina mt-4 break-words sm:text-3xl">
+            {horta.nome}
+          </h1>
           <p className="mt-2 text-sm text-secundario sm:text-base">
             {horta.moradaLn1}, {horta.codPostal}
-            {horta.codigoPostal?.localidade ? ` ${horta.codigoPostal.localidade}` : ''}
+            {horta.codigoPostal?.localidade
+              ? ` ${horta.codigoPostal.localidade}`
+              : ""}
           </p>
 
           {!aEditar && <AlertaSucesso>{mensagemSucesso}</AlertaSucesso>}
@@ -191,7 +215,11 @@ export default function DetalheHorta() {
                 Dados da horta
               </h2>
               {!aEditar && (
-                <button type="button" onClick={comecarEdicao} className="botao-secundario">
+                <button
+                  type="button"
+                  onClick={comecarEdicao}
+                  className="botao-secundario"
+                >
                   Editar dados
                 </button>
               )}
@@ -202,7 +230,11 @@ export default function DetalheHorta() {
               <form onSubmit={guardar} noValidate className="mt-6">
                 <AlertaErro>{erroGeral}</AlertaErro>
                 <div className="mt-2">
-                  <FormularioHorta valores={valores} erros={erros} aoAlterar={alterar} />
+                  <FormularioHorta
+                    valores={valores}
+                    erros={erros}
+                    aoAlterar={alterar}
+                  />
                 </div>
                 <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-end">
                   <button
@@ -213,8 +245,12 @@ export default function DetalheHorta() {
                   >
                     Cancelar
                   </button>
-                  <button type="submit" disabled={aEnviar} className="botao-principal order-1 sm:order-2">
-                    {aEnviar ? 'A guardar…' : 'Guardar alterações'}
+                  <button
+                    type="submit"
+                    disabled={aEnviar}
+                    className="botao-principal order-1 sm:order-2"
+                  >
+                    {aEnviar ? "A guardar…" : "Guardar alterações"}
                   </button>
                 </div>
               </form>
@@ -223,11 +259,15 @@ export default function DetalheHorta() {
               <dl className="mt-6 grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
                 <Dado rotulo="Morada" largo>
                   {horta.moradaLn1}
-                  {horta.moradaLn2 && <span className="block">{horta.moradaLn2}</span>}
+                  {horta.moradaLn2 && (
+                    <span className="block">{horta.moradaLn2}</span>
+                  )}
                 </Dado>
                 <Dado rotulo="Código postal">
                   {horta.codPostal}
-                  {horta.codigoPostal?.localidade ? ` ${horta.codigoPostal.localidade}` : ''}
+                  {horta.codigoPostal?.localidade
+                    ? ` ${horta.codigoPostal.localidade}`
+                    : ""}
                 </Dado>
                 <Dado rotulo="Coordenadas GPS">
                   {horta.latitude != null && horta.longitude != null ? (
@@ -249,10 +289,34 @@ export default function DetalheHorta() {
                 </Dado>
                 <Dado rotulo="Área total">{formatarArea(horta.areaTotal)}</Dado>
                 <Dado rotulo="Tipo de solo">{ouVazio(horta.tipoSolo)}</Dado>
-                <Dado rotulo="Fonte de água principal">{ouVazio(horta.fonteAguaPrincipal)}</Dado>
-                <Dado rotulo="Horário de funcionamento">{ouVazio(horta.horarioFuncionamento)}</Dado>
+                <Dado rotulo="Fonte de água principal">
+                  {ouVazio(horta.fonteAguaPrincipal)}
+                </Dado>
+                <Dado rotulo="Horário de funcionamento">
+                  {ouVazio(horta.horarioFuncionamento)}
+                </Dado>
               </dl>
             )}
+          </section>
+
+          <section className="cartao mt-6" aria-labelledby="titulo-regras">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 id="titulo-regras" className="titulo-seccao">
+                  Regras da horta
+                </h2>
+                <p className="mt-1 text-sm text-secundario">
+                  As regras que os candidatos leem e aceitam ao submeter uma
+                  candidatura.
+                </p>
+              </div>
+              <Link
+                to={`/hortas/${horta.id}/regulamento`}
+                className="botao-secundario"
+              >
+                Ver e publicar regras
+              </Link>
+            </div>
           </section>
 
           {/* ============ Foto da horta ============ */}
