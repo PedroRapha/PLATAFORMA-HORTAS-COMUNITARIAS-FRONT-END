@@ -118,6 +118,15 @@ export default function TalhoesHorta() {
 
           {podeGerir && (
             <Link
+              to={`/hortas/${idHorta}/participantes`}
+              className="botao-secundario"
+            >
+              Participantes
+            </Link>
+          )}
+
+          {podeGerir && (
+            <Link
               to={`/hortas/${idHorta}/talhoes/novo`}
               className="botao-principal"
             >

@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { usePapeis } from "../../context/PapelContext.jsx";
 import PapelModal from "../autenticacao/PapelModal.jsx";
@@ -10,8 +10,9 @@ import {
   IconeSair,
   IconeFechar,
   IconeMapaPin,
-  IconeCaixaEntrada
+  IconePessoas
 } from "../gerais/Icones.jsx";
+import { listarCandidaturasHorta } from "../../services/candidatura.service.js";
 
 // "Sofia Martins" → "SM"
 const iniciais = (nome = "") => {
@@ -22,57 +23,98 @@ const iniciais = (nome = "") => {
   return (primeira + ultima).toUpperCase();
 };
 
-// Ligações do Administrador (fixas: são iguais para todos os Administradores)
-const ligacoesAdmin = [
-  { para: "/hortas", texto: "Hortas", Icone: IconeMapaPin },
-];
+// O endereço atual está nesta ligação ou numa subpágina dela?
+// "/candidaturas/12" pertence a "/candidaturas"; "/hortas/1/candidaturas" NÃO pertence.
+const estaEm = (pathname, para) =>
+  pathname === para || pathname.startsWith(`${para}/`);
 
-// Ligações de TODOS os perfis (ações comuns do Utilizador com Conta)
-const LIGACOES_COMUNS = [
-  { para: "/candidaturas", texto: "Minhas candidaturas", Icone: IconePrancheta },
-  { para: "/conta", texto: "Conta", Icone: IconePessoa },
-];
+const texto99 = (n) => (n > 99 ? "99+" : n);
 
 export default function NavBar({ menuAberto, aoFechar }) {
   const { utilizador, terminarSessao: aoSair } = useAuth();
+  const { pathname } = useLocation();
 
   const navigate = useNavigate();
   const { perfilAtual, podeTrocarPerfil } = usePapeis();
   const [aTrocarPerfil, setATrocarPerfil] = useState(false);
+  const [pendentes, setPendentes] = useState(0);
 
   const nome = utilizador?.nomeCompleto ?? "";
-
   const abreviacao = perfilAtual?.papel?.abreviacao;
+  const idHortaGestor = abreviacao === "GES" ? perfilAtual?.horta?.id : null;
 
-  // O Gestor vai diretamente à horta do perfil escolhido
-  const ligacoesGestor = perfilAtual?.horta?.id
-    ? [
-        {
-          para: `/hortas/${perfilAtual.horta.id}/talhoes`,
-          texto: "A minha horta",
-          Icone: IconeMapaPin,
-        },
-        { para: `/hortas/${perfilAtual.horta.id}/candidaturas`, texto: 'Avaliar Candidaturas', Icone: IconeCaixaEntrada },
-      ]
-    : [];
+  useEffect(() => {
+    if (!idHortaGestor) {
+      setPendentes(0);
+      return;
+    }
+    let ativo = true;
+    listarCandidaturasHorta(idHortaGestor, { estado: "PENDENTE" })
+      .then(
+        ({ ok, corpo }) =>
+          ativo && ok && setPendentes(corpo.dados.contagem?.PENDENTE ?? 0),
+      )
+      .catch(() => {});
+    return () => {
+      ativo = false;
+    };
+  }, [idHortaGestor, pathname]);
 
-  // Um UT só existe no front-end quando tem atribuição, então não precisa da validação prévia
-  const ligacoesUtilizadorDeTalhao = [
+  const opcoesCandidaturas = [
+    ...(idHortaGestor
+      ? [
+          {
+            para: `/hortas/${idHortaGestor}/candidaturas`,
+            texto: "Avaliar candidaturas",
+            contador: pendentes,
+          },
+        ]
+      : []),
+    { para: "/candidaturas", texto: "Minhas candidaturas" },
+  ];
+
+  const candidaturas = {
+    tipo: "grupo",
+    chave: "candidaturas",
+    texto: "Candidaturas",
+    Icone: IconePrancheta,
+    opcoes: opcoesCandidaturas,
+  };
+  const conta = { para: "/conta", texto: "Conta", Icone: IconePessoa };
+
+  // ---- As ligações de cada perfil, pela ordem em que aparecem ----
+  let ligacoes;
+  if (abreviacao === "ADM") {
+    ligacoes = [
+      { para: "/hortas", texto: "Hortas", Icone: IconeMapaPin },
+      candidaturas,
+      conta,
+    ];
+  } else if (idHortaGestor) {
+    ligacoes = [
+      {
+        para: `/hortas/${idHortaGestor}/talhoes`,
+        texto: "A minha horta",
+        Icone: IconeMapaPin,
+      },
+      candidaturas,
+      {
+        para: `/hortas/${idHortaGestor}/participantes`,
+        texto: "Participantes",
+        Icone: IconePessoas,
+      },
+      conta,
+    ];
+  } else if (abreviacao === "UT") {
+    // Um UT só existe no front-end quando tem atribuição, então não precisa da validação prévia
+    ligacoes = [
       { para: "/meus-talhoes", texto: "Meus talhões", Icone: IconeRebento },
-  ]
-
-  // As ligações próprias do perfil escolhido (os outros perfis não têm)
-  const ligacoesDoPerfil =
-    abreviacao === "ADM"
-      ? ligacoesAdmin
-      : abreviacao === "GES"
-        ? ligacoesGestor
-        : abreviacao === "UT"
-          ? ligacoesUtilizadorDeTalhao
-          : [];
-
-  // As do perfil, seguidas das comuns a todos
-  const ligacoes = [...ligacoesDoPerfil, ...LIGACOES_COMUNS];
+      candidaturas,
+      conta,
+    ];
+  } else {
+    ligacoes = [candidaturas, conta];
+  }
 
   return (
     <>
@@ -141,24 +183,22 @@ export default function NavBar({ menuAberto, aoFechar }) {
 
         {/* Ligações do perfil atual.
             O NavLink fica "ativo" também nas subpáginas: /hortas/12 ativa a ligação "Hortas". */}
-        <nav className="mt-6 space-y-1">
-          {ligacoes.map(({ para, texto, Icone }) => (
-            <NavLink
-              key={para}
-              to={para}
-              onClick={aoFechar}
-              className={({ isActive }) =>
-                `flex items-center gap-3 rounded-controle px-3 py-2.5 text-sm transition-colors ${
-                  isActive
-                    ? "bg-suave font-semibold text-principal"
-                    : "text-texto hover:bg-suave"
-                }`
-              }
-            >
-              <Icone />
-              {texto}
-            </NavLink>
-          ))}
+        <nav className="mt-6">
+          <ul className="space-y-1">
+            {ligacoes.map((ligacao) => (
+              <li key={ligacao.chave ?? ligacao.para}>
+                {ligacao.tipo === "grupo" ? (
+                  <GrupoLigacoes
+                    grupo={ligacao}
+                    pathname={pathname}
+                    aoFechar={aoFechar}
+                  />
+                ) : (
+                  <Ligacao {...ligacao} aoFechar={aoFechar} />
+                )}
+              </li>
+            ))}
+          </ul>
         </nav>
 
         {/* Utilizador e terminar sessão, no fundo do menu */}
@@ -195,6 +235,139 @@ export default function NavBar({ menuAberto, aoFechar }) {
           navigate("/painel", { replace: true });
         }}
       />
+    </>
+  );
+}
+
+/* =====================================================================
+   Os componentes abaixo ficam FORA do NavBar: um componente criado
+   dentro de outro é recriado a cada renderização (o React desaconselha).
+   ===================================================================== */
+
+// O círculo com o número (ex.: candidaturas por avaliar)
+function Contador({ valor, rotulo }) {
+  if (!valor) return null;
+  return (
+    <span
+      aria-label={rotulo}
+      className="min-w-5 rounded-full bg-aviso px-1.5 py-0.5 text-center text-apoio font-semibold leading-none text-superficie tabular-nums"
+    >
+      {texto99(valor)}
+    </span>
+  );
+}
+
+const rotuloPendentes = (n) =>
+  n === 1 ? "1 candidatura por avaliar" : `${n} candidaturas por avaliar`;
+
+// Uma ligação simples do menu
+function Ligacao({ para, texto, Icone, aoFechar }) {
+  return (
+    <NavLink
+      to={para}
+      onClick={aoFechar}
+      className={({ isActive }) =>
+        `flex min-h-11 items-center gap-3 rounded-controle px-3 text-sm transition-colors ${
+          isActive
+            ? "bg-suave font-semibold text-principal"
+            : "text-texto hover:bg-suave"
+        }`
+      }
+    >
+      <Icone />
+      {texto}
+    </NavLink>
+  );
+}
+
+// Uma entrada que abre e fecha, com opções por baixo (ex.: "Candidaturas")
+function GrupoLigacoes({ grupo, pathname, aoFechar }) {
+  const { chave, texto, Icone, opcoes } = grupo;
+
+  // Estamos numa das páginas do grupo? (ex.: em "Minhas candidaturas")
+  const dentro = opcoes.some((o) => estaEm(pathname, o.para));
+
+  // Começa aberto se já estivermos numa das páginas do grupo
+  const [aberto, setAberto] = useState(dentro);
+
+  // Ao entrar numa página do grupo por outro caminho (ex.: um botão no painel), abre-se sozinho
+  useEffect(() => {
+    if (dentro) setAberto(true);
+  }, [dentro]);
+
+  // Só com UMA opção, não vale a pena abrir nada: é uma ligação normal
+  if (opcoes.length === 1) {
+    return (
+      <Ligacao
+        para={opcoes[0].para}
+        texto={texto}
+        Icone={Icone}
+        aoFechar={aoFechar}
+      />
+    );
+  }
+
+  const idOpcoes = `menu-${chave}`;
+  // Com o grupo fechado, o número das pendentes passa para a entrada principal, para não se perder
+  const pendentesEscondidas = aberto
+    ? 0
+    : opcoes.reduce((soma, o) => soma + (o.contador ?? 0), 0);
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setAberto((a) => !a)}
+        aria-expanded={aberto}
+        aria-controls={idOpcoes}
+        className={`flex min-h-11 w-full items-center gap-3 rounded-controle px-3 text-left text-sm transition-colors hover:bg-suave ${
+          dentro ? "font-semibold text-principal" : "text-texto"
+        }`}
+      >
+        <Icone />
+        <span className="flex-1">{texto}</span>
+        <Contador
+          valor={pendentesEscondidas}
+          rotulo={rotuloPendentes(pendentesEscondidas)}
+        />
+        {/* A seta roda quando o grupo abre */}
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          className={`h-4 w-4 shrink-0 text-secundario transition-transform duration-200 motion-reduce:transition-none ${
+            aberto ? "rotate-180" : ""
+          }`}
+        >
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
+
+      {/* As opções. "hidden" tira-as do ecrã E do Tab quando o grupo está fechado. */}
+      <ul id={idOpcoes} hidden={!aberto} className="mt-1 space-y-1">
+        {opcoes.map(({ para, texto: textoOpcao, contador }) => (
+          <li key={para}>
+            <NavLink
+              to={para}
+              onClick={aoFechar}
+              className={({ isActive }) =>
+                `flex min-h-10 items-center gap-2 rounded-controle py-2 pl-11 pr-3 text-sm transition-colors ${
+                  isActive
+                    ? "bg-suave font-semibold text-principal"
+                    : "text-secundario hover:bg-suave hover:text-texto"
+                }`
+              }
+            >
+              <span className="flex-1">{textoOpcao}</span>
+              <Contador valor={contador} rotulo={rotuloPendentes(contador)} />
+            </NavLink>
+          </li>
+        ))}
+      </ul>
     </>
   );
 }

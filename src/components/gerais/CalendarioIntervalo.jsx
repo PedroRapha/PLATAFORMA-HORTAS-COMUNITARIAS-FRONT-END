@@ -29,6 +29,9 @@ export default function CalendarioIntervalo({
     aoSelecionar,
     desativado,
     nomePeriodo = 'indisponibilidade',
+    // O título do calendário. Por defeito fica como estava ("Período *");
+    // nos filtros não há asterisco, porque o período não é obrigatório.
+    legenda = 'Período *',
 }) {
     const [mes, setMes] = useState(() =>
         new Date(`${inicio || hoje}T00:00:00.000Z`),
@@ -101,7 +104,7 @@ export default function CalendarioIntervalo({
 
     return (
         <fieldset disabled={desativado} className="max-w-sm">
-            <legend className="titulo-seccao">Período *</legend>
+            <legend className="titulo-seccao">{legenda}</legend>
 
             <p className="mt-2 text-apoio text-secundario" aria-live="polite">
                 {aEscolherFim
@@ -111,7 +114,7 @@ export default function CalendarioIntervalo({
 
             <div className="mt-3 rounded-controle border border-contorno bg-superficie p-3">
                 {/* Menu de navegação dos meses */}
-                <div className="mb-3 flex items-center gap-1 sm-gap-2">
+                <div className="mb-3 flex items-center gap-1 sm:gap-2">
                     <button
                         type="button"
                         className="shrink-0 rounded-full border border-contorno px-2.5 py-1 text-xs font-medium text-secundario hover:bg-suave hover:text-principal focus-visible:outline-2 focus-visible:outline-principal"

@@ -1,68 +1,57 @@
-import { useEffect, useState } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
-import AppLayout from "../components/layouts/AppLayout.jsx";
-import {
-  classesInput,
-  AlertaErro,
-} from "../components/gerais/CamposFormulario.jsx";
-import { IconePesquisa } from "../components/gerais/Icones.jsx";
-import { useAuth } from "../context/AuthContext.jsx";
-import EstadoCandidatura from "../components/candidaturas/EstadoCandidatura.jsx";
-import {
-  NOMES_PAPEL,
-  formatarData,
-  referencia,
-} from "../components/candidaturas/formatosCandidatura.js";
-import { listarCandidaturasHorta } from "../services/candidatura.service.js";
-import { obterHorta } from "../services/horta.service.js";
+import { useEffect, useState } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
+import AppLayout from '../components/layouts/AppLayout.jsx';
+import { classesInput, AlertaErro } from '../components/gerais/CamposFormulario.jsx';
+import { IconePesquisa } from '../components/gerais/Icones.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
+import EstadoCandidatura from '../components/candidaturas/EstadoCandidatura.jsx';
+import FiltroPeriodo from '../components/candidaturas/FiltroPeriodo.jsx';
+import { NOMES_PAPEL, formatarData, referencia } from '../components/candidaturas/formatosCandidatura.js';
+import { listarCandidaturasHorta } from '../services/candidatura.service.js';
+import { obterHorta } from '../services/horta.service.js';
 
 // Sem nenhum filtro no endereço, a página abre nas Pendentes (passo 1: "lista de pendentes")
-const FILTROS_POR_DEFEITO = { estado: "PENDENTE" };
+const FILTROS_POR_DEFEITO = { estado: 'PENDENTE' };
 
 const ESTADOS = [
-  { valor: "PENDENTE", texto: "Pendentes" },
-  { valor: "APROVADA", texto: "Aprovadas" },
-  { valor: "REPROVADA", texto: "Reprovadas" },
-  { valor: "CANCELADA", texto: "Canceladas" },
+  { valor: 'PENDENTE', texto: 'Pendentes' },
+  { valor: 'APROVADA', texto: 'Aprovadas' },
+  { valor: 'REPROVADA', texto: 'Reprovadas' },
+  { valor: 'CANCELADA', texto: 'Canceladas' },
 ];
 
 const ORDENACOES = [
-  { valor: "submissao_asc", texto: "Submissão: mais antigas primeiro" },
-  { valor: "submissao_desc", texto: "Submissão: mais recentes primeiro" },
-  { valor: "avaliacao_desc", texto: "Avaliação: mais recentes primeiro" },
-  { valor: "avaliacao_asc", texto: "Avaliação: mais antigas primeiro" },
+  { valor: 'submissao_asc', texto: 'Submissão: mais antigas primeiro' },
+  { valor: 'submissao_desc', texto: 'Submissão: mais recentes primeiro' },
+  { valor: 'avaliacao_desc', texto: 'Avaliação: mais recentes primeiro' },
+  { valor: 'avaliacao_asc', texto: 'Avaliação: mais antigas primeiro' },
 ];
-
-function ErroFiltro({ erros }) {
-  return erros?.[0] ? (
-    <p className="mt-1.5 text-apoio text-erro">{erros[0]}</p>
-  ) : null;
-}
 
 export default function CandidaturasHorta() {
   const { idHorta } = useParams();
   const { terminarSessao } = useAuth();
   const [parametros, setParametros] = useSearchParams();
 
+  // ---- Os filtros atuais, lidos do endereço ----
+  // "estado" vazio no endereço (?estado=) quer dizer "Todos os estados";
+  // sem "estado" nenhum, usa o valor por defeito (Pendentes).
   const filtros = {
-    estado: parametros.has("estado")
-      ? parametros.get("estado")
-      : FILTROS_POR_DEFEITO.estado,
-    papel: parametros.get("papel") ?? "",
-    dataTipo: parametros.get("dataTipo") ?? "submissao",
-    de: parametros.get("de") ?? "",
-    ate: parametros.get("ate") ?? "",
-    ordenar: parametros.get("ordenar") ?? "",
-    pesquisa: parametros.get("pesquisa") ?? "",
+    estado: parametros.has('estado') ? parametros.get('estado') : FILTROS_POR_DEFEITO.estado,
+    papel: parametros.get('papel') ?? '',
+    dataTipo: parametros.get('dataTipo') ?? 'submissao',
+    de: parametros.get('de') ?? '',
+    ate: parametros.get('ate') ?? '',
+    ordenar: parametros.get('ordenar') ?? '',
+    pesquisa: parametros.get('pesquisa') ?? '',
   };
   // Uma "chave" com todos os filtros: o useEffect volta a carregar quando ela muda
   const chaveFiltros = JSON.stringify(filtros);
 
-  const [nomeHorta, setNomeHorta] = useState("");
+  const [nomeHorta, setNomeHorta] = useState('');
   const [candidaturas, setCandidaturas] = useState([]);
   const [contagem, setContagem] = useState({});
   const [aCarregar, setACarregar] = useState(true);
-  const [erro, setErro] = useState("");
+  const [erro, setErro] = useState('');
   const [errosFiltros, setErrosFiltros] = useState({});
 
   // A pesquisa tem um estado próprio: só passa para o endereço 300 ms depois da última tecla
@@ -76,36 +65,45 @@ export default function CandidaturasHorta() {
     setParametros(novos, { replace: true });
   };
 
+  // O calendário escolhe o início e o fim juntos. Mudá-los com duas chamadas a mudarFiltro
+  // não funcionaria: a segunda partiria dos parâmetros antigos e apagaria a primeira.
+  // Um valor vazio tira o parâmetro do endereço.
+  const mudarPeriodo = (de, ate) => {
+    const novos = new URLSearchParams(parametros);
+    if (de) novos.set('de', de);
+    else novos.delete('de');
+    if (ate) novos.set('ate', ate);
+    else novos.delete('ate');
+    setParametros(novos, { replace: true });
+  };
+
   const limparFiltros = () => {
-    setTextoPesquisa("");
+    setTextoPesquisa('');
     setParametros(new URLSearchParams(FILTROS_POR_DEFEITO), { replace: true });
   };
 
+  // ---- O nome da horta (para o título) ----
   useEffect(() => {
     let ativo = true;
-    obterHorta(idHorta).then(
-      ({ ok, corpo }) => ativo && ok && setNomeHorta(corpo.dados.horta.nome),
-    );
+    obterHorta(idHorta).then(({ ok, corpo }) => ativo && ok && setNomeHorta(corpo.dados.horta.nome));
     return () => {
       ativo = false;
     };
   }, [idHorta]);
 
+  // ---- Pesquisa com "debounce" ----
   useEffect(() => {
     if (textoPesquisa === filtros.pesquisa) return;
-    const temporizador = setTimeout(
-      () => mudarFiltro("pesquisa", textoPesquisa.trim()),
-      300,
-    );
+    const temporizador = setTimeout(() => mudarFiltro('pesquisa', textoPesquisa.trim()), 300);
     return () => clearTimeout(temporizador);
-    
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [textoPesquisa]);
 
-  
+  // ---- Carregar a lista sempre que os filtros mudam ----
   useEffect(() => {
     let ativo = true;
     setACarregar(true);
-    setErro("");
+    setErro('');
     setErrosFiltros({});
 
     const atuais = JSON.parse(chaveFiltros);
@@ -119,24 +117,17 @@ export default function CandidaturasHorta() {
         } else if (status === 401) {
           terminarSessao();
         } else if (status === 400 && corpo.erros) {
-          setErrosFiltros(corpo.erros);
+          setErrosFiltros(corpo.erros); // ex.: "De" depois de "Até"
           setCandidaturas([]);
         } else {
           setErro(
             status === 403
-              ? "Não tem permissão para gerir as candidaturas desta horta."
-              : (corpo.mensagem ??
-                  "Não foi possível carregar as candidaturas."),
+              ? 'Não tem permissão para gerir as candidaturas desta horta.'
+              : corpo.mensagem ?? 'Não foi possível carregar as candidaturas.',
           );
         }
       })
-      .catch(
-        () =>
-          ativo &&
-          setErro(
-            "Não foi possível ligar ao servidor. Verifique a sua ligação.",
-          ),
-      )
+      .catch(() => ativo && setErro('Não foi possível ligar ao servidor. Verifique a sua ligação.'))
       .finally(() => ativo && setACarregar(false));
 
     return () => {
@@ -159,19 +150,16 @@ export default function CandidaturasHorta() {
         to={`/hortas/${idHorta}/talhoes`}
         className="inline-flex py-1 text-sm font-semibold text-principal hover:underline"
       >
-        ← {nomeHorta || "Horta"}
+        ← {nomeHorta || 'Horta'}
       </Link>
 
       <h1 className="titulo-pagina mt-4 sm:text-3xl">Candidaturas da horta</h1>
       <p className="mt-2 text-sm text-secundario sm:text-base">
-        Avalie as candidaturas recebidas
-        {nomeHorta ? ` para a ${nomeHorta}` : ""}.
+        Avalie as candidaturas recebidas{nomeHorta ? ` para a ${nomeHorta}` : ''}.
         {contagem.PENDENTE > 0 && (
           <strong className="text-texto">
-            {" "}
-            {contagem.PENDENTE === 1
-              ? "Há 1 por avaliar."
-              : `Há ${contagem.PENDENTE} por avaliar.`}
+            {' '}
+            {contagem.PENDENTE === 1 ? 'Há 1 por avaliar.' : `Há ${contagem.PENDENTE} por avaliar.`}
           </strong>
         )}
       </p>
@@ -183,11 +171,7 @@ export default function CandidaturasHorta() {
             Filtrar candidaturas
           </h2>
           {filtrosAtivos && (
-            <button
-              type="button"
-              onClick={limparFiltros}
-              className="text-sm font-semibold text-principal hover:underline"
-            >
+            <button type="button" onClick={limparFiltros} className="text-sm font-semibold text-principal hover:underline">
               Limpar filtros
             </button>
           )}
@@ -197,9 +181,7 @@ export default function CandidaturasHorta() {
         <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {/* Pesquisa (ocupa a largura toda) */}
           <div className="sm:col-span-2 lg:col-span-3">
-            <label htmlFor="filtro-pesquisa" className="mb-1.5 block text-sm">
-              Candidato
-            </label>
+            <label htmlFor="filtro-pesquisa" className="mb-1.5 block text-sm">Candidato</label>
             <div className="relative">
               <IconePesquisa className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-secundario" />
               <input
@@ -214,13 +196,11 @@ export default function CandidaturasHorta() {
           </div>
 
           <div>
-            <label htmlFor="filtro-estado" className="mb-1.5 block text-sm">
-              Estado
-            </label>
+            <label htmlFor="filtro-estado" className="mb-1.5 block text-sm">Estado</label>
             <select
               id="filtro-estado"
               value={filtros.estado}
-              onChange={(e) => mudarFiltro("estado", e.target.value)}
+              onChange={(e) => mudarFiltro('estado', e.target.value)}
               className={classesInput(errosFiltros.estado)}
             >
               <option value="">Todos os estados ({totalTodas})</option>
@@ -233,13 +213,11 @@ export default function CandidaturasHorta() {
           </div>
 
           <div>
-            <label htmlFor="filtro-papel" className="mb-1.5 block text-sm">
-              Papel
-            </label>
+            <label htmlFor="filtro-papel" className="mb-1.5 block text-sm">Papel</label>
             <select
               id="filtro-papel"
               value={filtros.papel}
-              onChange={(e) => mudarFiltro("papel", e.target.value)}
+              onChange={(e) => mudarFiltro('papel', e.target.value)}
               className={classesInput(errosFiltros.papel)}
             >
               <option value="">Todos os papéis</option>
@@ -249,18 +227,14 @@ export default function CandidaturasHorta() {
           </div>
 
           <div>
-            <label htmlFor="filtro-ordenar" className="mb-1.5 block text-sm">
-              Ordenar por
-            </label>
+            <label htmlFor="filtro-ordenar" className="mb-1.5 block text-sm">Ordenar por</label>
             <select
               id="filtro-ordenar"
               value={filtros.ordenar}
-              onChange={(e) => mudarFiltro("ordenar", e.target.value)}
+              onChange={(e) => mudarFiltro('ordenar', e.target.value)}
               className={classesInput(errosFiltros.ordenar)}
             >
-              <option value="">
-                Por defeito (pendentes: mais antigas primeiro)
-              </option>
+              <option value="">Por defeito (pendentes: mais antigas primeiro)</option>
               {ORDENACOES.map((o) => (
                 <option key={o.valor} value={o.valor}>
                   {o.texto}
@@ -270,13 +244,11 @@ export default function CandidaturasHorta() {
           </div>
 
           <div>
-            <label htmlFor="filtro-data-tipo" className="mb-1.5 block text-sm">
-              Filtrar datas por
-            </label>
+            <label htmlFor="filtro-data-tipo" className="mb-1.5 block text-sm">Filtrar datas por</label>
             <select
               id="filtro-data-tipo"
               value={filtros.dataTipo}
-              onChange={(e) => mudarFiltro("dataTipo", e.target.value)}
+              onChange={(e) => mudarFiltro('dataTipo', e.target.value)}
               className={classesInput(errosFiltros.dataTipo)}
             >
               <option value="submissao">Data de submissão</option>
@@ -284,41 +256,19 @@ export default function CandidaturasHorta() {
             </select>
           </div>
 
-          <div>
-            <label htmlFor="filtro-de" className="mb-1.5 block text-sm">
-              De
-            </label>
-            <input
-              id="filtro-de"
-              type="date"
-              value={filtros.de}
-              max={filtros.ate || undefined}
-              onChange={(e) => mudarFiltro("de", e.target.value)}
-              className={classesInput(errosFiltros.de)}
-            />
-            <ErroFiltro erros={errosFiltros.de} />
-          </div>
-
-          <div>
-            <label htmlFor="filtro-ate" className="mb-1.5 block text-sm">
-              Até
-            </label>
-            <input
-              id="filtro-ate"
-              type="date"
-              value={filtros.ate}
-              min={filtros.de || undefined}
-              onChange={(e) => mudarFiltro("ate", e.target.value)}
-              className={classesInput(errosFiltros.ate)}
-            />
-            <ErroFiltro erros={errosFiltros.ate} />
-          </div>
+          {/* "De – Até" com o calendário (substitui os dois campos de data) */}
+          <FiltroPeriodo
+            de={filtros.de}
+            ate={filtros.ate}
+            aoMudar={mudarPeriodo}
+            nomePeriodo={filtros.dataTipo === 'avaliacao' ? 'avaliação' : 'submissão'}
+            erros={errosFiltros}
+          />
         </div>
 
         <p className="mt-4 text-apoio text-secundario">
-          Os dias «De» e «Até» são incluídos. Pode preencher só um deles. Um
-          intervalo na data de avaliação deixa de fora as candidaturas por
-          avaliar.
+          No calendário, clique no primeiro e no último dia (ambos incluídos). Só com o primeiro dia, mostra as
+          candidaturas a partir dessa data. Um período na data de avaliação deixa de fora as candidaturas por avaliar.
         </p>
       </section>
 
@@ -336,8 +286,8 @@ export default function CandidaturasHorta() {
           ) : candidaturas.length === 0 ? (
             <p className="mt-4 text-sm text-secundario">
               {filtrosAtivos
-                ? "Nenhuma candidatura corresponde aos filtros escolhidos."
-                : "Não há candidaturas por avaliar nesta horta."}
+                ? 'Nenhuma candidatura corresponde aos filtros escolhidos.'
+                : 'Não há candidaturas por avaliar nesta horta.'}
             </p>
           ) : (
             <>
@@ -352,12 +302,8 @@ export default function CandidaturasHorta() {
                     >
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="text-apoio text-secundario">
-                            {referencia(c.id)}
-                          </p>
-                          <p className="truncate font-semibold">
-                            {c.candidato.nomeCompleto}
-                          </p>
+                          <p className="text-apoio text-secundario">{referencia(c.id)}</p>
+                          <p className="truncate font-semibold">{c.candidato.nomeCompleto}</p>
                         </div>
                         <EstadoCandidatura estado={c.estado} />
                       </div>
@@ -368,21 +314,14 @@ export default function CandidaturasHorta() {
                         <dt className="text-secundario">Submissão</dt>
                         <dd>{formatarData(c.submetidoEm)}</dd>
                         <dt className="text-secundario">Avaliação</dt>
-                        <dd>
-                          {c.avaliadoEm ? (
-                            formatarData(c.avaliadoEm)
-                          ) : (
-                            <span className="text-aviso">Por avaliar</span>
-                          )}
-                        </dd>
+                        <dd>{c.avaliadoEm ? formatarData(c.avaliadoEm) : <span className="text-aviso">Por avaliar</span>}</dd>
                       </dl>
                     </Link>
                   </li>
                 ))}
               </ul>
               <p className="mt-4 text-apoio text-secundario">
-                {candidaturas.length} candidatura
-                {candidaturas.length === 1 ? "" : "s"}
+                {candidaturas.length} candidatura{candidaturas.length === 1 ? '' : 's'}
               </p>
             </>
           )}

@@ -127,3 +127,105 @@ export const IconeCaixaEntrada = (p) => (
     <path d="M4 13h4l1.5 3h5L16 13h4v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z" />
   </Base>
 );
+
+// Icons de página de participantes
+
+function Svg({ className = 'h-5 w-5', children }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      {children}
+    </svg>
+  );
+}
+
+// Várias pessoas (Participantes / Todos)
+export const IconePessoas = (p) => (
+  <Svg {...p}>
+    <circle cx="9" cy="8" r="3.2" />
+    <path d="M3.5 19c.6-3.2 2.9-5 5.5-5s4.9 1.8 5.5 5" />
+    <circle cx="17" cy="9" r="2.5" />
+    <path d="M15.8 14.2c2.3.2 4.1 1.8 4.7 4.8" />
+  </Svg>
+);
+
+// Talhão (canteiro dividido)
+export const IconeTalhao = (p) => (
+  <Svg {...p}>
+    <rect x="3.5" y="3.5" width="17" height="17" rx="2" />
+    <path d="M3.5 12h17M12 3.5v17" />
+  </Svg>
+);
+
+// Colaborador (mão a ajudar com um rebento)
+export const IconeColaborador = (p) => (
+  <Svg {...p}>
+    <path d="M12 11V6.5" />
+    <path d="M12 8.5c0-2.2 1.6-3.8 4-4 .1 2.3-1.6 4-4 4Z" />
+    <path d="M12 9.5c0-1.8-1.3-3.1-3.2-3.3-.1 1.9 1.3 3.3 3.2 3.3Z" />
+    <path d="M3 15.5h3.5l3 2h4.5a1.5 1.5 0 0 0 0-3H11" />
+    <path d="M14 14.5l4.2-1.8a1.5 1.5 0 0 1 1.3 2.7L14 19.5H8L3 19" />
+  </Svg>
+);
+
+export const IconeRelogio = (p) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M12 7.5V12l3 2" />
+  </Svg>
+);
+
+export const IconeArquivo = (p) => (
+  <Svg {...p}>
+    <rect x="3.5" y="4" width="17" height="4.5" rx="1" />
+    <path d="M5 8.5V18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5M10 12.5h4" />
+  </Svg>
+);
+
+export const IconeEmail = (p) => (
+  <Svg {...p}>
+    <rect x="3.5" y="5.5" width="17" height="13" rx="2" />
+    <path d="m4 7 8 6 8-6" />
+  </Svg>
+);
+
+export const IconeTelefone = (p) => (
+  <Svg {...p}>
+    <path d="M6.5 3.5h2.7l1.3 4-2 1.3a11 11 0 0 0 6.7 6.7l1.3-2 4 1.3v2.7a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2Z" />
+  </Svg>
+);
+
+export const IconeAviso = (p) => (
+  <Svg {...p}>
+    <path d="M12 4 2.8 19.5h18.4L12 4Z" />
+    <path d="M12 10v4M12 17h.01" />
+  </Svg>
+);
+
+export const IconeRenovar = (p) => (
+  <Svg {...p}>
+    <path d="M19.5 12a7.5 7.5 0 0 1-13 5.1M4.5 12a7.5 7.5 0 0 1 13-5.1" />
+    <path d="M17.5 3.5v3.4h-3.4M6.5 20.5v-3.4h3.4" />
+  </Svg>
+);
+
+export const IconeSeta = (p) => (
+  <Svg {...p}>
+    <path d="M5 12h14M13 6l6 6-6 6" />
+  </Svg>
+);
+
+export const IconeVerificado = (p) => (
+  <Svg {...p}>
+    <path d="m5 12.5 4.5 4.5L19 7.5" />
+  </Svg>
+);
+

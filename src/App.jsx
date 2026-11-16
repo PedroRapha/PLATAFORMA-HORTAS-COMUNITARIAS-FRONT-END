@@ -24,6 +24,7 @@ import CandidaturasHorta from "./pages/CandidaturasHorta.jsx";
 import AvaliarCandidatura from "./pages/AvaliarCandidatura.jsx";
 import DetalheAtribuicao from "./pages/DetalheAtribuicao.jsx";
 import RegulamentoHorta from "./pages/regulamentoHorta.jsx";
+import ParticipantesHorta from "./pages/ParticipantesHorta.jsx";
 
 export default function App() {
   return (
@@ -194,6 +195,13 @@ export default function App() {
                 <RotaProtegida>
                   <RegulamentoHorta />
                 </RotaProtegida>
+              }
+            />
+
+            <Route
+              path="/hortas/:idHorta/participantes"
+              element={
+                <ParticipantesHorta />
               }
             />
 
