@@ -143,7 +143,7 @@ export default function DetalheHorta() {
         setAEditar(false);
         return;
       }
-      if (status === 400) {
+      if (status === 400 || (status === 409 && corpo.erros)) {
         setErros(corpo.erros ?? {});
         if (corpo.mensagem) setErroGeral(corpo.mensagem);
         return;
