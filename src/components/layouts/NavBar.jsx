@@ -12,6 +12,8 @@ import {
   IconeMapaPin,
   IconePessoas
 } from "../gerais/Icones.jsx";
+import { IconeZona, IconeCategoria } from "../espacos/IconesEspacos.jsx";
+
 import { listarCandidaturasHorta } from "../../services/candidatura.service.js";
 
 // "Sofia Martins" → "SM"
@@ -42,6 +44,9 @@ export default function NavBar({ menuAberto, aoFechar }) {
   const nome = utilizador?.nomeCompleto ?? "";
   const abreviacao = perfilAtual?.papel?.abreviacao;
   const idHortaGestor = abreviacao === "GES" ? perfilAtual?.horta?.id : null;
+  const idHortaPerfil = perfilAtual?.horta?.id;
+
+
 
   useEffect(() => {
     if (!idHortaGestor) {
@@ -81,12 +86,16 @@ export default function NavBar({ menuAberto, aoFechar }) {
     opcoes: opcoesCandidaturas,
   };
   const conta = { para: "/conta", texto: "Conta", Icone: IconePessoa };
+  const zonasRecursos = idHortaPerfil
+  ? [{ para: `/hortas/${idHortaPerfil}/zonas-recursos`, texto: "Zonas e recursos", Icone: IconeZona }]
+  : [];
 
   // ---- As ligações de cada perfil, pela ordem em que aparecem ----
   let ligacoes;
   if (abreviacao === "ADM") {
     ligacoes = [
       { para: "/hortas", texto: "Hortas", Icone: IconeMapaPin },
+      { para: "/categorias-recursos", texto: "Categorias de recursos", Icone: IconeCategoria },
       candidaturas,
       conta,
     ];
@@ -103,17 +112,19 @@ export default function NavBar({ menuAberto, aoFechar }) {
         texto: "Participantes",
         Icone: IconePessoas,
       },
+      ...zonasRecursos,
       conta,
     ];
   } else if (abreviacao === "UT") {
     // Um UT só existe no front-end quando tem atribuição, então não precisa da validação prévia
     ligacoes = [
       { para: "/meus-talhoes", texto: "Meus talhões", Icone: IconeRebento },
+      ...zonasRecursos,
       candidaturas,
       conta,
     ];
   } else {
-    ligacoes = [candidaturas, conta];
+    ligacoes = [...zonasRecursos, candidaturas, conta];
   }
 
   return (

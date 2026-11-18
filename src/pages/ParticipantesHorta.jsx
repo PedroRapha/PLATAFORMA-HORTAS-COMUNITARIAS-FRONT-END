@@ -328,7 +328,7 @@ export default function ParticipantesHorta() {
       {/* ================= Cabeçalho com os números da horta ================= */}
       <header className="relative mt-4 overflow-hidden rounded-cartao border border-contorno bg-linear-to-br from-suave via-superficie to-superficie p-5 sm:p-7">
         {/* Desenho decorativo ao fundo (não é lido pelo leitor de ecrã) */}
-        <IconePessoas className="pointer-events-none absolute -right-8 -top-10 h-48 w-48 text-principal/10 sm:h-64 sm:w-64" />
+        <IconePessoas className="pointer-events-none absolute -right-2 -top-4 h-20 w-20 text-principal/10 sm:h-42 sm:w-42" />
 
         <div className="relative">
           <p className="text-apoio font-semibold uppercase tracking-wider text-principal">

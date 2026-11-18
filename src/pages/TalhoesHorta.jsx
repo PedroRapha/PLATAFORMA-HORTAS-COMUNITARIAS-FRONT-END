@@ -106,7 +106,6 @@ export default function TalhoesHorta() {
           <Link to={`/hortas/${idHorta}`} className="botao-secundario">
             {podeGerir ? "Ver e editar dados da horta" : "Ver dados da horta"}
           </Link>
-
           {papel === "ADM" && (
             <Link
               to={`/hortas/${idHorta}/candidaturas`}
@@ -115,13 +114,21 @@ export default function TalhoesHorta() {
               Avaliar candidaturas
             </Link>
           )}
-
           {podeGerir && (
             <Link
               to={`/hortas/${idHorta}/participantes`}
               className="botao-secundario"
             >
               Participantes
+            </Link>
+          )}
+
+          {podeGerir && (
+            <Link
+              to={`/hortas/${idHorta}/zonas-recursos`}
+              className="botao-secundario"
+            >
+              Zonas e recursos
             </Link>
           )}
 

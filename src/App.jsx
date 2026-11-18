@@ -25,6 +25,8 @@ import AvaliarCandidatura from "./pages/AvaliarCandidatura.jsx";
 import DetalheAtribuicao from "./pages/DetalheAtribuicao.jsx";
 import RegulamentoHorta from "./pages/regulamentoHorta.jsx";
 import ParticipantesHorta from "./pages/ParticipantesHorta.jsx";
+import CategoriasRecursos from "./pages/CategoriasRecursos.jsx";
+import ZonasRecursosHorta from "./pages/ZonasRecursosHorta.jsx";
 
 export default function App() {
   return (
@@ -200,9 +202,16 @@ export default function App() {
 
             <Route
               path="/hortas/:idHorta/participantes"
-              element={
-                <ParticipantesHorta />
-              }
+              element={<ParticipantesHorta />}
+            />
+
+            <Route
+              path="/hortas/:idHorta/zonas-recursos"
+              element={<ZonasRecursosHorta />}
+            />
+            <Route
+              path="/categorias-recursos"
+              element={<CategoriasRecursos />}
             />
 
             {/* "/" e endereços desconhecidos vão para o painel (ou para o login, se não houver sessão) */}

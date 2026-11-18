@@ -67,10 +67,10 @@ export default function ModalTerminarColaboracao({ participante, aoFechar, aoCon
       onCancel={(e) => aEnviar && e.preventDefault()}
       aria-labelledby="titulo-terminar"
       aria-describedby="descricao-terminar"
-      className="m-auto w-[calc(100%-2rem)] max-w-lg overflow-hidden rounded-cartao border border-contorno bg-superficie p-0 text-texto shadow-xl backdrop:bg-sobreposicao/50 backdrop:backdrop-blur-[2px]"
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-hidden rounded-cartao border border-contorno bg-superficie p-0 text-texto shadow-xl backdrop:bg-sobreposicao/50 backdrop:backdrop-blur-[2px]"
     >
-      <form onSubmit={submeter}>
-        <div className="px-5 pt-6 sm:px-6">
+      <form onSubmit={submeter} className="flex max-h-[calc(100dvh-2rem)] flex-col">
+        <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-6 pt-6 sm:px-6">
           <span className="flex h-12 w-12 items-center justify-center rounded-full bg-erro-fundo text-erro">
             <IconeAviso className="h-6 w-6" />
           </span>
@@ -138,7 +138,7 @@ export default function ModalTerminarColaboracao({ participante, aoFechar, aoCon
           )}
         </div>
 
-        <div className="mt-6 flex flex-col-reverse gap-2 border-t border-contorno bg-fundo px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
+        <div className="flex shrink-0 flex-col-reverse gap-2 border-t border-contorno bg-fundo px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
           <button type="button" onClick={aoFechar} disabled={aEnviar} className="botao-secundario">
             Cancelar
           </button>
