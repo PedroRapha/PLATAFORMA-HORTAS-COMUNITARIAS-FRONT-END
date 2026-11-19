@@ -107,3 +107,11 @@ export const IconeTarefa = (p) => (
     <path d="m8.5 12 2.5 2.5 4.5-5" />
   </Svg>
 );
+
+export const IconeCalendario = (p) => (
+  <Svg {...p}>
+    <rect x="3.5" y="5" width="17" height="15" rx="2" />
+    <path d="M3.5 9.5h17M8 3v4M16 3v4" />
+    <path d="M8 13.5h2M14 13.5h2M8 16.5h2" />
+  </Svg>
+);

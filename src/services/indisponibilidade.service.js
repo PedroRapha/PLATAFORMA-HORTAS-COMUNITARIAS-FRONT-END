@@ -28,3 +28,24 @@ export const cancelarIndisponibilidade = (id) =>
         method: 'DELETE',
         headers: comToken(),
     });
+
+export const listarIndisponibilidadesDoRecurso = (idRecurso, estado = 'TODAS') =>
+    pedido(`${base}/recursos/${idRecurso}`, {
+        params: { estado },
+        headers: comToken(),
+    });
+
+// dados: { idRecurso, quantidade, dataInicio: "AAAA-MM-DD", dataFim: "AAAA-MM-DD", motivo }
+export const criarIndisponibilidadeRecurso = (dados) =>
+    pedido(`${base}/recursos`, {
+        method: 'POST',
+        headers: comToken(),
+        data: dados,
+    });
+
+export const atualizarIndisponibilidadeRecurso = (id, dados) =>
+    pedido(`${base}/recursos/${id}`, {
+        method: 'PUT',
+        headers: comToken(),
+        data: dados,
+    });

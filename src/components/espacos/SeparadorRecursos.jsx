@@ -1,7 +1,11 @@
+// src/components/espacos/SeparadorRecursos.jsx
+// O separador "Recursos" da página da horta (RF057).
+// Todos consultam; o Gestor e o Administrador registam, editam e mudam o estado.
 import { useEffect, useState } from 'react';
 import CartaoRecurso from './CartaoRecurso.jsx';
 import ModalRecurso from './ModalRecurso.jsx';
 import ModalConfirmar from './ModalConfirmar.jsx';
+import ModalIndisponibilidadesRecurso from './ModalIndisponibilidadesRecurso.jsx';
 import { Pesquisa, Segmentado, EstadoVazio, GrelhaEsqueleto } from './FiltrosEspacos.jsx';
 import { dadosEstado } from './EstadoRecurso.jsx';
 import { IconeRecurso, IconeMais, IconeArquivar } from './IconesEspacos.jsx';
@@ -38,6 +42,7 @@ export default function SeparadorRecursos({
 
   const [emEdicao, setEmEdicao] = useState(undefined);
   const [confirmacao, setConfirmacao] = useState(null);
+  const [indisponibilidadesDe, setIndisponibilidadesDe] = useState(null); // RF059: o recurso do modal
 
   // As categorias (para o filtro e para o formulário): carregam-se uma vez
   useEffect(() => {
@@ -249,6 +254,7 @@ export default function SeparadorRecursos({
                   podeGerir={podeGerir}
                   aoEditar={setEmEdicao}
                   aoMudarEstado={mudarEstado}
+                  aoIndisponibilidades={setIndisponibilidadesDe}
                   aMudar={aMudar === recurso.id}
                 />
               </li>
@@ -271,6 +277,13 @@ export default function SeparadorRecursos({
         aoSessaoExpirada={terminarSessao}
       />
       <ModalConfirmar pedido={confirmacao} aoFechar={() => setConfirmacao(null)} />
+      <ModalIndisponibilidadesRecurso
+        recurso={indisponibilidadesDe}
+        aoFechar={() => setIndisponibilidadesDe(null)}
+        // Ao registar ou cancelar, a lista volta a carregar (atualiza o aviso "indisponíveis hoje")
+        aoAlterar={() => setVersao((v) => v + 1)}
+        aoSessaoExpirada={terminarSessao}
+      />
     </>
   );
 }
