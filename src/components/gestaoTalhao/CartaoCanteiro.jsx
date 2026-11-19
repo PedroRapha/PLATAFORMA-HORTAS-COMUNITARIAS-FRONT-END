@@ -1,4 +1,6 @@
-export default function CartaoCanteiro({ canteiro }) {
+import { Link } from "react-router-dom";
+
+export default function CartaoCanteiro({ canteiro, podeEditar = false, destinoEditar }) {
     const ativo = canteiro.estado === 'ATIVO';
 
     return (
@@ -7,6 +9,12 @@ export default function CartaoCanteiro({ canteiro }) {
                 <h3 className="titulo-seccao">
                     {canteiro.nome}
                 </h3>
+
+                {canteiro.inicial && (
+                    <p className="mt-1 text-apoio text-secundario">
+                        Canteiro inicial
+                    </p>
+                )}
 
                 <span
                     className={`rounded-full px-3 py-1 text-apoio ${ativo ? 'bg-sucesso-fundo text-sucesso' : 'bg-desativado text-secundario'}`}
@@ -39,21 +47,21 @@ export default function CartaoCanteiro({ canteiro }) {
                     Registar cultura
                 </button>
 
-                <button
-                    type="button"
-                    disabled
-                    className="botao-secundario"
-                >
-                    Editar
-                </button>
+                {podeEditar && ativo && (
+                    <Link to={destinoEditar} className="botao-secundario">
+                        Editar
+                    </Link>
+                )}
 
-                <button
-                    type="button"
-                    disabled
-                    className="botao-secundario"
-                >
-                    Arquivar
-                </button>
+                {podeEditar && ativo && !canteiro.inicial && (
+                    <button
+                        type="button"
+                        disabled
+                        className="botao-secundario"
+                    >
+                        Arquivar
+                    </button>
+                )}
             </div>
         </article>
     )

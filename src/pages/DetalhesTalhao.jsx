@@ -27,12 +27,17 @@ export default function DetalheTalhao() {
 
     const papel = perfilAtual?.papel?.abreviacao;
 
-    const podeGerir =
+    const podeGerirTalhao =
         papel === 'ADM' ||
         (
             papel === 'GES' &&
             Number(perfilAtual?.horta?.id) === Number(idHorta)
         );
+
+    const podeGerirCanteiros =
+        papel === 'UT' &&
+        Number(perfilAtual?.horta?.id) === Number(idHorta) &&
+        talhao?.canteiros !== undefined;
 
     const canteiros = talhao?.canteiros ?? [];
 
@@ -48,10 +53,10 @@ export default function DetalheTalhao() {
     return (
         <AppLayout caminhoAtual={talhao?.nome ?? 'Talhão'}>
             <Link
-                to={podeGerir ? `/hortas/${idHorta}/talhoes` : '/meus-talhoes'}
+                to={podeGerirTalhao ? `/hortas/${idHorta}/talhoes` : '/meus-talhoes'}
                 className="font-semibold text-principal hover:underline"
             >
-                {podeGerir ? '← Voltar aos talhões' : '← Voltar aos meus talhões'}
+                {podeGerirTalhao ? '← Voltar aos talhões' : '← Voltar aos meus talhões'}
             </Link>
 
             <h1 className="titulo-pagina mt-6">
@@ -92,7 +97,7 @@ export default function DetalheTalhao() {
                                 Informações do talhão
                             </h2>
 
-                            {podeGerir && (
+                            {podeGerirTalhao && (
                                 <Link
                                     to={`/hortas/${idHorta}/talhoes/${idTalhao}/editar`}
                                     className="botao-secundario"
@@ -132,7 +137,7 @@ export default function DetalheTalhao() {
                         </dl>
                     </section>
 
-                    {podeGerir ? (
+                    {podeGerirTalhao ? (
                         <SeccaoAtribuicoes
                             key={talhao.id}
                             talhao={talhao}
@@ -146,7 +151,7 @@ export default function DetalheTalhao() {
                         />
                     )}
 
-                    {podeGerir && (
+                    {podeGerirTalhao && (
                         <SeccaoIndisponibilidades
                             key={talhao.id}
                             idTalhao={talhao.id}
@@ -164,6 +169,11 @@ export default function DetalheTalhao() {
                         >
                             Canteiros e culturas
                         </h2>
+
+                        <p className='mt-2 text-secundario'>
+                            Pode dividir o talhão em canteiros para organizar as suas culturas e tarefas.
+                            Se preferir, pode usar apenas o canteiro inicial.
+                        </p>
 
                         <dl className="mt-6 grid grid-cols-1 gap-6 rounded-cartao bg-suave p-6 sm:grid-cols-3">
                             <div>
@@ -194,18 +204,15 @@ export default function DetalheTalhao() {
                             </div>
                         </dl>
 
-                        <p className="mt-4 text-apoio text-secundario">
-                            A gestão de canteiros e culturas estará disponível na próxima etapa de desenvolvimento.
-                        </p>
-
                         <div className="mt-6 flex flex-wrap gap-3">
-                            <button
-                                type="button"
-                                disabled
-                                className="botao-principal"
-                            >
-                                Criar canteiro
-                            </button>
+                            {podeGerirCanteiros && (
+                                <Link
+                                    to={`/hortas/${idHorta}/talhoes/${idTalhao}/canteiros/novo`}
+                                    className="botao-principal"
+                                >
+                                    Criar canteiro
+                                </Link>
+                            )}
 
                             <button
                                 type="button"
@@ -221,6 +228,10 @@ export default function DetalheTalhao() {
                                 <CartaoCanteiro
                                     key={esteCanteiro.id}
                                     canteiro={esteCanteiro}
+                                    podeEditar={podeGerirCanteiros}
+                                    destinoEditar={
+                                        `/hortas/${idHorta}/talhoes/${idTalhao}/canteiros/${esteCanteiro.id}/editar`
+                                    }
                                 />
                             ))}
 

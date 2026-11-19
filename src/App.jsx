@@ -1,14 +1,22 @@
 // Todas as rotas do front-end num só sítio.
+
+//imports técnicos
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+
+// imports de autenticação e contexto
+import { AuthProvider } from "./context/AuthContext.jsx";
+import { PapelProvider } from "./context/PapelContext.jsx";
+import RotaProtegida from "./components/autenticacao/RotaProtegida.jsx";
 import Login from "./pages/Login.jsx";
 import Registo from "./pages/Registo.jsx";
 import RecuperarPalavraPasse from "./pages/RecuperarPalavraPasse.jsx";
 import RedefinirPalavraPasse from "./pages/RedefinirPalavraPasse.jsx";
-import PaginaInicial from "./pages/PaginaInicial.jsx";
-import RotaProtegida from "./components/autenticacao/RotaProtegida.jsx";
-import { AuthProvider } from "./context/AuthContext.jsx";
-import { PapelProvider } from "./context/PapelContext.jsx";
 import Conta from "./pages/Conta.jsx";
+
+// imports do painel
+import PaginaInicial from "./pages/PaginaInicial.jsx";
+
+// imports de hortas, talhões e canteiros
 import Hortas from "./pages/Hortas.jsx";
 import NovaHorta from "./pages/NovaHorta.jsx";
 import DetalheHorta from "./pages/DetalheHorta.jsx";
@@ -16,15 +24,22 @@ import TalhoesHorta from "./pages/TalhoesHorta.jsx";
 import NovoTalhao from "./pages/NovoTalhao.jsx";
 import DetalheTalhao from "./pages/DetalhesTalhao.jsx";
 import EditarTalhao from "./pages/EditarTalhao.jsx";
-import DetalheCandidatura from "./pages/DetalheCandidatura.jsx";
+import MeusTalhoes from "./pages/MeusTalhoes.jsx";
+import FormularioCanteiro from "./pages/FormularioCanteiro.jsx";
+
+//imports de participação nas hortas e plataforma
+import ParticipantesHorta from "./pages/ParticipantesHorta.jsx";
 import MinhasCandidaturas from "./pages/MinhasCandidaturas.jsx";
 import SubmeterCandidatura from "./pages/SubmeterCandidatura.jsx";
-import MeusTalhoes from "./pages/MeusTalhoes.jsx";
+import DetalheCandidatura from "./pages/DetalheCandidatura.jsx";
 import CandidaturasHorta from "./pages/CandidaturasHorta.jsx";
 import AvaliarCandidatura from "./pages/AvaliarCandidatura.jsx";
 import DetalheAtribuicao from "./pages/DetalheAtribuicao.jsx";
+
+//import de regulamentos das hortas
 import RegulamentoHorta from "./pages/regulamentoHorta.jsx";
-import ParticipantesHorta from "./pages/ParticipantesHorta.jsx";
+
+//imports das zonas comuns e recursos
 import CategoriasRecursos from "./pages/CategoriasRecursos.jsx";
 import ZonasRecursosHorta from "./pages/ZonasRecursosHorta.jsx";
 
@@ -34,7 +49,7 @@ export default function App() {
       <AuthProvider>
         <PapelProvider>
           <Routes>
-            {/* Sem sessão */}
+            {/* -------- Autenticação - acesso sem sessão -------- */}
             <Route path="/login" element={<Login />} />
             <Route path="/registo" element={<Registo />} />
             <Route
@@ -46,7 +61,17 @@ export default function App() {
               element={<RedefinirPalavraPasse />}
             />
 
-            {/* Com sessão */}
+            {/* ---------------- Conta ---------------- */}
+            <Route
+              path="/conta"
+              element={
+                <RotaProtegida>
+                  <Conta />
+                </RotaProtegida>
+              }
+            />
+
+            
             <Route
               path="/painel"
               element={
@@ -56,14 +81,7 @@ export default function App() {
               }
             />
 
-            <Route
-              path="/conta"
-              element={
-                <RotaProtegida>
-                  <Conta />
-                </RotaProtegida>
-              }
-            />
+            {/* ---------------- Hortas ---------------- */}
             <Route
               path="/hortas"
               element={
@@ -85,6 +103,16 @@ export default function App() {
               element={
                 <RotaProtegida>
                   <DetalheHorta />
+                </RotaProtegida>
+              }
+            />
+
+            {/* ---------------- Talhões ---------------- */}
+            <Route
+              path="/meus-talhoes"
+              element={
+                <RotaProtegida>
+                  <MeusTalhoes />
                 </RotaProtegida>
               }
             />
@@ -125,6 +153,32 @@ export default function App() {
               }
             />
 
+            {/* ---------------- Canteiros ---------------- */}
+            <Route
+              path="/hortas/:idHorta/talhoes/:idTalhao/canteiros/novo"
+              element={
+                <RotaProtegida>
+                  <FormularioCanteiro />
+                </RotaProtegida>
+              }
+            />
+
+            <Route
+              path="/hortas/:idHorta/talhoes/:idTalhao/canteiros/:idCanteiro/editar"
+              element={
+                <RotaProtegida>
+                  <FormularioCanteiro />
+                </RotaProtegida>
+              }
+            />
+
+            {/* ---------------- Participantes ---------------- */}
+            <Route
+              path="/hortas/:idHorta/participantes"
+              element={<ParticipantesHorta />}
+            />
+
+            {/* ---------------- Candidaturas ---------------- */}
             <Route
               path="/candidaturas"
               element={
@@ -157,14 +211,6 @@ export default function App() {
                 </RotaProtegida>
               }
             />
-            <Route
-              path="/meus-talhoes"
-              element={
-                <RotaProtegida>
-                  <MeusTalhoes />
-                </RotaProtegida>
-              }
-            />
 
             <Route
               path="/hortas/:idHorta/candidaturas"
@@ -182,6 +228,8 @@ export default function App() {
                 </RotaProtegida>
               }
             />
+
+            {/* ---------------- Atribuições ---------------- */}
             <Route
               path="/atribuicoes/:idAtribuicao"
               element={
@@ -191,6 +239,7 @@ export default function App() {
               }
             />
 
+            {/* ---------- Regulamentos das Hortas ---------- */}
             <Route
               path="/hortas/:idHorta/regulamento"
               element={
@@ -200,11 +249,7 @@ export default function App() {
               }
             />
 
-            <Route
-              path="/hortas/:idHorta/participantes"
-              element={<ParticipantesHorta />}
-            />
-
+            {/* ---------- Zonas comuns e recursos ---------- */}
             <Route
               path="/hortas/:idHorta/zonas-recursos"
               element={<ZonasRecursosHorta />}
