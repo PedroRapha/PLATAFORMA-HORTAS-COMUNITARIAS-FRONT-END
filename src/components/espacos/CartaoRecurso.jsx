@@ -1,13 +1,12 @@
-// src/components/espacos/CartaoRecurso.jsx
-// Um recurso partilhado: categoria, nome, quantidade e estado.
-// Quem gere pode editar e mudar o estado logo no cartão (sem abrir o formulário).
 import EstadoRecurso, { ESTADOS_RECURSO } from './EstadoRecurso.jsx';
 import IconeDaCategoria from './IconeDaCategoria.jsx';
 import { BotaoAcao } from './CartaoZona.jsx';
-import { IconeEditar } from './IconesEspacos.jsx';
+import { IconeEditar, IconeCalendario } from './IconesEspacos.jsx';
 
-export default function CartaoRecurso({ recurso, podeGerir, aoEditar, aoMudarEstado, aMudar }) {
+export default function CartaoRecurso({ recurso, podeGerir, aoEditar, aoMudarEstado, aoIndisponibilidades, aMudar }) {
   const inativo = recurso.estado === 'INATIVO';
+  // RF059: unidades paradas hoje (vem da API; se não vier, não se mostra nada)
+  const paradasHoje = recurso.indisponiveisHoje ?? 0;
   const idEstado = `estado-recurso-${recurso.id}`;
 
   return (
@@ -17,32 +16,49 @@ export default function CartaoRecurso({ recurso, podeGerir, aoEditar, aoMudarEst
         inativo ? 'bg-fundo' : 'bg-superficie'
       }`}
     >
-      <div className="flex items-start justify-between gap-2">
-        <span className="flex min-w-0 items-center gap-2 text-apoio text-secundario">
-          <IconeDaCategoria categoria={recurso.categoria} tamanho="sm" />
-          <span className="truncate">{recurso.categoria.nome}</span>
-        </span>
-        <EstadoRecurso estado={recurso.estado} />
+      {/* O ícone da categoria em destaque, como nas zonas comuns */}
+      <div className="flex items-start gap-3">
+        <IconeDaCategoria categoria={recurso.categoria} />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-start justify-between gap-2">
+            <p className="truncate text-apoio text-secundario">{recurso.categoria.nome}</p>
+            <EstadoRecurso estado={recurso.estado} />
+          </div>
+          <h3 className={`mt-0.5 font-semibold leading-snug ${inativo ? 'text-secundario' : ''}`}>{recurso.nome}</h3>
+        </div>
       </div>
 
-      <div className="mt-3 flex items-end justify-between gap-3">
-        <h3 className={`min-w-0 font-semibold leading-snug ${inativo ? 'text-secundario' : ''}`}>{recurso.nome}</h3>
-        {/* A quantidade em destaque: é o que se procura ao planear uma tarefa */}
-        <p className="shrink-0 text-right leading-none">
-          <span className={`block text-2xl font-semibold tabular-nums ${inativo ? 'text-secundario' : ''}`}>
-            {recurso.quantidade}
-          </span>
-          <span className="text-apoio text-secundario">{recurso.quantidade === 1 ? 'unidade' : 'unidades'}</span>
+      {/* A quantidade em destaque: é o que se procura ao planear uma tarefa */}
+      <p className="mt-3 flex items-baseline gap-1.5">
+        <span className={`text-2xl font-semibold tabular-nums ${inativo ? 'text-secundario' : ''}`}>
+          {recurso.quantidade}
+        </span>
+        <span className="text-apoio text-secundario">{recurso.quantidade === 1 ? 'unidade' : 'unidades'}</span>
+      </p>
+
+      {/* RF059: o aviso aparece a todos, porque ajuda a planear (ex.: só há 4 regadores esta semana) */}
+      {!inativo && paradasHoje > 0 && (
+        <p className="mt-2 inline-flex w-fit items-center gap-1.5 rounded-full bg-aviso-fundo px-2.5 py-0.5 text-apoio font-semibold text-aviso">
+          <IconeCalendario className="h-3.5 w-3.5" />
+          {paradasHoje >= recurso.quantidade
+            ? 'Indisponível hoje'
+            : `${paradasHoje} ${paradasHoje === 1 ? 'indisponível' : 'indisponíveis'} hoje · ${recurso.quantidade - paradasHoje} livres`}
         </p>
-      </div>
+      )}
 
       {podeGerir && (
         <div className="mt-auto pt-4">
-          <div className="flex items-center justify-between gap-2 border-t border-contorno pt-3">
+          {/* flex-wrap: em cartões estreitos, o estado passa para a linha de baixo */}
+          <div className="flex flex-wrap items-center gap-x-1 gap-y-2 border-t border-contorno pt-3">
             <BotaoAcao Icone={IconeEditar} texto="Editar" aoClicar={() => aoEditar(recurso)} />
+            <BotaoAcao
+              Icone={IconeCalendario}
+              texto="Indisponibilidades"
+              aoClicar={() => aoIndisponibilidades(recurso)}
+            />
 
             {/* Mudar o estado sem abrir o formulário (passar a INATIVO pede confirmação) */}
-            <div>
+            <div className="ml-auto">
               <label htmlFor={idEstado} className="sr-only">
                 Estado de {recurso.nome}
               </label>

@@ -100,7 +100,7 @@ export default function ZonasRecursosHorta() {
 
       {/* ---------- Cabeçalho ---------- */}
       <header className="relative mt-4 overflow-hidden rounded-cartao border border-contorno bg-linear-to-br from-suave via-superficie to-superficie p-5 sm:p-7">
-        <IconeZona className="pointer-events-none absolute -right-6 -top-8 h-40 w-40 text-principal/10 sm:h-52 sm:w-52" />
+        
         <div className="relative">
           <p className="text-apoio font-semibold uppercase tracking-wider text-principal">{nomeHorta || ' '}</p>
           <h1 className="titulo-pagina mt-1 sm:text-3xl">Zonas comuns e recursos</h1>
