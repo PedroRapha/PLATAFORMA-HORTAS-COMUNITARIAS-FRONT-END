@@ -26,6 +26,8 @@ import DetalheTalhao from "./pages/DetalhesTalhao.jsx";
 import EditarTalhao from "./pages/EditarTalhao.jsx";
 import MeusTalhoes from "./pages/MeusTalhoes.jsx";
 import FormularioCanteiro from "./pages/FormularioCanteiro.jsx";
+import DetalhePlantacao from "./pages/DetalhePlantacao.jsx";
+import FormularioPlantacao from "./pages/FormularioPlantacao.jsx";
 
 //imports de participação nas hortas e plataforma
 import ParticipantesHorta from "./pages/ParticipantesHorta.jsx";
@@ -168,6 +170,33 @@ export default function App() {
               element={
                 <RotaProtegida>
                   <FormularioCanteiro />
+                </RotaProtegida>
+              }
+            />
+
+            <Route
+              path="/plantacoes/:idPlantacao"
+              element={
+                <RotaProtegida>
+                  <DetalhePlantacao />
+                </RotaProtegida>
+              }
+            />
+
+            <Route
+              path="/hortas/:idHorta/talhoes/:idTalhao/canteiros/:idCanteiro/plantacoes/nova"
+              element={
+                <RotaProtegida>
+                  <FormularioPlantacao />
+                </RotaProtegida>
+              }
+            />
+
+            <Route
+              path="/plantacoes/:idPlantacao/editar"
+              element={
+                <RotaProtegida>
+                  <FormularioPlantacao />
                 </RotaProtegida>
               }
             />

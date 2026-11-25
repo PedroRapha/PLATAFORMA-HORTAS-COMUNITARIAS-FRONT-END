@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
+import SeccaoPlantacoes from "../gestaoCanteiro/SeccaoPlantacoes.jsx";
 
-export default function CartaoCanteiro({ canteiro, podeEditar = false, destinoEditar }) {
+export default function CartaoCanteiro({ canteiro, podeEditar = false, destinoEditar, destinoRegistar }) {
     const ativo = canteiro.estado === 'ATIVO';
 
     return (
@@ -34,18 +35,14 @@ export default function CartaoCanteiro({ canteiro, podeEditar = false, destinoEd
                 </dd>
             </dl>
 
-            <p className="mt-6 text-sm text-secundario">
-                A consulta e a gestão das culturas serão disponibilizadas numa próxima etapa de desenvolvimento.
-            </p>
+            <SeccaoPlantacoes idCanteiro={canteiro.id} />
 
             <div className="mt-6 flex flex-wrap gap-3">
-                <button
-                    type="button"
-                    disabled
-                    className="botao-principal"
-                >
-                    Registar cultura
-                </button>
+                {podeEditar && ativo && (
+                    <Link to={destinoRegistar} className="botao-principal">
+                        Registar cultura
+                    </Link>
+                )}
 
                 {podeEditar && ativo && (
                     <Link to={destinoEditar} className="botao-secundario">

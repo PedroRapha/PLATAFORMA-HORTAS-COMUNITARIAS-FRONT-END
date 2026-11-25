@@ -232,6 +232,9 @@ export default function DetalheTalhao() {
                                     destinoEditar={
                                         `/hortas/${idHorta}/talhoes/${idTalhao}/canteiros/${esteCanteiro.id}/editar`
                                     }
+                                    destinoRegistar={
+                                        `/hortas/${idHorta}/talhoes/${idTalhao}/canteiros/${esteCanteiro.id}/plantacoes/nova`
+                                    }
                                 />
                             ))}
 
