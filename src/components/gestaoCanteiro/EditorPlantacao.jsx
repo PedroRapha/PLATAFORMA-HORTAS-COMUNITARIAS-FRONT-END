@@ -11,7 +11,7 @@ import { useAuth } from "../../context/AuthContext.jsx";
 import {
     criarPlantacao,
     editarPlantacao,
-} from "../../services/plantacao.service.js"
+} from "../../services/plantacao.service.js";
 
 export default function EditorPlantacao({ canteiro, culturas, plantacao = null }) {
     const navigate = useNavigate();
