@@ -15,6 +15,7 @@ import {
 import { IconeZona, IconeCategoria } from "../espacos/IconesEspacos.jsx";
 
 import { listarCandidaturasHorta } from "../../services/candidatura.service.js";
+import { IconeReserva } from "../reservas/IconesReservas.jsx";
 
 // "Sofia Martins" → "SM"
 const iniciais = (nome = "") => {
@@ -85,10 +86,26 @@ export default function NavBar({ menuAberto, aoFechar }) {
     Icone: IconePrancheta,
     opcoes: opcoesCandidaturas,
   };
+
   const conta = { para: "/conta", texto: "Conta", Icone: IconePessoa };
+
   const zonasRecursos = idHortaPerfil
     ? [{ para: `/hortas/${idHortaPerfil}/zonas-recursos`, texto: "Zonas e recursos", Icone: IconeZona }]
     : [];
+
+  const reservas = idHortaPerfil
+  ? {
+      tipo: "grupo",
+      chave: "reservas",
+      texto: "Reservas",
+      Icone: IconeReserva,
+      opcoes: [
+        { para: `/hortas/${idHortaPerfil}/reservas/nova`, texto: "Nova reserva" },
+        { para: "/reservas", texto: "Minhas reservas" },
+      ],
+    }
+  : null;
+
 
   // ---- As ligações de cada perfil, pela ordem em que aparecem ----
   let ligacoes;
@@ -112,6 +129,8 @@ export default function NavBar({ menuAberto, aoFechar }) {
         texto: "Participantes",
         Icone: IconePessoas,
       },
+      { para: `/hortas/${idHortaGestor}/reservas`, texto: "Reservas", Icone: IconeReserva },
+
       ...zonasRecursos,
       conta,
     ];
@@ -120,11 +139,12 @@ export default function NavBar({ menuAberto, aoFechar }) {
     ligacoes = [
       { para: "/meus-talhoes", texto: "Meus talhões", Icone: IconeRebento },
       ...zonasRecursos,
+      ...(reservas ? [reservas] : []),
       candidaturas,
       conta,
     ];
   } else {
-    ligacoes = [...zonasRecursos, candidaturas, conta];
+    ligacoes = [...zonasRecursos, ...(reservas ? [reservas] : []), candidaturas, conta];
   }
 
   return (
