@@ -39,9 +39,15 @@ import DetalheAtribuicao from "./pages/DetalheAtribuicao.jsx";
 //import de regulamentos das hortas
 import RegulamentoHorta from "./pages/regulamentoHorta.jsx";
 
-//imports das zonas comuns e recursos
+//imports das páginas de zonas comuns e recursos
 import CategoriasRecursos from "./pages/CategoriasRecursos.jsx";
 import ZonasRecursosHorta from "./pages/ZonasRecursosHorta.jsx";
+
+//imports das páginas de reserva de recursos
+import MinhasReservas from "./pages/MinhasReservas.jsx";
+import DetalheReserva from "./pages/DetalheReserva.jsx";
+import ReservasHorta from "./pages/ReservasHorta.jsx";
+import NovaReserva from "./pages/NovaReserva.jsx";
 
 export default function App() {
   return (
@@ -71,7 +77,6 @@ export default function App() {
               }
             />
 
-            
             <Route
               path="/painel"
               element={
@@ -258,6 +263,19 @@ export default function App() {
               path="/categorias-recursos"
               element={<CategoriasRecursos />}
             />
+
+            {/* -------------- Reserva de Recursos --------------*/}
+            <Route
+              path="/hortas/:idHorta/reservas/nova"
+              element={<NovaReserva />}
+            />
+            <Route
+              path="/hortas/:idHorta/reservas"
+              element={<ReservasHorta />}
+            />
+            <Route path="/reservas" element={<MinhasReservas />} />
+
+            <Route path="/reservas/:idReserva" element={<DetalheReserva />} />
 
             {/* "/" e endereços desconhecidos vão para o painel (ou para o login, se não houver sessão) */}
             <Route path="*" element={<Navigate to="/painel" replace />} />

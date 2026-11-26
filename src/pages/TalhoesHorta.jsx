@@ -114,6 +114,16 @@ export default function TalhoesHorta() {
               Avaliar candidaturas
             </Link>
           )}
+
+          {papel === "ADM" && (
+            <Link
+              to={`/hortas/${idHorta}/reservas`}
+              className="botao-secundario"
+            >
+              Reservas
+            </Link>
+          )}
+
           {podeGerir && (
             <Link
               to={`/hortas/${idHorta}/participantes`}
