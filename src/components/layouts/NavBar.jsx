@@ -60,7 +60,7 @@ export default function NavBar({ menuAberto, aoFechar }) {
         ({ ok, corpo }) =>
           ativo && ok && setPendentes(corpo.dados.contagem?.PENDENTE ?? 0),
       )
-      .catch(() => {});
+      .catch(() => { });
     return () => {
       ativo = false;
     };
@@ -69,12 +69,12 @@ export default function NavBar({ menuAberto, aoFechar }) {
   const opcoesCandidaturas = [
     ...(idHortaGestor
       ? [
-          {
-            para: `/hortas/${idHortaGestor}/candidaturas`,
-            texto: "Avaliar candidaturas",
-            contador: pendentes,
-          },
-        ]
+        {
+          para: `/hortas/${idHortaGestor}/candidaturas`,
+          texto: "Avaliar candidaturas",
+          contador: pendentes,
+        },
+      ]
       : []),
     { para: "/candidaturas", texto: "Minhas candidaturas" },
   ];
@@ -90,8 +90,8 @@ export default function NavBar({ menuAberto, aoFechar }) {
   const conta = { para: "/conta", texto: "Conta", Icone: IconePessoa };
 
   const zonasRecursos = idHortaPerfil
-  ? [{ para: `/hortas/${idHortaPerfil}/zonas-recursos`, texto: "Zonas e recursos", Icone: IconeZona }]
-  : [];
+    ? [{ para: `/hortas/${idHortaPerfil}/zonas-recursos`, texto: "Zonas e recursos", Icone: IconeZona }]
+    : [];
 
   const reservas = idHortaPerfil
   ? {
@@ -150,14 +150,14 @@ export default function NavBar({ menuAberto, aoFechar }) {
   return (
     <>
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-contorno bg-superficie px-5 pt-7.5 pb-6 transition-transform duration-200 lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:w-60 lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex h-dvh w-64 shrink-0 flex-col overflow-y-auto border-r border-contorno bg-superficie px-5 pt-7.5 pb-6 transition-transform duration-200 lg:sticky lg:top-0 lg:z-auto lg:w-60 lg:translate-x-0 lg:overflow-hidden ${
           menuAberto
             ? "visible translate-x-0"
             : "invisible -translate-x-full lg:visible"
-        }`}
+          }`}
         aria-label="Menu principal"
       >
-        <div className="flex items-center justify-between px-1">
+        <div className="flex shrink-0 items-center justify-between px-1">
           <Link
             to="/painel"
             onClick={aoFechar}
@@ -179,7 +179,7 @@ export default function NavBar({ menuAberto, aoFechar }) {
         </div>
 
         {/* Perfil atual (com troca, se houver mais de um) */}
-        <div className="mt-8 px-1">
+        <div className="mt-8 shrink-0 px-1">
           <p className="text-apoio font-medium uppercase tracking-wide text-secundario">
             Perfil
           </p>
@@ -192,11 +192,10 @@ export default function NavBar({ menuAberto, aoFechar }) {
               aoFechar();
               setATrocarPerfil(true);
             }}
-            className={`mt-3 flex w-full items-center justify-between rounded-cartao border border-contorno bg-fundo p-3 text-left ${
-              podeTrocarPerfil
+            className={`mt-3 flex w-full items-center justify-between rounded-cartao border border-contorno bg-fundo p-3 text-left ${podeTrocarPerfil
                 ? "cursor-pointer hover:bg-suave"
                 : "cursor-default"
-            }`}
+              }`}
           >
             <span>
               <span className="block text-sm font-semibold">
@@ -214,7 +213,7 @@ export default function NavBar({ menuAberto, aoFechar }) {
 
         {/* Ligações do perfil atual.
             O NavLink fica "ativo" também nas subpáginas: /hortas/12 ativa a ligação "Hortas". */}
-        <nav className="mt-6">
+        <nav className="mt-6 shrink-0 lg:min-h-0 lg:flex-1 lg:shrink lg:overflow-y-auto">
           <ul className="space-y-1">
             {ligacoes.map((ligacao) => (
               <li key={ligacao.chave ?? ligacao.para}>
@@ -233,7 +232,7 @@ export default function NavBar({ menuAberto, aoFechar }) {
         </nav>
 
         {/* Utilizador e terminar sessão, no fundo do menu */}
-        <div className="mt-auto space-y-4 px-1 pt-6">
+        <div className="mt-auto shrink-0 space-y-4 px-1 pt-6">
           <div className="flex items-center gap-3">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-suave text-apoio font-semibold text-principal">
               {iniciais(nome)}
@@ -298,10 +297,9 @@ function Ligacao({ para, texto, Icone, aoFechar }) {
       to={para}
       onClick={aoFechar}
       className={({ isActive }) =>
-        `flex min-h-11 items-center gap-3 rounded-controle px-3 text-sm transition-colors ${
-          isActive
-            ? "bg-suave font-semibold text-principal"
-            : "text-texto hover:bg-suave"
+        `flex min-h-11 items-center gap-3 rounded-controle px-3 text-sm transition-colors ${isActive
+          ? "bg-suave font-semibold text-principal"
+          : "text-texto hover:bg-suave"
         }`
       }
     >
@@ -351,9 +349,8 @@ function GrupoLigacoes({ grupo, pathname, aoFechar }) {
         onClick={() => setAberto((a) => !a)}
         aria-expanded={aberto}
         aria-controls={idOpcoes}
-        className={`flex min-h-11 w-full items-center gap-3 rounded-controle px-3 text-left text-sm transition-colors hover:bg-suave ${
-          dentro ? "font-semibold text-principal" : "text-texto"
-        }`}
+        className={`flex min-h-11 w-full items-center gap-3 rounded-controle px-3 text-left text-sm transition-colors hover:bg-suave ${dentro ? "font-semibold text-principal" : "text-texto"
+          }`}
       >
         <Icone />
         <span className="flex-1">{texto}</span>
@@ -370,9 +367,8 @@ function GrupoLigacoes({ grupo, pathname, aoFechar }) {
           strokeLinecap="round"
           strokeLinejoin="round"
           aria-hidden="true"
-          className={`h-4 w-4 shrink-0 text-secundario transition-transform duration-200 motion-reduce:transition-none ${
-            aberto ? "rotate-180" : ""
-          }`}
+          className={`h-4 w-4 shrink-0 text-secundario transition-transform duration-200 motion-reduce:transition-none ${aberto ? "rotate-180" : ""
+            }`}
         >
           <path d="m6 9 6 6 6-6" />
         </svg>
@@ -386,10 +382,9 @@ function GrupoLigacoes({ grupo, pathname, aoFechar }) {
               to={para}
               onClick={aoFechar}
               className={({ isActive }) =>
-                `flex min-h-10 items-center gap-2 rounded-controle py-2 pl-11 pr-3 text-sm transition-colors ${
-                  isActive
-                    ? "bg-suave font-semibold text-principal"
-                    : "text-secundario hover:bg-suave hover:text-texto"
+                `flex min-h-10 items-center gap-2 rounded-controle py-2 pl-11 pr-3 text-sm transition-colors ${isActive
+                  ? "bg-suave font-semibold text-principal"
+                  : "text-secundario hover:bg-suave hover:text-texto"
                 }`
               }
             >
