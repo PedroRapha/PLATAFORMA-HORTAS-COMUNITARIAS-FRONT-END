@@ -25,6 +25,8 @@ export default function CalendarioIntervalo({
     fim,
     hoje,
     dataMinima = '',
+    // NOVO: o último dia que se pode escolher ("AAAA-MM-DD"). Vazio = sem limite (como antes).
+    dataMaxima = '',
     periodosImpedidos = [],
     aoSelecionar,
     desativado,
@@ -48,10 +50,13 @@ export default function CalendarioIntervalo({
 
     const antesDaDataMinima = (dia) => Boolean(dataMinima && dia < dataMinima);
 
+    // NOVO: os dias depois da data máxima também não se podem escolher
+    const depoisDaDataMaxima = (dia) => Boolean(dataMaxima && dia > dataMaxima);
+
     const diaImpedido = (dia) => existeConflitoNoPeriodo(dia, dia, periodosImpedidos);
 
     const selecaoImpedida = (dia) => {
-        if (antesDaDataMinima(dia) || diaImpedido(dia)) return true;
+        if (antesDaDataMinima(dia) || depoisDaDataMaxima(dia) || diaImpedido(dia)) return true;
 
         if (inicioFixo && dia < inicio) return true;
 
@@ -176,6 +181,8 @@ export default function CalendarioIntervalo({
 
                         const motivo = antesDaDataMinima(dia)
                             ? 'Dia anterior à data mínima permitida.'
+                            : depoisDaDataMaxima(dia)
+                                ? 'Dia posterior à data máxima permitida.'
                             : impedido
                                 ? 'Dia impedido por ocupação, indisponibilidade ou pousio.'
                                 : naoSelecionavel
