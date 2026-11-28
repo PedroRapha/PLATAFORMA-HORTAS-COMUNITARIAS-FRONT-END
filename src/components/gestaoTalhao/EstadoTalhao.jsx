@@ -15,6 +15,10 @@ const ESTADOS = {
         texto: 'Indisponível',
         classes: 'bg-desativado text-secundario',
     },
+    ARQUIVADO: {
+        texto: 'Arquivado',
+        classes: 'bg-desativado text-secundario',
+    },
 };
 
 export default function EstadoTalhao({ estado }) {

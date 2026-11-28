@@ -58,7 +58,11 @@ export default function EditarTalhao() {
             )}
 
             {talhao && !aValidarPapeis && (
-                podeGerir ? (
+                talhao.estado === 'ARQUIVADO' ? (
+                    <AlertaErro>
+                        Este talhão está arquivado e não pode ser editado.
+                    </AlertaErro>
+                ): podeGerir ? (
                     <EditorTalhao
                         key={talhao.id}
                         idHorta={idHorta}

@@ -33,6 +33,8 @@ export default function SeccaoAtribuicoes({ talhao, aoSessaoExpirada }) {
     const [mensagem, setMensagem] = useState('');
     const [tentativa, setTentativa] = useState(0);
 
+    const permiteAlterar = talhao.estado !== 'ARQUIVADO';
+
     useEffect(() => {
         let aceitarResposta = true;
 
@@ -95,16 +97,18 @@ export default function SeccaoAtribuicoes({ talhao, aoSessaoExpirada }) {
                     Atribuições
                 </h2>
 
-                <button
-                    type="button"
-                    className="botao-secundario"
-                    onClick={() => {
-                        setMensagem('');
-                        setFormulario({ atribuicao: null });
-                    }}
-                >
-                    Atribuir talhão
-                </button>
+                {permiteAlterar && (
+                    <button
+                        type="button"
+                        className="botao-secundario"
+                        onClick={() => {
+                            setMensagem('');
+                            setFormulario({ atribuicao: null });
+                        }}
+                    >
+                        Atribuir talhão
+                    </button>
+                )}
             </div>
 
             <AlertaSucesso>{mensagem}</AlertaSucesso>
@@ -217,7 +221,7 @@ export default function SeccaoAtribuicoes({ talhao, aoSessaoExpirada }) {
                                                     </td>
                                                     <td className="px-3 py-3">
                                                         <div className="flex flex-nowrap justify-center gap-2">
-                                                            {['AGENDADA', 'EM_VIGOR'].includes(atribuicao.situacao) && (
+                                                            {permiteAlterar && ['AGENDADA', 'EM_VIGOR'].includes(atribuicao.situacao) && (
                                                                 <button
                                                                     type="button"
                                                                     className="botao-secundario"
@@ -230,7 +234,7 @@ export default function SeccaoAtribuicoes({ talhao, aoSessaoExpirada }) {
                                                                 </button>
                                                             )}
 
-                                                            {atribuicao.situacao === 'EM_VIGOR' && (
+                                                            {permiteAlterar && atribuicao.situacao === 'EM_VIGOR' && (
                                                                 <button
                                                                     type="button"
                                                                     className="botao-secundario"
@@ -242,7 +246,7 @@ export default function SeccaoAtribuicoes({ talhao, aoSessaoExpirada }) {
                                                                     Terminar utilização
                                                                 </button>
                                                             )}
-                                                            {atribuicao.situacao === 'AGENDADA' && (
+                                                            {permiteAlterar && atribuicao.situacao === 'AGENDADA' && (
                                                                 <button
                                                                     type="button"
                                                                     className="botao-secundario"

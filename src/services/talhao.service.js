@@ -4,8 +4,11 @@ const comToken = () => ({
     Authorization: `Bearer ${obterToken()}`,
 });
 
-export const listarTalhoesPorHorta = (idHorta) =>
-    pedido(`/horta/${idHorta}/talhoes`, { headers: comToken() });
+export const listarTalhoesPorHorta = (idHorta, estado = 'ATUAIS') =>
+    pedido(`/horta/${idHorta}/talhoes`, {
+        headers: comToken(),
+        params: { estado },
+    });
 
 export const obterTalhao = (idTalhao) =>
     pedido(`/talhao/${idTalhao}`, { headers: comToken() });
@@ -23,3 +26,9 @@ export const editarTalhao = (idTalhao, dados) =>
         headers: comToken(),
         data: dados,
     });
+
+export const arquivarTalhao = (idTalhao) =>
+    pedido(`/talhao/${idTalhao}/arquivar`, {
+        method: 'PATCH',
+        headers: comToken(),
+    })

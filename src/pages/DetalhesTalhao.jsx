@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 
 import SeccaoIndisponibilidades from '../components/gerais/SeccaoIndisponibilidades.jsx';
@@ -6,6 +7,7 @@ import AppLayout from '../components/layouts/AppLayout.jsx';
 import EstadoTalhao from '../components/gestaoTalhao/EstadoTalhao.jsx';
 import CartaoCanteiro from '../components/gestaoTalhao/CartaoCanteiro.jsx';
 import SeccaoAtribuicoes from '../components/gestaoTalhao/SeccaoAtribuicoes.jsx';
+import ArquivarTalhaoModal from '../components/gestaoTalhao/ArquivarTalhaoModal.jsx';
 
 import { AlertaErro, AlertaSucesso } from '../components/gerais/CamposFormulario.jsx';
 
@@ -23,7 +25,11 @@ export default function DetalheTalhao() {
     const location = useLocation();
     const { perfilAtual } = usePapeis();
 
+    const [aArquivar, setAArquivar] = useState(false);
+
     const { horta, talhao, erro, aCarregar, tentarNovamente } = useDadosTalhao(idHorta, idTalhao);
+
+    const arquivado = talhao?.estado === 'ARQUIVADO';
 
     const papel = perfilAtual?.papel?.abreviacao;
 
@@ -35,6 +41,7 @@ export default function DetalheTalhao() {
         );
 
     const podeGerirCanteiros =
+        !arquivado &&
         papel === 'UT' &&
         Number(perfilAtual?.horta?.id) === Number(idHorta) &&
         talhao?.canteiros !== undefined;
@@ -97,15 +104,34 @@ export default function DetalheTalhao() {
                                 Informações do talhão
                             </h2>
 
-                            {podeGerirTalhao && (
-                                <Link
-                                    to={`/hortas/${idHorta}/talhoes/${idTalhao}/editar`}
-                                    className="botao-secundario"
-                                >
-                                    Editar dados
-                                </Link>
+                            {podeGerirTalhao && !arquivado && (
+                                <div className='flex flex-wrap gap-3'>
+                                    <Link
+                                        to={`/hortas/${idHorta}/talhoes/${idTalhao}/editar`}
+                                        className="botao-secundario"
+                                    >
+                                        Editar dados
+                                    </Link>
+
+                                    <button
+                                        type='button'
+                                        onClick={() => setAArquivar(true)}
+                                        className='botao-secundario'
+                                    >
+                                        Arquivar talhão
+                                    </button>
+                                </div>
                             )}
                         </div>
+
+                        {arquivado &&(
+                            <p
+                                role='status'
+                                className='mt-6 rounded-controle bg-suave p-4 text-sm text-secundario'
+                            >
+                                Este talhão está arquivado. Os registos associados continuam disponíveis para consulta. 
+                            </p>
+                        )}
 
                         <dl className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-3">
                             <div>
@@ -143,7 +169,7 @@ export default function DetalheTalhao() {
                             talhao={talhao}
                             aoSessaoExpirada={terminarSessao}
                         />
-                    ) :(
+                    ) : (
                         <MinhasAtribuicoesDoTalhao
                             key={talhao.id}
                             idTalhao={talhao.id}
@@ -151,7 +177,7 @@ export default function DetalheTalhao() {
                         />
                     )}
 
-                    {podeGerirTalhao && (
+                    {podeGerirTalhao && !arquivado && (
                         <SeccaoIndisponibilidades
                             key={talhao.id}
                             idTalhao={talhao.id}
@@ -246,6 +272,13 @@ export default function DetalheTalhao() {
                         </div>
                     </section>)}
                 </>
+            )}
+
+            {aArquivar && talhao && !arquivado && (
+                <ArquivarTalhaoModal
+                    talhao={talhao}
+                    aoFechar={() => setAArquivar(false)}
+                />
             )}
         </AppLayout>
     );
