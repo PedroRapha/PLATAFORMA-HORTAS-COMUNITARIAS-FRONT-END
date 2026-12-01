@@ -17,3 +17,9 @@ export const editarCanteiro = (idCanteiro, dados) =>
         headers: comToken(),
         data: dados,
     });
+
+export const desativarCanteiro = (idCanteiro) =>
+    pedido(`/canteiros/${idCanteiro}/desativar`, {
+        method: 'PATCH',
+        headers: comToken(),
+    });
