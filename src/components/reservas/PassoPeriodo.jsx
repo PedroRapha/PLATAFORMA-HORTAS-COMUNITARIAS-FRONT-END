@@ -3,7 +3,7 @@ import { classesInput } from '../gerais/CamposFormulario.jsx';
 import { BotaoEnviar } from '../espacos/JanelaModal.jsx';
 import CalendarioIntervalo from '../gerais/CalendarioIntervalo.jsx';
 import { IconeRelogio } from './IconesReservas.jsx';
-import { LIMITES, diaDaqui, duracaoTexto, validarPeriodo } from './formatosReserva.js';
+import { LIMITES, diaDaqui, duracaoTexto, formatarDia, validarPeriodo } from './formatosReserva.js';
 
 // Atalhos para os horários mais comuns
 const ATALHOS = [
@@ -27,8 +27,10 @@ export default function PassoPeriodo({ periodo, aoMudar, aoContinuar, errosApi =
   const hoje = diaDaqui(0);
 
   const aEscolherFim = Boolean(periodo.dataInicio && !periodo.dataFim);
+  const fimDepoisDoInicio = Boolean(periodo.horaInicio && periodo.horaFim && periodo.horaFim > periodo.horaInicio);
+  const diasAteAoFim = LIMITES.DURACAO_MAXIMA_DIAS - (fimDepoisDoInicio ? 1 : 0);
   const dataMaxima = aEscolherFim
-    ? somarDias(periodo.dataInicio, LIMITES.DURACAO_MAXIMA_DIAS)
+    ? somarDias(periodo.dataInicio, diasAteAoFim)
     : diaDaqui(LIMITES.ANTECEDENCIA_MAXIMA_DIAS);
 
   const mudar = (alteracoes) => {
@@ -93,7 +95,7 @@ export default function PassoPeriodo({ periodo, aoMudar, aoContinuar, errosApi =
           />
           <p className="mt-1 max-w-sm text-apoio text-secundario">
             Para um só dia, clique duas vezes no mesmo dia.
-            {aEscolherFim && ` O último dia pode ir até ${LIMITES.DURACAO_MAXIMA_DIAS} dias depois do primeiro.`}
+            {aEscolherFim && ` ${fimDepoisDoInicio ? 'Com estas horas, o' : 'O'} último dia pode ir até ${formatarDia(dataMaxima)}.`}
           </p>
         </div>
 

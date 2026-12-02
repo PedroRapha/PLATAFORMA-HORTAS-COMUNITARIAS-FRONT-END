@@ -136,7 +136,7 @@ export default function Notificacoes() {
 
   return (
     <AppLayout caminhoAtual="Notificações">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <header className="flex max-w-3xl flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="titulo-pagina">Notificações</h1>
           <p className="mt-1 text-sm text-secundario">
@@ -153,45 +153,43 @@ export default function Notificacoes() {
         )}
       </header>
 
-      <div className="mt-4 space-y-3" aria-live="polite">
+      <div className="mt-4 max-w-3xl space-y-3" aria-live="polite">
         {sucesso && <AlertaSucesso mensagem={sucesso} />}
         {erro && <AlertaErro mensagem={erro} />}
       </div>
 
-      <section className="cartao mt-6 p-0 sm:p-0" aria-label="Notificações">
-        <div className="px-4 pt-2 sm:px-5">
-          <SeparadoresParticipantes
-            rotulo="Estado das notificações"
-            separadores={[
-              { valor: 'NAO_LIDAS', texto: 'Não lidas', Icone: IconeEnvelope, total: contagem?.NAO_LIDAS },
-              { valor: 'TODAS', texto: 'Todas', Icone: IconeSino, total: contagem?.TODAS },
-              { valor: 'LIDAS', texto: 'Lidas', Icone: IconeEnvelopeAberto, total: contagem?.LIDAS },
-            ]}
-            atual={estado}
-            aoMudar={mudarSeparador}
-            idPainel="painel-notificacoes"
-          />
-        </div>
+      {/* Largura limitada: linhas de texto muito compridas cansam a leitura */}
+      <section className="mt-6 max-w-3xl" aria-label="Notificações">
+        <SeparadoresParticipantes
+          rotulo="Estado das notificações"
+          separadores={[
+            { valor: 'NAO_LIDAS', texto: 'Não lidas', Icone: IconeEnvelope, total: contagem?.NAO_LIDAS },
+            { valor: 'TODAS', texto: 'Todas', Icone: IconeSino, total: contagem?.TODAS },
+            { valor: 'LIDAS', texto: 'Lidas', Icone: IconeEnvelopeAberto, total: contagem?.LIDAS },
+          ]}
+          atual={estado}
+          aoMudar={mudarSeparador}
+          idPainel="painel-notificacoes"
+        />
 
-        <div id="painel-notificacoes" role="tabpanel" aria-labelledby={`separador-${estado}`} aria-busy={aCarregar}>
+        <div id="painel-notificacoes" role="tabpanel" aria-labelledby={`separador-${estado}`} aria-busy={aCarregar} className="pt-5">
           {primeiraCarga ? (
             <Esqueleto />
           ) : notificacoes.length === 0 ? (
-            <div className="p-4 sm:p-5">
-              <EstadoVazio Icone={vazio.Icone} titulo={vazio.titulo} texto={vazio.texto} />
-            </div>
+            <EstadoVazio Icone={vazio.Icone} titulo={vazio.titulo} texto={vazio.texto} />
           ) : (
-            <>
+            <div className="space-y-7">
               {grupos.map((grupo) => (
                 <section key={grupo.chave} aria-labelledby={`dia-${grupo.chave}`}>
-                  {/* O título do dia fica "colado" no topo ao deslizar */}
-                  <h2
-                    id={`dia-${grupo.chave}`}
-                    className="sticky top-0 z-10 border-b border-contorno bg-fundo/95 px-4 py-2 text-apoio font-semibold uppercase tracking-wide text-secundario backdrop-blur first-letter:uppercase sm:px-5"
-                  >
-                    {grupo.titulo}
+                  {/* O dia: texto pequeno, uma linha até ao fim e quantas há nesse dia */}
+                  <h2 id={`dia-${grupo.chave}`} className="mb-3 flex items-center gap-3 text-apoio font-semibold text-secundario">
+                    <span className="first-letter:uppercase">{grupo.titulo}</span>
+                    <span aria-hidden="true" className="h-px flex-1 bg-contorno" />
+                    <span className="font-normal tabular-nums">
+                      {grupo.notificacoes.length} {grupo.notificacoes.length === 1 ? 'notificação' : 'notificações'}
+                    </span>
                   </h2>
-                  <ul className="divide-y divide-contorno">
+                  <ul className="space-y-2.5">
                     {grupo.notificacoes.map((n) => (
                       <LinhaNotificacao
                         key={n.id}
@@ -205,17 +203,17 @@ export default function Notificacoes() {
                 </section>
               ))}
 
-              <div className="flex flex-col items-center gap-2 border-t border-contorno px-4 py-4 text-apoio text-secundario">
-                <span>
-                  {notificacoes.length} de {paginacao?.total}
-                </span>
+              <div className="flex flex-col items-center gap-3 pt-1 text-apoio text-secundario">
                 {haMais && (
                   <button type="button" onClick={() => setPagina((p) => p + 1)} disabled={aCarregar} className="botao-secundario">
                     {aCarregar ? 'A carregar…' : 'Ver mais antigas'}
                   </button>
                 )}
+                <span>
+                  {haMais ? `A mostrar ${notificacoes.length} de ${paginacao?.total}` : 'Não há mais notificações.'}
+                </span>
               </div>
-            </>
+            </div>
           )}
         </div>
       </section>
@@ -223,14 +221,15 @@ export default function Notificacoes() {
   );
 }
 
-// Linhas "fantasma" enquanto carrega
+// Cartões "fantasma" enquanto carrega
 function Esqueleto() {
   return (
-    <ul aria-hidden="true" className="divide-y divide-contorno">
+    <ul aria-hidden="true" className="space-y-2.5">
       {[0, 1, 2, 3].map((i) => (
-        <li key={i} className="flex animate-pulse gap-3 px-5 py-4 motion-reduce:animate-none">
-          <span className="h-10 w-10 shrink-0 rounded-full bg-suave" />
-          <span className="flex-1 space-y-2">
+        <li key={i} className="flex animate-pulse gap-4 rounded-cartao border border-contorno bg-superficie p-5 motion-reduce:animate-none">
+          <span className="h-11 w-11 shrink-0 rounded-controle bg-suave" />
+          <span className="flex-1 space-y-2.5">
+            <span className="block h-3 w-28 rounded bg-suave" />
             <span className="block h-4 w-2/5 rounded bg-suave" />
             <span className="block h-3 w-4/5 rounded bg-suave" />
           </span>

@@ -1,4 +1,3 @@
-// src/components/notificacoes/formatosNotificacao.js
 // Tudo o que é "como se mostra" uma notificação: o ícone e a cor do tipo, o dia e o "há 5 min".
 import { IconeReserva, IconePontos } from '../reservas/IconesReservas.jsx';
 import { IconeDocumento, IconeEquipa, IconeSino, IconeTalhao } from './IconesNotificacoes.jsx';
@@ -8,36 +7,35 @@ const UM_MINUTO = 60 * 1000;
 const UMA_HORA = 60 * UM_MINUTO;
 const UM_DIA = 24 * UMA_HORA;
 
-/* ---------- O ícone e a cor de cada tipo ---------- */
 
-// Os tipos são textos ("RESERVA_CANCELADA", "CANDIDATURA_APROVADA", ...). Escolhe-se pelo início do nome,
-// por isso um tipo novo do mesmo grupo (ex.: "RESERVA_LEMBRETE") fica logo com o ícone certo.
-// ⚠️ Se o vosso colega usa outros nomes nos tipos, acrescentem aqui o início deles.
 const GRUPOS = [
-  { prefixo: 'RESERVA_NAO_LEVANTADA', Icone: IconePontos, tom: 'erro' },
-  { prefixo: 'RESERVA_DEVOLVIDA_ATRASO', Icone: IconePontos, tom: 'erro' },
-  { prefixo: 'RESERVA_CANCELADA', Icone: IconeReserva, tom: 'aviso' },
-  { prefixo: 'RESERVA', Icone: IconeReserva, tom: 'principal' },
-  { prefixo: 'CANDIDATURA', Icone: IconeDocumento, tom: 'principal' },
-  { prefixo: 'ATRIBUICAO', Icone: IconeTalhao, tom: 'principal' },
-  { prefixo: 'COLABORACAO', Icone: IconeEquipa, tom: 'principal' },
+  { prefixo: 'RESERVA_NAO_LEVANTADA', Icone: IconePontos, tom: 'erro', area: 'Pontos' },
+  { prefixo: 'RESERVA_DEVOLVIDA_ATRASO', Icone: IconePontos, tom: 'erro', area: 'Pontos' },
+  { prefixo: 'RESERVA_CANCELADA', Icone: IconeReserva, tom: 'aviso', area: 'Reservas' },
+  { prefixo: 'RESERVA', Icone: IconeReserva, tom: 'principal', area: 'Reservas' },
+  { prefixo: 'CANDIDATURA', Icone: IconeDocumento, tom: 'principal', area: 'Candidaturas' },
+  { prefixo: 'ATRIBUICAO', Icone: IconeTalhao, tom: 'principal', area: 'Talhões' },
+  { prefixo: 'COLABORACAO', Icone: IconeEquipa, tom: 'principal', area: 'Colaboração' },
 ];
 
 // Palavras que, no nome do tipo, indicam uma má notícia (ficam a vermelho)
 const NEGATIVOS = ['REJEITADA', 'RECUSADA', 'TERMINADA', 'CANCELADA'];
 
+// Cada tom: o fundo do ícone e a cor da etiqueta da área
 const TONS = {
-  principal: 'bg-suave text-principal',
-  aviso: 'bg-aviso-fundo text-aviso',
-  erro: 'bg-erro-fundo text-erro',
+  principal: { icone: 'bg-suave text-principal', area: 'text-principal' },
+  aviso: { icone: 'bg-aviso-fundo text-aviso', area: 'text-aviso' },
+  erro: { icone: 'bg-erro-fundo text-erro', area: 'text-erro' },
 };
 
+// → { Icone, tom, area } (area: "Reservas", "Candidaturas", ... ou "Geral")
 export const aparenciaDoTipo = (tipo = '') => {
   const grupo = GRUPOS.find((g) => tipo.startsWith(g.prefixo));
   const tom = grupo?.tom === 'principal' && NEGATIVOS.some((p) => tipo.includes(p)) ? 'erro' : grupo?.tom ?? 'principal';
-  return { Icone: grupo?.Icone ?? IconeSino, classes: TONS[tom] };
+  return { Icone: grupo?.Icone ?? IconeSino, tom: TONS[tom], area: grupo?.area ?? 'Geral' };
 };
 
+/* ---------- As datas ---------- */
 
 // A "chave" do dia em Portugal: "2026-12-01" (para agrupar e comparar dias)
 const fmtChave = new Intl.DateTimeFormat('sv-SE', { timeZone: FUSO, year: 'numeric', month: '2-digit', day: '2-digit' });

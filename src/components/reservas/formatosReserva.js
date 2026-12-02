@@ -67,7 +67,8 @@ export const validarPeriodo = ({ dataInicio, horaInicio, dataFim, horaFim }) => 
   const agora = Date.now();
 
   if (fim <= inicio) erros.fim = 'O fim tem de ser depois do início.';
-  else if (fim - inicio > LIMITES.DURACAO_MAXIMA_DIAS * UM_DIA) erros.fim = `Uma reserva dura no máximo ${LIMITES.DURACAO_MAXIMA_DIAS} dias.`;
+  else if (fim - inicio > LIMITES.DURACAO_MAXIMA_DIAS * UM_DIA) erros.fim = `Uma reserva dura no máximo ${LIMITES.DURACAO_MAXIMA_DIAS} dias: 
+  o fim pode ir até ${formatarDataHora(inicio.getTime() + LIMITES.DURACAO_MAXIMA_DIAS * UM_DIA)}.`;
   if (inicio.getTime() < agora - 5 * UM_MINUTO) erros.inicio = 'O início não pode ser no passado.';
   else if (inicio.getTime() > agora + LIMITES.ANTECEDENCIA_MAXIMA_DIAS * UM_DIA)
     erros.inicio = `Só pode reservar até ${LIMITES.ANTECEDENCIA_MAXIMA_DIAS} dias antes.`;
@@ -104,3 +105,4 @@ export const paraDataHoraLocal = (data) => fmtLocal.format(new Date(data)).repla
 // "20 de dezembro" (para a previsão da reposição)
 const fmtDiaMes = new Intl.DateTimeFormat('pt-PT', { timeZone: FUSO, day: 'numeric', month: 'long' });
 export const formatarDiaMes = (iso) => fmtDiaMes.format(new Date(iso));
+export const formatarDia = (dia) => fmtDiaMes.format(new Date(`${dia}T00:00:00.000Z`));
