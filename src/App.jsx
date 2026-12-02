@@ -24,7 +24,7 @@ import TalhoesHorta from "./pages/TalhoesHorta.jsx";
 import NovoTalhao from "./pages/NovoTalhao.jsx";
 import DetalheTalhao from "./pages/DetalhesTalhao.jsx";
 import EditarTalhao from "./pages/EditarTalhao.jsx";
-import MeusTalhoes from "./pages/MeusTalhoes.jsx";
+import MinhasAtribuicoes from "./pages/MinhasAtribuicoes.jsx";
 import FormularioCanteiro from "./pages/FormularioCanteiro.jsx";
 import DetalhePlantacao from "./pages/DetalhePlantacao.jsx";
 import FormularioPlantacao from "./pages/FormularioPlantacao.jsx";
@@ -117,12 +117,18 @@ export default function App() {
 
             {/* ---------------- Talhões ---------------- */}
             <Route
-              path="/meus-talhoes"
+              path="/minhas-atribuicoes"
               element={
                 <RotaProtegida>
-                  <MeusTalhoes />
+                  <MinhasAtribuicoes />
                 </RotaProtegida>
               }
+            />
+
+            {/*Para evitar ser redirecionado para a rota antiga:*/}
+            <Route
+              path="/meus-talhoes"
+              element={<Navigate to="/minhas-atribuicoes" replace />}
             />
 
             <Route

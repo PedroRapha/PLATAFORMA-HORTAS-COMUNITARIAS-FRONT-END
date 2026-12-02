@@ -7,6 +7,7 @@ import {
     AlertaErro,
     AlertaSucesso,
 } from "../components/gerais/CamposFormulario.jsx";
+import CancelarPlantacaoModal from "../components/gestaoCanteiro/CancelarPlantacaoModal.jsx";
 
 import { useAuth } from "../context/AuthContext.jsx";
 import { usePapeis } from "../context/PapelContext.jsx";
@@ -23,14 +24,26 @@ export default function DetalhePlantacao() {
     const [erro, setErro] = useState('');
     const [aCarregar, setACarregar] = useState(true);
     const [tentativa, setTentativa] = useState(0);
+    const [aCancelar, setACancelar] = useState(false);
+    const [mensagem, setMensagem] = useState('');
 
     const talhao = plantacao?.canteiro.talhao;
 
-    const podeEditar =
+    const eUtAtivoNaHorta =
         !aValidarPapeis &&
         perfilAtual?.papel?.abreviacao === 'UT' &&
         Number(perfilAtual?.horta?.id) === talhao?.idHorta &&
         plantacao?.canteiro.estado === 'ATIVO';
+
+    const podeEditar =
+        eUtAtivoNaHorta &&
+        plantacao?.estado !== 'CANCELADA';
+
+    const podeCancelar =
+        eUtAtivoNaHorta &&
+        plantacao?.estado === 'PLANEADA' &&
+        plantacao.dataPlantio === null &&
+        plantacao.dataColheita === null;
 
     useEffect(() => {
         let aceitarResposta = true;
@@ -66,9 +79,9 @@ export default function DetalhePlantacao() {
 
                 setPlantacao(dados);
             } catch {
-                if(aceitarResposta) setErro('Não foi possível ligar ao servidor.');
+                if (aceitarResposta) setErro('Não foi possível ligar ao servidor.');
             } finally {
-                if(aceitarResposta) setACarregar(false);
+                if (aceitarResposta) setACarregar(false);
             }
         }
 
@@ -113,26 +126,55 @@ export default function DetalhePlantacao() {
                         {talhao.horta.nome} · {talhao.nome}
                     </p>
 
-                    <AlertaSucesso>{location.state?.mensagem}</AlertaSucesso>
+                    <AlertaSucesso>
+                        {mensagem || location.state?.mensagem}
+                    </AlertaSucesso>
 
                     <CartaoDetalhePlantacao plantacao={plantacao} />
 
-                    {podeEditar && (
-                        <Link
-                            to={`/plantacoes/${plantacao.id}/editar`}
-                            className="botao-principal mt-6 mr-3"
-                        >
-                            Editar plantação
-                        </Link>
-                    )}
+                    <div className="mt-6 flex flex-wrap gap-3">
+                        {podeEditar && (
+                            <Link
+                                to={`/plantacoes/${plantacao.id}/editar`}
+                                className="botao-principal"
+                            >
+                                Editar plantação
+                            </Link>
+                        )}
 
-                    <Link
-                        to={`/hortas/${talhao.idHorta}/talhoes/${talhao.id}`}
-                        className="botao-secundario mt-6"
-                    >
-                        Voltar ao talhão
-                    </Link>
+                        {podeCancelar && (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setMensagem('');
+                                    setACancelar(true);
+                                }}
+                                className="botao-secundario"
+                            >
+                                Cancelar plantação
+                            </button>
+                        )}
+
+                        <Link
+                            to={`/hortas/${talhao.idHorta}/talhoes/${talhao.id}`}
+                            className="botao-secundario"
+                        >
+                            Voltar ao talhão
+                        </Link>
+                    </div>
                 </>
+            )}
+
+            {aCancelar && podeCancelar &&(
+                <CancelarPlantacaoModal
+                    plantacao={plantacao}
+                    aoFechar={() => setACancelar(false)}
+                    aoCancelar={() => {
+                        setACancelar(false);
+                        setMensagem('Plantação cancelada com sucesso.');
+                        tentarNovamente();
+                    }}
+                />
             )}
         </AppLayout>
     );

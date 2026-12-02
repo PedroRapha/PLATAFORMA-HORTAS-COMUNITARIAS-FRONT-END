@@ -14,6 +14,8 @@ import {
 } from "../gerais/Icones.jsx";
 import { IconeZona, IconeCategoria } from "../espacos/IconesEspacos.jsx";
 
+import LigacaoMeuTalhao from "./LigacaoMeuTalhao.jsx";
+
 import { listarCandidaturasHorta } from "../../services/candidatura.service.js";
 import { IconeReserva } from "../reservas/IconesReservas.jsx";
 import SinoNotificacoes from '../notificacoes/SinoNotificacoes.jsx'
@@ -107,6 +109,11 @@ export default function NavBar({ menuAberto, aoFechar }) {
     }
   : null;
 
+  const minhasAtribuicoes = {
+    para: "/minhas-atribuicoes",
+    texto: "Minhas atribuições",
+    Icone: IconePrancheta,
+  };
 
   // ---- As ligações de cada perfil, pela ordem em que aparecem ----
   let ligacoes;
@@ -114,6 +121,7 @@ export default function NavBar({ menuAberto, aoFechar }) {
     ligacoes = [
       { para: "/hortas", texto: "Hortas", Icone: IconeMapaPin },
       { para: "/categorias-recursos", texto: "Categorias de recursos", Icone: IconeCategoria },
+      minhasAtribuicoes,
       candidaturas,
       conta,
     ];
@@ -124,6 +132,7 @@ export default function NavBar({ menuAberto, aoFechar }) {
         texto: "A minha horta",
         Icone: IconeMapaPin,
       },
+      minhasAtribuicoes,
       candidaturas,
       {
         para: `/hortas/${idHortaGestor}/participantes`,
@@ -138,14 +147,18 @@ export default function NavBar({ menuAberto, aoFechar }) {
   } else if (abreviacao === "UT") {
     // Um UT só existe no front-end quando tem atribuição, então não precisa da validação prévia
     ligacoes = [
-      { para: "/meus-talhoes", texto: "Meus talhões", Icone: IconeRebento },
+      {
+        tipo: "meu-talhao",
+        chave: `meu-talhao-${utilizador?.id}-${idHortaPerfil}`,
+      },
+      minhasAtribuicoes,
       ...zonasRecursos,
       ...(reservas ? [reservas] : []),
       candidaturas,
       conta,
     ];
   } else {
-    ligacoes = [...zonasRecursos, ...(reservas ? [reservas] : []), candidaturas, conta];
+    ligacoes = [...zonasRecursos, ...(reservas ? [reservas] : []), minhasAtribuicoes, candidaturas, conta];
   }
 
   return (
@@ -218,7 +231,13 @@ export default function NavBar({ menuAberto, aoFechar }) {
           <ul className="space-y-1">
             {ligacoes.map((ligacao) => (
               <li key={ligacao.chave ?? ligacao.para}>
-                {ligacao.tipo === "grupo" ? (
+                {ligacao.tipo === "meu-talhao" ? (
+                  <LigacaoMeuTalhao
+                    idHorta={idHortaPerfil}
+                    pathname={pathname}
+                    aoFechar={aoFechar}
+                  />
+                ) : ligacao.tipo === "grupo" ? (
                   <GrupoLigacoes
                     grupo={ligacao}
                     pathname={pathname}

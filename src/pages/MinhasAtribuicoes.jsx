@@ -11,7 +11,7 @@ import { listarMinhasAtribuicoes } from "../services/atribuicao.service.js";
 import CartaoAtribuicao from "../components/gestaoTalhao/CartaoAtribuicao.jsx";
 import { opcoesFiltroAtribuicao } from "../components/gestaoTalhao/formatosAtribuicao.js";
 
-export default function MeusTalhoes() {
+export default function MinhasAtribuicoes() {
     const { terminarSessao } = useAuth();
     const [filtro, setFiltro] = useState('ATUAIS');
     const [resultado, setResultado] = useState(null);
@@ -32,7 +32,7 @@ export default function MeusTalhoes() {
                 }
 
                 if (!ok) {
-                    throw new Error(corpo.mensagem ?? 'Não foi possível consultar os seus talhões.');
+                    throw new Error(corpo.mensagem ?? 'Não foi possível consultar as suas atribuições.');
                 }
 
                 const lista = corpo.dados?.atribuicoes;
@@ -67,15 +67,15 @@ export default function MeusTalhoes() {
     });
 
     return (
-        <AppLayout caminhoAtual="Meus talhões">
-            <h1 className="titulo-pagina">Meus talhões</h1>
+        <AppLayout caminhoAtual="Minhas atribuições">
+            <h1 className="titulo-pagina">Minhas atribuições</h1>
             <p className="mt-2 text-secundario">
-                Consulte os seus talhões e os respetivos períodos de utilização.
+                Consulte as suas atribuições e os respetivos períodos de utilização.
             </p>
 
             {!resultado ? (
                 <p role="status" className="mt-6 text-sm text-secundario">
-                    A carregar os seus talhões...
+                    A carregar as suas atribuições...
                 </p>
             ) : resultado.erro ? (
                 <>
@@ -95,9 +95,9 @@ export default function MeusTalhoes() {
                 <>
                     {atribuicoes.length > 0 && (
                         <div className="mt-6 max-w-xs">
-                            <Campo id="filtro-meus-talhoes" label="Situação da atribuição">
+                            <Campo id="filtro-minhas-atribuicoes" label="Situação da atribuição">
                                 <select
-                                    id="filtro-meus-talhoes"
+                                    id="filtro-minhas-atribuicoes"
                                     value={filtro}
                                     onChange={(evento) => setFiltro(evento.target.value)}
                                     className={classesInput()}
@@ -115,7 +115,7 @@ export default function MeusTalhoes() {
                     {visiveis.length === 0 ? (
                         <p role="status" className="mt-6 text-sm text-secundario">
                             {atribuicoes.length === 0
-                                ? 'Ainda não tem talhões atribuídos.'
+                                ? '	Ainda não tem atribuições.'
                                 : 'Não há atribuições para o filtro selecionado.'}
                         </p>
                     ) : (

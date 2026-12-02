@@ -157,6 +157,8 @@ export default function FormularioPlantacao() {
     if (canteiro && !aValidarPapeis) {
         if (!podeEditar) {
             impedimento = 'O perfil selecionado não pode gerir esta plantação.';
+        } else if (emEdicao && dados.plantacao.estado === 'CANCELADA') {
+            impedimento = 'Uma plantação cancelada não pode ser editada.';
         } else if (canteiro.estado !== 'ATIVO') {
             impedimento = 'Só é possível gerir plantações em canteiros ativos.';
         } else if (dados.culturas.length === 0) {
