@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import SeccaoPlantacoes from "../gestaoCanteiro/SeccaoPlantacoes.jsx";
 
-export default function CartaoCanteiro({ canteiro, podeEditar = false, destinoEditar, destinoRegistar }) {
+export default function CartaoCanteiro({ canteiro, podeEditar = false, destinoEditar, destinoRegistar, aoDesativar }) {
     const ativo = canteiro.estado === 'ATIVO';
 
     return (
@@ -20,7 +20,7 @@ export default function CartaoCanteiro({ canteiro, podeEditar = false, destinoEd
                 <span
                     className={`rounded-full px-3 py-1 text-apoio ${ativo ? 'bg-sucesso-fundo text-sucesso' : 'bg-desativado text-secundario'}`}
                 >
-                    {ativo ? 'Ativo' : 'Arquivado'}
+                    {ativo ? 'Ativo' : 'Inativo'}
                 </span>
             </div>
 
@@ -53,10 +53,10 @@ export default function CartaoCanteiro({ canteiro, podeEditar = false, destinoEd
                 {podeEditar && ativo && !canteiro.inicial && (
                     <button
                         type="button"
-                        disabled
+                        onClick={aoDesativar}
                         className="botao-secundario"
                     >
-                        Arquivar
+                        Desativar
                     </button>
                 )}
             </div>

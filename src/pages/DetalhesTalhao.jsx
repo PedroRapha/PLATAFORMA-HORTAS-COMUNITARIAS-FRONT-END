@@ -8,8 +8,13 @@ import EstadoTalhao from '../components/gestaoTalhao/EstadoTalhao.jsx';
 import CartaoCanteiro from '../components/gestaoTalhao/CartaoCanteiro.jsx';
 import SeccaoAtribuicoes from '../components/gestaoTalhao/SeccaoAtribuicoes.jsx';
 import ArquivarTalhaoModal from '../components/gestaoTalhao/ArquivarTalhaoModal.jsx';
+import DesativarCanteiroModal from '../components/gestaoCanteiro/DesativarCanteiroModal.jsx';
 
-import { AlertaErro, AlertaSucesso } from '../components/gerais/CamposFormulario.jsx';
+import {
+    AlertaErro,
+    AlertaSucesso,
+    classesInput,
+} from '../components/gerais/CamposFormulario.jsx';
 
 import { useAuth } from '../context/AuthContext.jsx';
 import { usePapeis } from '../context/PapelContext.jsx';
@@ -19,6 +24,12 @@ import MinhasAtribuicoesDoTalhao from '../components/gestaoTalhao/MinhasAtribuic
 const formatarArea = (area) =>
     `${Number(area).toLocaleString('pt-PT')} m²`;
 
+const opcoesEstadoCanteiro = [
+    { valor: 'ATIVO', texto: 'Ativos' },
+    { valor: 'INATIVO', texto: 'Inativos' },
+    { valor: 'TODOS', texto: 'Todos' },
+];
+
 export default function DetalheTalhao() {
     const { terminarSessao } = useAuth();
     const { idHorta, idTalhao } = useParams();
@@ -26,6 +37,9 @@ export default function DetalheTalhao() {
     const { perfilAtual } = usePapeis();
 
     const [aArquivar, setAArquivar] = useState(false);
+    const [canteiroADesativar, setCanteiroADesativar] = useState(null);
+    const [estadoCanteiros, setEstadosCanteiros] = useState('ATIVO');
+    const [mensagemCanteiro, setMensagemCanteiro] = useState('');
 
     const { horta, talhao, erro, aCarregar, tentarNovamente } = useDadosTalhao(idHorta, idTalhao);
 
@@ -47,6 +61,11 @@ export default function DetalheTalhao() {
         talhao?.canteiros !== undefined;
 
     const canteiros = talhao?.canteiros ?? [];
+    const canteirosVisiveis = canteiros.filter(
+        (canteiro) =>
+            estadoCanteiros === 'TODOS' ||
+            canteiro.estado === estadoCanteiros,
+    );
 
     const ativos = canteiros.filter(
         (canteiro) => canteiro.estado === 'ATIVO',
@@ -249,8 +268,32 @@ export default function DetalheTalhao() {
                             </button>
                         </div>
 
+                        <AlertaSucesso>{mensagemCanteiro}</AlertaSucesso>
+
+                        <div className='mt-6 max-w-xs'>
+                            <label
+                                htmlFor='filtro-estado-canteiros'
+                                className='mb-2 block text-sm'
+                            >
+                                Estado dos canteiros
+                            </label>
+
+                            <select
+                                id='filtro-estado-canteiros'
+                                value={estadoCanteiros}
+                                onChange={(evento) => setEstadosCanteiros(evento.target.value)}
+                                className={classesInput()}
+                            >
+                                {opcoesEstadoCanteiro.map(({ valor, texto }) => (
+                                    <option key={valor} value={valor}>
+                                        {texto}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+
                         <div className="mt-6 space-y-6">
-                            {canteiros.map((esteCanteiro) => (
+                            {canteirosVisiveis.map((esteCanteiro) => (
                                 <CartaoCanteiro
                                     key={esteCanteiro.id}
                                     canteiro={esteCanteiro}
@@ -261,12 +304,16 @@ export default function DetalheTalhao() {
                                     destinoRegistar={
                                         `/hortas/${idHorta}/talhoes/${idTalhao}/canteiros/${esteCanteiro.id}/plantacoes/nova`
                                     }
+                                    aoDesativar={() => {
+                                        setMensagemCanteiro('');
+                                        setCanteiroADesativar(esteCanteiro);
+                                    }}
                                 />
                             ))}
 
-                            {canteiros.length === 0 && (
+                            {canteirosVisiveis.length === 0 && (
                                 <p className="cartao">
-                                    Não foram encontrados canteiros.
+                                    Não existem canteiros para o filtro selecionado.
                                 </p>
                             )}
                         </div>
@@ -278,6 +325,17 @@ export default function DetalheTalhao() {
                 <ArquivarTalhaoModal
                     talhao={talhao}
                     aoFechar={() => setAArquivar(false)}
+                />
+            )}
+            {canteiroADesativar && podeGerirCanteiros && (
+                <DesativarCanteiroModal
+                    canteiro={canteiroADesativar}
+                    aoFechar={() => setCanteiroADesativar(null)}
+                    aoDesativar={() => {
+                        setCanteiroADesativar(null);
+                        setMensagemCanteiro('Canteiro desativado com sucesso');
+                        tentarNovamente();
+                    }}
                 />
             )}
         </AppLayout>
