@@ -50,6 +50,7 @@ import MinhasReservas from "./pages/MinhasReservas.jsx";
 import DetalheReserva from "./pages/DetalheReserva.jsx";
 import ReservasHorta from "./pages/ReservasHorta.jsx";
 import NovaReserva from "./pages/NovaReserva.jsx";
+import Notificacoes from "./pages/Notificacoes.jsx";
 
 export default function App() {
   return (
@@ -305,6 +306,9 @@ export default function App() {
             <Route path="/reservas" element={<MinhasReservas />} />
 
             <Route path="/reservas/:idReserva" element={<DetalheReserva />} />
+
+            {/* --------------------- Notificação ------------------------ */ }
+            <Route path="/notificacoes" element={<Notificacoes />} />
 
             {/* "/" e endereços desconhecidos vão para o painel (ou para o login, se não houver sessão) */}
             <Route path="*" element={<Navigate to="/painel" replace />} />

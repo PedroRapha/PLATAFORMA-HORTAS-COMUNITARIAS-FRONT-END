@@ -1,10 +1,8 @@
-// Separadores acessíveis (padrão "tabs" do WAI-ARIA):
-//   - o leitor de ecrã anuncia "separador, 1 de 3, selecionado";
-//   - com o teclado: ← e → mudam de separador, Home e End vão ao primeiro e ao último.
 import { useRef } from 'react';
 
 // separadores: [{ valor, texto, Icone, total }]
-export default function SeparadoresParticipantes({ separadores, atual, aoMudar, idPainel }) {
+// rotulo: o nome do grupo para o leitor de ecrã (NOVO; sem ele, fica "Tipo de participante" como antes)
+export default function SeparadoresParticipantes({ separadores, atual, aoMudar, idPainel, rotulo = 'Tipo de participante' }) {
   const botoes = useRef([]);
 
   const aoTeclar = (evento, indice) => {
@@ -25,7 +23,7 @@ export default function SeparadoresParticipantes({ separadores, atual, aoMudar, 
   return (
     <div
       role="tablist"
-      aria-label="Tipo de participante"
+      aria-label={rotulo}
       className="-mx-1 flex gap-1 overflow-x-auto border-b border-contorno px-1"
     >
       {separadores.map(({ valor, texto, Icone, total }, indice) => {
@@ -64,3 +62,4 @@ export default function SeparadoresParticipantes({ separadores, atual, aoMudar, 
     </div>
   );
 }
+

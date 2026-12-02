@@ -11,6 +11,7 @@ import { IconeMais, IconeArquivar } from '../components/espacos/IconesEspacos.js
 import CartaoReserva from '../components/reservas/CartaoReserva.jsx';
 import ModalCancelarReserva from '../components/reservas/ModalCancelarReserva.jsx';
 import { IconeReserva } from '../components/reservas/IconesReservas.jsx';
+import CartaoSaldo from '../components/reservas/CartaoSaldo.jsx'; // NOVO
 
 const GRELHA = 'grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3';
 
@@ -24,13 +25,14 @@ export default function MinhasReservas() {
 
   const [reservas, setReservas] = useState([]);
   const [contagem, setContagem] = useState(null);
+  const [pontos, setPontos] = useState(null); // NOVO: { saldo, previsaoReposicao, temAtrasos? }
   const [aCarregar, setACarregar] = useState(true);
   const [erro, setErro] = useState('');
   const [sucesso, setSucesso] = useState('');
   const [versao, setVersao] = useState(0);
   const [aCancelar, setACancelar] = useState(null);
 
-  
+  // Para o botão "Nova reserva": a horta do perfil escolhido (UT ou Colaborador)
   const idHorta = perfilAtual?.horta?.id;
 
   useEffect(() => {
@@ -43,6 +45,7 @@ export default function MinhasReservas() {
         if (!ok) return setErro(corpo.mensagem ?? 'Não foi possível carregar as suas reservas.');
         setReservas(corpo.dados.reservas);
         setContagem(corpo.dados.contagem);
+        setPontos(corpo.dados.pontos ?? null); // NOVO
         setErro('');
       })
       .catch(() => ativo && setErro('Não foi possível ligar ao servidor. Verifique a sua ligação.'))
@@ -85,7 +88,7 @@ export default function MinhasReservas() {
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="titulo-pagina">Minhas reservas</h1>
-          <p className="mt-1 text-sm text-secundario">Acompanhe os recursos que reservou e cancele as que já não precisa.</p>
+          <p className="mt-1 text-sm text-secundario">Acompanhe os recursos que reservou, o que levantou e devolveu, e cancele as que já não precisa.</p>
         </div>
         {botaoNova}
       </header>
@@ -93,6 +96,11 @@ export default function MinhasReservas() {
       <div className="mt-6 space-y-3 empty:hidden">
         {sucesso && <AlertaSucesso>{sucesso}</AlertaSucesso>}
         {erro && <AlertaErro>{erro}</AlertaErro>}
+      </div>
+
+      {/* NOVO: o saldo de pontos */}
+      <div className="mt-6">
+        <CartaoSaldo pontos={pontos} />
       </div>
 
       <section className="cartao mt-6" aria-label="As minhas reservas">

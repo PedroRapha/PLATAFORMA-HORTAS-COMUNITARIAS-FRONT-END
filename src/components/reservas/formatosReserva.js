@@ -1,3 +1,7 @@
+// src/components/reservas/formatosReserva.js
+// Datas, horas e textos das reservas, sempre no fuso de Lisboa.
+
+// Os mesmos limites do back-end (validarReserva.js), para avisar antes de enviar
 export const LIMITES = { DURACAO_MAXIMA_DIAS: 7, ANTECEDENCIA_MAXIMA_DIAS: 60 };
 
 const UM_MINUTO = 60 * 1000;
@@ -72,3 +76,31 @@ export const validarPeriodo = ({ dataInicio, horaInicio, dataFim, horaFim }) => 
 
 // "2× Enxada" → para os resumos curtos
 export const textoItem = (item) => `${item.quantidade}× ${item.nome}`;
+
+/* ---------- Levantamento, devolução e pontos (RF066 a RF073) ---------- */
+
+// Os mesmos valores do back-end
+export const PONTOS = { MAXIMO: 100, NAO_LEVANTADA: 20, DIAS_REPOSICAO: 30 };
+export const ANTECEDENCIA_LEVANTAMENTO_MIN = 60;
+
+// O estado de conservação: texto e cores do selo
+export const CONSERVACAO = {
+  BOM: { texto: 'Bom', classes: 'bg-sucesso-fundo text-sucesso' },
+  COM_DESGASTE: { texto: 'Com desgaste', classes: 'bg-aviso-fundo text-aviso' },
+  DANIFICADO: { texto: 'Danificado', classes: 'bg-erro-fundo text-erro' },
+};
+
+// Minutos de atraso (igual ao back-end: minutos completos depois do fim)
+export const minutosDeAtraso = (fim, quando = new Date()) =>
+  Math.max(0, Math.floor((new Date(quando) - new Date(fim)) / UM_MINUTO));
+
+// 47 → "47 min" · 95 → "1 h 35 min" · 1500 → "1 dia e 1 h"
+export const textoMinutos = (minutos) => duracaoTexto(0, minutos * UM_MINUTO);
+
+// Date → "2026-12-01T17:05" (hora de Portugal), o formato do <input type="datetime-local">
+const fmtLocal = new Intl.DateTimeFormat('sv-SE', { timeZone: FUSO, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+export const paraDataHoraLocal = (data) => fmtLocal.format(new Date(data)).replace(' ', 'T');
+
+// "20 de dezembro" (para a previsão da reposição)
+const fmtDiaMes = new Intl.DateTimeFormat('pt-PT', { timeZone: FUSO, day: 'numeric', month: 'long' });
+export const formatarDiaMes = (iso) => fmtDiaMes.format(new Date(iso));

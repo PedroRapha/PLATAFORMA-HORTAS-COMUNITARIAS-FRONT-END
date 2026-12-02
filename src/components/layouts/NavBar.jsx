@@ -16,6 +16,7 @@ import { IconeZona, IconeCategoria } from "../espacos/IconesEspacos.jsx";
 
 import { listarCandidaturasHorta } from "../../services/candidatura.service.js";
 import { IconeReserva } from "../reservas/IconesReservas.jsx";
+import SinoNotificacoes from '../notificacoes/SinoNotificacoes.jsx'
 
 // "Sofia Martins" → "SM"
 const iniciais = (nome = "") => {
@@ -228,6 +229,9 @@ export default function NavBar({ menuAberto, aoFechar }) {
                 )}
               </li>
             ))}
+            <li>
+              <SinoNotificacoes comTexto aoClicar={aoFechar} />
+            </li>
           </ul>
         </nav>
 

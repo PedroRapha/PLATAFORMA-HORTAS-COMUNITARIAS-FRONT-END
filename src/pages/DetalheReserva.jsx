@@ -3,12 +3,14 @@ import { Link, useParams } from 'react-router-dom';
 import AppLayout from '../components/layouts/AppLayout.jsx';
 import { AlertaErro, AlertaSucesso } from '../components/gerais/CamposFormulario.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
-import { obterReserva, cancelarMinhaReserva, cancelarReservaGestor } from '../services/reservas.service.js';
+import { obterReserva, cancelarMinhaReserva, cancelarReservaGestor, registarLevantamento, registarDevolucao } from '../services/reservas.service.js';
 import IconeDaCategoria from '../components/espacos/IconeDaCategoria.jsx';
 import SituacaoReserva from '../components/reservas/SituacaoReserva.jsx';
 import ModalCancelarReserva from '../components/reservas/ModalCancelarReserva.jsx';
-import { IconeVisto } from '../components/reservas/IconesReservas.jsx';
-import { formatarDataHora, formatarPeriodo, duracaoTexto, tempoAte } from '../components/reservas/formatosReserva.js';
+import ModalRegistoReserva, { lerRespostaRegisto } from '../components/reservas/ModalRegistoReserva.jsx'; // NOVO
+import { AtrasoEPontos } from '../components/reservas/CartaoReserva.jsx'; // NOVO
+import { IconeEntrega, IconeRecolha, IconeVisto } from '../components/reservas/IconesReservas.jsx';
+import { CONSERVACAO, formatarDataHora, formatarPeriodo, duracaoTexto, tempoAte, textoMinutos } from '../components/reservas/formatosReserva.js';
 
 export default function DetalheReserva() {
   const { idReserva } = useParams();
@@ -17,6 +19,7 @@ export default function DetalheReserva() {
   const [erro, setErro] = useState('');
   const [sucesso, setSucesso] = useState('');
   const [aCancelar, setACancelar] = useState(false);
+  const [registo, setRegisto] = useState(null); // NOVO: 'levantamento' | 'devolucao' | null
   const [versao, setVersao] = useState(0);
 
   useEffect(() => {
@@ -34,8 +37,9 @@ export default function DetalheReserva() {
     };
   }, [idReserva, versao, terminarSessao]);
 
-  // Quem está a ver: o dono (cancela sem motivo obrigatório) ou o Gestor (com motivo)
-  const comoGestor = reserva && !reserva.podeCancelar && reserva.podeCancelarComoGestor;
+  // Quem está a ver: o dono (cancela sem motivo obrigatório) ou o Gestor (com motivo).
+  // NOVO: vem da API ("vistaDoGestor"), porque numa levantada já não há o podeCancelarComoGestor para o adivinhar
+  const comoGestor = Boolean(reserva?.vistaDoGestor) && !reserva.podeCancelar;
   const podeCancelar = reserva && (reserva.podeCancelar || reserva.podeCancelarComoGestor);
 
   const cancelar = async (motivo) => {
@@ -51,6 +55,15 @@ export default function DetalheReserva() {
     }
     if (status === 409) setVersao((v) => v + 1);
     return corpo.mensagem ?? 'Não foi possível cancelar a reserva.';
+  };
+
+  // NOVO: o levantamento e a devolução (iguais aos da lista do Gestor)
+  const registar = async (dados) => {
+    const enviar = registo === 'levantamento' ? registarLevantamento : registarDevolucao;
+    const resposta = await enviar(reserva.horta.id, reserva.id, dados);
+    if (resposta.status === 401) return terminarSessao(), { ok: false };
+    if (resposta.ok || resposta.status === 409) setVersao((v) => v + 1);
+    return lerRespostaRegisto(resposta);
   };
 
   return (
@@ -85,12 +98,30 @@ export default function DetalheReserva() {
                 {reserva.situacao === 'AGENDADA' && <strong className="font-semibold text-principal"> · começa {tempoAte(reserva.dataInicio)}</strong>}
               </p>
             </div>
-            {podeCancelar && (
-              <button type="button" onClick={() => setACancelar(true)} className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-controle border border-erro/30 px-4 text-sm font-semibold text-erro hover:bg-erro-fundo">
-                Cancelar reserva
-              </button>
-            )}
+            <div className="flex shrink-0 flex-wrap gap-2">
+              {podeCancelar && (
+                <button type="button" onClick={() => setACancelar(true)} className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-controle border border-erro/30 px-4 text-sm font-semibold text-erro hover:bg-erro-fundo">
+                  Cancelar reserva
+                </button>
+              )}
+              {/* NOVO: a ação do Gestor neste momento */}
+              {reserva.podeRegistarLevantamento && (
+                <button type="button" onClick={() => setRegisto('levantamento')} className="botao-principal inline-flex items-center justify-center gap-2">
+                  <IconeEntrega className="h-4 w-4" />
+                  Registar levantamento
+                </button>
+              )}
+              {reserva.podeRegistarDevolucao && (
+                <button type="button" onClick={() => setRegisto('devolucao')} className="botao-principal inline-flex items-center justify-center gap-2">
+                  <IconeRecolha className="h-4 w-4" />
+                  Registar devolução
+                </button>
+              )}
+            </div>
           </header>
+
+          {/* NOVO: o atraso e os pontos, logo à vista */}
+          <AtrasoEPontos reserva={reserva} className="mt-4 max-w-2xl text-sm" />
 
           <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_20rem]">
             {/* ---------- Os recursos ---------- */}
@@ -98,16 +129,37 @@ export default function DetalheReserva() {
               <h2 id="titulo-recursos" className="titulo-seccao">Recursos</h2>
               <ul className="mt-4 divide-y divide-contorno rounded-controle border border-contorno">
                 {reserva.itens.map((item) => (
-                  <li key={item.idRecurso} className="flex items-center gap-3 px-4 py-3">
-                    <IconeDaCategoria categoria={item.categoria} />
-                    <div className="min-w-0 flex-1">
-                      <p className="font-semibold">{item.nome}</p>
-                      <p className="text-apoio text-secundario">{item.categoria?.nome}</p>
+                  <li key={item.idRecurso} className="px-4 py-3">
+                    <div className="flex items-center gap-3">
+                      <IconeDaCategoria categoria={item.categoria} />
+                      <div className="min-w-0 flex-1">
+                        <p className="font-semibold">{item.nome}</p>
+                        <p className="text-apoio text-secundario">{item.categoria?.nome}</p>
+                      </div>
+                      <p className="shrink-0 text-right">
+                        <span className="block text-xl font-semibold tabular-nums">{item.quantidade}</span>
+                        <span className="text-apoio text-secundario">{item.quantidade === 1 ? 'reservada' : 'reservadas'}</span>
+                      </p>
                     </div>
-                    <p className="shrink-0 text-right">
-                      <span className="block text-xl font-semibold tabular-nums">{item.quantidade}</span>
-                      <span className="text-apoio text-secundario">{item.quantidade === 1 ? 'unidade' : 'unidades'}</span>
-                    </p>
+                    {/* NOVO: o que se registou à saída e à entrada (RF068) */}
+                    {item.quantidadeLevantada != null && (
+                      <dl className="mt-3 grid gap-2 sm:grid-cols-2">
+                        <Registo
+                          rotulo="Levantamento"
+                          quantidade={item.quantidadeLevantada}
+                          estado={item.estadoLevantamento}
+                          observacoes={item.observacoesLevantamento}
+                        />
+                        <Registo
+                          rotulo="Devolução"
+                          quantidade={item.quantidadeDevolvida}
+                          estado={item.estadoDevolucao}
+                          observacoes={item.observacoesDevolucao}
+                          esperado={item.quantidadeLevantada}
+                          pendente={reserva.estado === 'LEVANTADA'}
+                        />
+                      </dl>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -137,6 +189,8 @@ export default function DetalheReserva() {
                       }
                     />
                   )}
+                  {/* NOVO: o saldo de quem reservou (só o Gestor o recebe) */}
+                  {comoGestor && reserva.utilizador.saldo != null && <Dado rotulo="Saldo de pontos" valor={`${reserva.utilizador.saldo} / 100`} />}
                   <Dado rotulo="Início" valor={formatarDataHora(reserva.dataInicio)} />
                   <Dado rotulo="Fim" valor={formatarDataHora(reserva.dataFim)} />
                   <Dado rotulo="Feita em" valor={formatarDataHora(reserva.criadoEm)} />
@@ -151,9 +205,44 @@ export default function DetalheReserva() {
           </div>
 
           <ModalCancelarReserva reserva={aCancelar ? reserva : null} comoGestor={comoGestor} aoFechar={() => setACancelar(false)} aoConfirmar={cancelar} />
+          {/* NOVO */}
+          <ModalRegistoReserva
+            modo={registo}
+            reserva={registo ? reserva : null}
+            aoFechar={() => setRegisto(null)}
+            aoConfirmar={registar}
+            aoConcluir={(mensagem) => {
+              setRegisto(null);
+              setSucesso(mensagem);
+            }}
+          />
         </>
       )}
     </AppLayout>
+  );
+}
+
+// NOVO: "Levantamento · 2 · Bom" com as observações por baixo
+function Registo({ rotulo, quantidade, estado, observacoes, esperado, pendente }) {
+  const emFalta = esperado != null && quantidade != null && quantidade < esperado;
+  return (
+    <div className="rounded-controle bg-fundo px-3 py-2">
+      <dt className="text-apoio text-secundario">{rotulo}</dt>
+      <dd className="mt-0.5 text-sm">
+        {quantidade == null ? (
+          <span className="text-secundario">{pendente ? 'Por devolver' : '—'}</span>
+        ) : (
+          <span className="flex flex-wrap items-center gap-2">
+            <strong className={`font-semibold tabular-nums ${emFalta ? 'text-erro' : ''}`}>
+              {quantidade} {quantidade === 1 ? 'unidade' : 'unidades'}
+              {emFalta && ` (faltam ${esperado - quantidade})`}
+            </strong>
+            {estado && <span className={`rounded-full px-2 py-0.5 text-apoio font-semibold ${CONSERVACAO[estado].classes}`}>{CONSERVACAO[estado].texto}</span>}
+          </span>
+        )}
+        {observacoes && <span className="mt-1 block text-apoio text-secundario">«{observacoes}»</span>}
+      </dd>
+    </div>
   );
 }
 
@@ -166,19 +255,27 @@ function Dado({ rotulo, valor }) {
   );
 }
 
-// Os passos de uma reserva: Agendada → Levantada → Devolvida (ou Cancelada).
-// O levantamento e a devolução (RF066, RF067) ainda não estão feitos; quando estiverem,
-// as datas aparecem aqui sozinhas (dataLevantamento, dataDevolucao).
+// Os passos de uma reserva: Reservada → Levantada → Devolvida (ou Cancelada / Não levantada).
+// NOVO: a não levantada (no fim do período) e o atraso da devolução
 function LinhaDoTempo({ reserva }) {
-  const cancelada = reserva.estado === 'CANCELADA';
+  const naoLevantada = reserva.situacao === 'NAO_LEVANTADA';
+  const cancelada = reserva.estado === 'CANCELADA' && !naoLevantada;
+  const atrasoDevolucao = reserva.situacao === 'DEVOLVIDA' && reserva.atrasoMinutos > 0;
   const etapas = [
     { texto: 'Reservada', data: reserva.criadoEm, feito: true },
     ...(cancelada
       ? [{ texto: 'Cancelada', feito: true, cancelada: true }]
-      : [
-          { texto: 'Levantada', data: reserva.dataLevantamento, feito: Boolean(reserva.dataLevantamento) },
-          { texto: 'Devolvida', data: reserva.dataDevolucao, feito: Boolean(reserva.dataDevolucao) },
-        ]),
+      : naoLevantada
+        ? [{ texto: 'Não levantada', data: reserva.dataFim, feito: true, cancelada: true }]
+        : [
+            { texto: 'Levantada', data: reserva.dataLevantamento, feito: Boolean(reserva.dataLevantamento) },
+            {
+              texto: 'Devolvida',
+              data: reserva.dataDevolucao,
+              feito: Boolean(reserva.dataDevolucao),
+              nota: atrasoDevolucao ? `com ${textoMinutos(reserva.atrasoMinutos)} de atraso` : reserva.situacao === 'EM_ATRASO' ? 'Em atraso' : '',
+            },
+          ]),
   ];
 
   return (
@@ -199,6 +296,7 @@ function LinhaDoTempo({ reserva }) {
           <div className="text-sm">
             <p className={`font-semibold ${etapa.feito ? '' : 'text-secundario'}`}>{etapa.texto}</p>
             <p className="text-apoio text-secundario">{etapa.data ? formatarDataHora(etapa.data) : etapa.feito ? '' : 'Ainda não'}</p>
+            {etapa.nota && <p className="text-apoio font-semibold text-erro">{etapa.nota}</p>}
           </div>
         </li>
       ))}

@@ -4,13 +4,15 @@ import AppLayout from '../components/layouts/AppLayout.jsx';
 import { AlertaErro, AlertaSucesso } from '../components/gerais/CamposFormulario.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { obterHorta } from '../services/horta.service.js';
-import { listarReservasHorta, cancelarReservaGestor } from '../services/reservas.service.js';
+import { listarReservasHorta, cancelarReservaGestor, registarLevantamento, registarDevolucao } from '../services/reservas.service.js';
 import SeparadoresParticipantes from '../components/participantes/SeparadoresParticipantes.jsx';
 import { Pesquisa, EstadoVazio, GrelhaEsqueleto } from '../components/espacos/FiltrosEspacos.jsx';
 import { IconeArquivar } from '../components/espacos/IconesEspacos.jsx';
+// O filtro "De – Até" com o calendário, o mesmo das candidaturas
 import FiltroPeriodo from '../components/candidaturas/FiltroPeriodo.jsx';
 import CartaoReserva from '../components/reservas/CartaoReserva.jsx';
 import ModalCancelarReserva from '../components/reservas/ModalCancelarReserva.jsx';
+import ModalRegistoReserva, { lerRespostaRegisto } from '../components/reservas/ModalRegistoReserva.jsx'; // NOVO
 import { IconeReserva } from '../components/reservas/IconesReservas.jsx';
 
 const GRELHA = 'grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3';
@@ -39,6 +41,7 @@ export default function ReservasHorta() {
   const [sucesso, setSucesso] = useState('');
   const [versao, setVersao] = useState(0);
   const [aCancelar, setACancelar] = useState(null);
+  const [registo, setRegisto] = useState(null); // NOVO: { modo: 'levantamento' | 'devolucao', reserva }
 
   // Vazio ou null tira o parâmetro do endereço
   const mudarFiltros = (alteracoes) => {
@@ -103,6 +106,22 @@ export default function ReservasHorta() {
     return corpo.erros?.motivo?.[0] ?? corpo.mensagem ?? 'Não foi possível cancelar a reserva.';
   };
 
+  // NOVO: envia o levantamento ou a devolução (o modal trata dos erros e do resumo)
+  const registar = async (dados) => {
+    const enviar = registo.modo === 'levantamento' ? registarLevantamento : registarDevolucao;
+    const resposta = await enviar(idHorta, registo.reserva.id, dados);
+    if (resposta.status === 401) return terminarSessao(), { ok: false };
+    // Correu bem, ou a reserva mudou entretanto (409/404, ex.: a pessoa cancelou): a lista atualiza-se.
+    // (Atualiza já, e não só no "Concluir": quem fechar o resumo com o ✕ também vê a lista certa.)
+    if (resposta.ok || resposta.status === 409 || resposta.status === 404) setVersao((v) => v + 1);
+    return lerRespostaRegisto(resposta);
+  };
+
+  const concluirRegisto = (mensagem) => {
+    setRegisto(null);
+    setSucesso(mensagem);
+  };
+
   const comFiltros = filtros.pesquisa || filtros.de || filtros.ate;
   const total = contagem ? contagem.ATUAIS + contagem.HISTORICO : undefined;
 
@@ -116,7 +135,7 @@ export default function ReservasHorta() {
         <p className="text-apoio font-semibold uppercase tracking-wider text-principal">{nomeHorta || ' '}</p>
         <h1 className="titulo-pagina mt-1">Reservas</h1>
         <p className="mt-1 max-w-2xl text-sm text-secundario">
-          Quem reservou que recursos, e quando. Cancele as que não puderem ser cumpridas: a pessoa recebe o motivo.
+          Quem reservou que recursos, e quando. Registe o levantamento e a devolução, e cancele as que não puderem ser cumpridas.
         </p>
       </header>
 
@@ -180,7 +199,13 @@ export default function ReservasHorta() {
             <ul className={`${GRELHA} transition-opacity ${aCarregar ? 'opacity-50' : ''}`}>
               {reservas.map((reserva) => (
                 <li key={reserva.id}>
-                  <CartaoReserva reserva={reserva} modo="gestor" aoCancelar={setACancelar} />
+                  <CartaoReserva
+                    reserva={reserva}
+                    modo="gestor"
+                    aoCancelar={setACancelar}
+                    aoLevantar={(r) => setRegisto({ modo: 'levantamento', reserva: r })}
+                    aoDevolver={(r) => setRegisto({ modo: 'devolucao', reserva: r })}
+                  />
                 </li>
               ))}
             </ul>
@@ -189,6 +214,14 @@ export default function ReservasHorta() {
       </section>
 
       <ModalCancelarReserva reserva={aCancelar} comoGestor aoFechar={() => setACancelar(null)} aoConfirmar={cancelar} />
+
+      <ModalRegistoReserva
+        modo={registo?.modo}
+        reserva={registo?.reserva ?? null}
+        aoFechar={() => setRegisto(null)}
+        aoConfirmar={registar}
+        aoConcluir={concluirRegisto}
+      />
     </AppLayout>
   );
 }

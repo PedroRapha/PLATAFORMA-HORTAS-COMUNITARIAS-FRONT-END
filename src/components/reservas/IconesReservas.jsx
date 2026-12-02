@@ -56,3 +56,31 @@ export const IconePessoa = (p) => (
     <path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5" />
   </Svg>
 );
+
+// NOVO: levantamento (a caixa sai, seta para fora)
+export const IconeEntrega = (p) => (
+  <Svg {...p}>
+    <path d="M4 10.5h16v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5z" />
+    <path d="M3 7.5h18v3H3z" />
+    <path d="M12 3v6M9.5 5.5 12 3l2.5 2.5" />
+  </Svg>
+);
+
+// NOVO: devolução (a caixa volta, seta para dentro)
+export const IconeRecolha = (p) => (
+  <Svg {...p}>
+    <path d="M4 10.5h16v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5z" />
+    <path d="M3 7.5h18v3H3z" />
+    <path d="M12 2.5v6M9.5 6 12 8.5 14.5 6" />
+  </Svg>
+);
+
+// NOVO: pontos (uma medalha)
+export const IconePontos = (p) => (
+  <Svg {...p}>
+    <circle cx="12" cy="9" r="5.5" />
+    <path d="m12 6.5.8 1.7 1.8.2-1.3 1.2.3 1.8-1.6-.9-1.6.9.3-1.8-1.3-1.2 1.8-.2z" />
+    <path d="m8.5 13.5-1.5 7 5-2.5 5 2.5-1.5-7" />
+  </Svg>
+);
+

@@ -54,3 +54,17 @@ export const cancelarReservaGestor = (idHorta, idReserva, motivo) =>
     data: { motivo },
     headers: comToken(),
   });
+
+export const registarLevantamento = (idHorta, idReserva, dados) =>
+  pedido(`${daHorta(idHorta)}/${idReserva}/levantamento`, {
+    method: "POST",
+    data: dados,
+    headers: comToken(),
+  });
+
+export const registarDevolucao = (idHorta, idReserva, dados) =>
+  pedido(`${daHorta(idHorta)}/${idReserva}/devolucao`, {
+    method: "POST",
+    data: dados,
+    headers: comToken(),
+  });
