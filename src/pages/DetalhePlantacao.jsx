@@ -8,6 +8,7 @@ import {
     AlertaSucesso,
 } from "../components/gerais/CamposFormulario.jsx";
 import CancelarPlantacaoModal from "../components/gestaoCanteiro/CancelarPlantacaoModal.jsx";
+import RegistarColheitaModal from "../components/gestaoCanteiro/RegistarColheitaModal.jsx";
 
 import { useAuth } from "../context/AuthContext.jsx";
 import { usePapeis } from "../context/PapelContext.jsx";
@@ -25,6 +26,7 @@ export default function DetalhePlantacao() {
     const [aCarregar, setACarregar] = useState(true);
     const [tentativa, setTentativa] = useState(0);
     const [aCancelar, setACancelar] = useState(false);
+    const [aRegistarColheita, setARegistarColheita] = useState(false);
     const [mensagem, setMensagem] = useState('');
 
     const talhao = plantacao?.canteiro.talhao;
@@ -43,6 +45,12 @@ export default function DetalhePlantacao() {
         eUtAtivoNaHorta &&
         plantacao?.estado === 'PLANEADA' &&
         plantacao.dataPlantio === null &&
+        plantacao.dataColheita === null;
+
+    const podeRegistarColheita =
+        eUtAtivoNaHorta &&
+        plantacao?.estado === 'PLANTADA' &&
+        plantacao.dataPlantio !== null &&
         plantacao.dataColheita === null;
 
     useEffect(() => {
@@ -100,7 +108,15 @@ export default function DetalhePlantacao() {
 
     return (
         <AppLayout caminhoAtual="Detalhes da plantação">
-            <h1 className="titulo-pagina">Detalhes da plantação</h1>
+            {talhao && (
+                <Link
+                    to={`/hortas/${talhao.idHorta}/talhoes/${talhao.id}`}
+                    className="font-semibold text-principal hover:underline"
+                >
+                    ← Voltar ao talhão
+                </Link>
+            )}
+            <h1 className="titulo-pagina mt-6">Detalhes da plantação</h1>
 
             {aCarregar && (
                 <p className="mt-6" role="status">
@@ -142,6 +158,19 @@ export default function DetalhePlantacao() {
                             </Link>
                         )}
 
+                        {podeRegistarColheita &&(
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setMensagem('');
+                                    setARegistarColheita(true);
+                                }}
+                                className="botao-secundario"
+                            >
+                                Registar colheita
+                            </button>
+                        )}
+
                         {podeCancelar && (
                             <button
                                 type="button"
@@ -154,13 +183,6 @@ export default function DetalhePlantacao() {
                                 Cancelar plantação
                             </button>
                         )}
-
-                        <Link
-                            to={`/hortas/${talhao.idHorta}/talhoes/${talhao.id}`}
-                            className="botao-secundario"
-                        >
-                            Voltar ao talhão
-                        </Link>
                     </div>
                 </>
             )}
@@ -172,6 +194,20 @@ export default function DetalhePlantacao() {
                     aoCancelar={() => {
                         setACancelar(false);
                         setMensagem('Plantação cancelada com sucesso.');
+                        tentarNovamente();
+                    }}
+                />
+            )}
+
+            {aRegistarColheita && podeRegistarColheita && (
+                <RegistarColheitaModal
+                    plantacao={plantacao}
+                    aoFechar={() => setARegistarColheita(false)}
+                    aoRegistar={() => {
+                        setARegistarColheita(false);
+                        setMensagem('Colheita registada com sucesso.');
+
+                        //isto é só para atualizar o useEffect com os dados registados
                         tentarNovamente();
                     }}
                 />
