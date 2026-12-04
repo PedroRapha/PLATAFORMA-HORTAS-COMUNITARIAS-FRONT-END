@@ -37,4 +37,11 @@ export const cancelarPlantacao = (idPlantacao) =>
     pedido(`/plantacoes/${idPlantacao}/cancelar`, {
         method: 'PATCH',
         headers: comToken(),
-    }); 
+    });
+
+export const registarColheita = (idPlantacao, dados) =>
+    pedido(`/plantacoes/${idPlantacao}/colher`, {
+        method: 'PATCH',
+        headers: comToken(),
+        data: dados,
+    });

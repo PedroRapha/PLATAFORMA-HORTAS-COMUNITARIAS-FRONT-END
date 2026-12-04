@@ -165,10 +165,10 @@ export default function SeccaoPlantacoes({ idCanteiro }) {
                                             Quantidade
                                         </th>
                                         <th scope="col" className="p-3">
-                                            Plantação prevista
+                                            Plantação
                                         </th>
                                         <th scope="col" className="p-3">
-                                            Colheita prevista
+                                            Colheita
                                         </th>
                                         <th scope="col" className="p-3">
                                             Estado
@@ -214,11 +214,35 @@ export default function SeccaoPlantacoes({ idCanteiro }) {
                                                 </td>
 
                                                 <td className="whitespace-nowrap p-3">
-                                                    {formatarDataPlantacao(plantacao.dataPlantioPrevista)}
+                                                    {formatarDataPlantacao(
+                                                        plantacao.dataPlantio ?? plantacao.dataPlantioPrevista,
+                                                        'Por indicar',
+                                                    )}
+
+                                                    {!plantacao.dataPlantio && plantacao.dataPlantioPrevista && (
+                                                        <>
+                                                            <br />
+                                                            <span className="text-apoio text-secundario">
+                                                                (prevista)
+                                                            </span>
+                                                        </>
+                                                    )}
                                                 </td>
 
                                                 <td className="whitespace-nowrap p-3">
-                                                    {formatarDataPlantacao(plantacao.dataColheitaPrevista)}
+                                                    {formatarDataPlantacao(
+                                                        plantacao.dataColheita ?? plantacao.dataColheitaPrevista,
+                                                        'Por indicar',
+                                                    )}
+
+                                                    {!plantacao.dataColheita && plantacao.dataColheitaPrevista && (
+                                                        <>
+                                                            <br />
+                                                            <span className="text-apoio text-secundario">
+                                                                (prevista)
+                                                            </span>
+                                                        </>
+                                                    )}
                                                 </td>
 
                                                 <td className="p-3">
