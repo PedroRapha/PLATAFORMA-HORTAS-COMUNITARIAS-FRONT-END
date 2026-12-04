@@ -10,7 +10,7 @@ import {
   IconeSair,
   IconeFechar,
   IconeMapaPin,
-  IconePessoas
+  IconePessoas,
 } from "../gerais/Icones.jsx";
 import { IconeZona, IconeCategoria } from "../espacos/IconesEspacos.jsx";
 
@@ -18,7 +18,8 @@ import LigacaoMeuTalhao from "./LigacaoMeuTalhao.jsx";
 
 import { listarCandidaturasHorta } from "../../services/candidatura.service.js";
 import { IconeReserva } from "../reservas/IconesReservas.jsx";
-import SinoNotificacoes from '../notificacoes/SinoNotificacoes.jsx'
+import SinoNotificacoes from "../notificacoes/SinoNotificacoes.jsx";
+import { IconeOcorrencia } from "../ocorrencias/IconesOcorrencias.jsx";
 
 // "Sofia Martins" → "SM"
 const iniciais = (nome = "") => {
@@ -50,8 +51,6 @@ export default function NavBar({ menuAberto, aoFechar }) {
   const idHortaGestor = abreviacao === "GES" ? perfilAtual?.horta?.id : null;
   const idHortaPerfil = perfilAtual?.horta?.id;
 
-
-
   useEffect(() => {
     if (!idHortaGestor) {
       setPendentes(0);
@@ -63,7 +62,7 @@ export default function NavBar({ menuAberto, aoFechar }) {
         ({ ok, corpo }) =>
           ativo && ok && setPendentes(corpo.dados.contagem?.PENDENTE ?? 0),
       )
-      .catch(() => { });
+      .catch(() => {});
     return () => {
       ativo = false;
     };
@@ -72,12 +71,12 @@ export default function NavBar({ menuAberto, aoFechar }) {
   const opcoesCandidaturas = [
     ...(idHortaGestor
       ? [
-        {
-          para: `/hortas/${idHortaGestor}/candidaturas`,
-          texto: "Avaliar candidaturas",
-          contador: pendentes,
-        },
-      ]
+          {
+            para: `/hortas/${idHortaGestor}/candidaturas`,
+            texto: "Avaliar candidaturas",
+            contador: pendentes,
+          },
+        ]
       : []),
     { para: "/candidaturas", texto: "Minhas candidaturas" },
   ];
@@ -93,21 +92,30 @@ export default function NavBar({ menuAberto, aoFechar }) {
   const conta = { para: "/conta", texto: "Conta", Icone: IconePessoa };
 
   const zonasRecursos = idHortaPerfil
-    ? [{ para: `/hortas/${idHortaPerfil}/zonas-recursos`, texto: "Zonas e recursos", Icone: IconeZona }]
+    ? [
+        {
+          para: `/hortas/${idHortaPerfil}/zonas-recursos`,
+          texto: "Zonas e recursos",
+          Icone: IconeZona,
+        },
+      ]
     : [];
 
   const reservas = idHortaPerfil
-  ? {
-      tipo: "grupo",
-      chave: "reservas",
-      texto: "Reservas",
-      Icone: IconeReserva,
-      opcoes: [
-        { para: `/hortas/${idHortaPerfil}/reservas/nova`, texto: "Nova reserva" },
-        { para: "/reservas", texto: "Minhas reservas" },
-      ],
-    }
-  : null;
+    ? {
+        tipo: "grupo",
+        chave: "reservas",
+        texto: "Reservas",
+        Icone: IconeReserva,
+        opcoes: [
+          {
+            para: `/hortas/${idHortaPerfil}/reservas/nova`,
+            texto: "Nova reserva",
+          },
+          { para: "/reservas", texto: "Minhas reservas" },
+        ],
+      }
+    : null;
 
   const minhasAtribuicoes = {
     para: "/minhas-atribuicoes",
@@ -120,7 +128,11 @@ export default function NavBar({ menuAberto, aoFechar }) {
   if (abreviacao === "ADM") {
     ligacoes = [
       { para: "/hortas", texto: "Hortas", Icone: IconeMapaPin },
-      { para: "/categorias-recursos", texto: "Categorias de recursos", Icone: IconeCategoria },
+      {
+        para: "/categorias-recursos",
+        texto: "Categorias de recursos",
+        Icone: IconeCategoria,
+      },
       minhasAtribuicoes,
       candidaturas,
       conta,
@@ -133,15 +145,24 @@ export default function NavBar({ menuAberto, aoFechar }) {
         Icone: IconeMapaPin,
       },
       minhasAtribuicoes,
-      candidaturas,
       {
         para: `/hortas/${idHortaGestor}/participantes`,
         texto: "Participantes",
         Icone: IconePessoas,
       },
-      { para: `/hortas/${idHortaGestor}/reservas`, texto: "Reservas", Icone: IconeReserva },
+      {
+        para: `/hortas/${idHortaGestor}/reservas`,
+        texto: "Reservas",
+        Icone: IconeReserva,
+      },
 
       ...zonasRecursos,
+      {
+        para: `/hortas/${idHortaGestor}/ocorrencias`,
+        texto: "Ocorrências",
+        Icone: IconeOcorrencia,
+      },
+      candidaturas,
       conta,
     ];
   } else if (abreviacao === "UT") {
@@ -152,13 +173,21 @@ export default function NavBar({ menuAberto, aoFechar }) {
         chave: `meu-talhao-${utilizador?.id}-${idHortaPerfil}`,
       },
       minhasAtribuicoes,
-      ...zonasRecursos,
       ...(reservas ? [reservas] : []),
+      ...zonasRecursos,
+      { para: "/ocorrencias", texto: "Ocorrências", Icone: IconeOcorrencia },
       candidaturas,
       conta,
     ];
   } else {
-    ligacoes = [...zonasRecursos, ...(reservas ? [reservas] : []), minhasAtribuicoes, candidaturas, conta];
+    ligacoes = [
+      minhasAtribuicoes,
+      ...zonasRecursos,
+      ...(reservas ? [reservas] : []),
+      { para: "/ocorrencias", texto: "Ocorrências", Icone: IconeOcorrencia },
+      candidaturas,
+      conta,
+    ];
   }
 
   return (
@@ -168,7 +197,7 @@ export default function NavBar({ menuAberto, aoFechar }) {
           menuAberto
             ? "visible translate-x-0"
             : "invisible -translate-x-full lg:visible"
-          }`}
+        }`}
         aria-label="Menu principal"
       >
         <div className="flex shrink-0 items-center justify-between px-1">
@@ -206,10 +235,11 @@ export default function NavBar({ menuAberto, aoFechar }) {
               aoFechar();
               setATrocarPerfil(true);
             }}
-            className={`mt-3 flex w-full items-center justify-between rounded-cartao border border-contorno bg-fundo p-3 text-left ${podeTrocarPerfil
+            className={`mt-3 flex w-full items-center justify-between rounded-cartao border border-contorno bg-fundo p-3 text-left ${
+              podeTrocarPerfil
                 ? "cursor-pointer hover:bg-suave"
                 : "cursor-default"
-              }`}
+            }`}
           >
             <span>
               <span className="block text-sm font-semibold">
@@ -320,9 +350,10 @@ function Ligacao({ para, texto, Icone, aoFechar }) {
       to={para}
       onClick={aoFechar}
       className={({ isActive }) =>
-        `flex min-h-11 items-center gap-3 rounded-controle px-3 text-sm transition-colors ${isActive
-          ? "bg-suave font-semibold text-principal"
-          : "text-texto hover:bg-suave"
+        `flex min-h-11 items-center gap-3 rounded-controle px-3 text-sm transition-colors ${
+          isActive
+            ? "bg-suave font-semibold text-principal"
+            : "text-texto hover:bg-suave"
         }`
       }
     >
@@ -372,8 +403,9 @@ function GrupoLigacoes({ grupo, pathname, aoFechar }) {
         onClick={() => setAberto((a) => !a)}
         aria-expanded={aberto}
         aria-controls={idOpcoes}
-        className={`flex min-h-11 w-full items-center gap-3 rounded-controle px-3 text-left text-sm transition-colors hover:bg-suave ${dentro ? "font-semibold text-principal" : "text-texto"
-          }`}
+        className={`flex min-h-11 w-full items-center gap-3 rounded-controle px-3 text-left text-sm transition-colors hover:bg-suave ${
+          dentro ? "font-semibold text-principal" : "text-texto"
+        }`}
       >
         <Icone />
         <span className="flex-1">{texto}</span>
@@ -390,8 +422,9 @@ function GrupoLigacoes({ grupo, pathname, aoFechar }) {
           strokeLinecap="round"
           strokeLinejoin="round"
           aria-hidden="true"
-          className={`h-4 w-4 shrink-0 text-secundario transition-transform duration-200 motion-reduce:transition-none ${aberto ? "rotate-180" : ""
-            }`}
+          className={`h-4 w-4 shrink-0 text-secundario transition-transform duration-200 motion-reduce:transition-none ${
+            aberto ? "rotate-180" : ""
+          }`}
         >
           <path d="m6 9 6 6 6-6" />
         </svg>
@@ -405,9 +438,10 @@ function GrupoLigacoes({ grupo, pathname, aoFechar }) {
               to={para}
               onClick={aoFechar}
               className={({ isActive }) =>
-                `flex min-h-10 items-center gap-2 rounded-controle py-2 pl-11 pr-3 text-sm transition-colors ${isActive
-                  ? "bg-suave font-semibold text-principal"
-                  : "text-secundario hover:bg-suave hover:text-texto"
+                `flex min-h-10 items-center gap-2 rounded-controle py-2 pl-11 pr-3 text-sm transition-colors ${
+                  isActive
+                    ? "bg-suave font-semibold text-principal"
+                    : "text-secundario hover:bg-suave hover:text-texto"
                 }`
               }
             >

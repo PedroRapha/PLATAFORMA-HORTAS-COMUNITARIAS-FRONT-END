@@ -50,7 +50,15 @@ import MinhasReservas from "./pages/MinhasReservas.jsx";
 import DetalheReserva from "./pages/DetalheReserva.jsx";
 import ReservasHorta from "./pages/ReservasHorta.jsx";
 import NovaReserva from "./pages/NovaReserva.jsx";
+
+//import da página de notificações
 import Notificacoes from "./pages/Notificacoes.jsx";
+
+//imports das páginas de ocorrências
+import MinhasOcorrencias from "./pages/MinhasOcorrencias.jsx";
+import DetalheOcorrencia from "./pages/DetalheOcorrencia.jsx";
+import ComunicarOcorrencia from "./pages/ComunicarOcorrencia.jsx";
+import OcorrenciasHorta from "./pages/OcorrenciasHorta.jsx";
 
 export default function App() {
   return (
@@ -313,8 +321,28 @@ export default function App() {
 
             <Route path="/reservas/:idReserva" element={<DetalheReserva />} />
 
-            {/* --------------------- Notificação ------------------------ */ }
+            {/* --------------------- Notificação ------------------------ */}
             <Route path="/notificacoes" element={<Notificacoes />} />
+
+            {/* ----------------------- Ocorrência ----------------------- */}
+            <Route path="/ocorrencias" element={<MinhasOcorrencias />} />
+
+            <Route
+              path="/ocorrencias/:idOcorrencia"
+              element={<DetalheOcorrencia />}
+            />
+            <Route
+              path="/ocorrencias/:idOcorrencia/editar"
+              element={<ComunicarOcorrencia />}
+            />
+            <Route
+              path="/hortas/:idHorta/ocorrencias/nova"
+              element={<ComunicarOcorrencia />}
+            />
+            <Route
+              path="/hortas/:idHorta/ocorrencias"
+              element={<OcorrenciasHorta />}
+            />
 
             {/* "/" e endereços desconhecidos vão para o painel (ou para o login, se não houver sessão) */}
             <Route path="*" element={<Navigate to="/painel" replace />} />

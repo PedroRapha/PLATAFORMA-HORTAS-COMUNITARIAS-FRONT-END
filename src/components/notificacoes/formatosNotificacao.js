@@ -1,6 +1,7 @@
 // Tudo o que é "como se mostra" uma notificação: o ícone e a cor do tipo, o dia e o "há 5 min".
 import { IconeReserva, IconePontos } from '../reservas/IconesReservas.jsx';
 import { IconeDocumento, IconeEquipa, IconeSino, IconeTalhao } from './IconesNotificacoes.jsx';
+import { IconeOcorrencia } from '../ocorrencias/IconesOcorrencias.jsx';
 
 const FUSO = 'Europe/Lisbon';
 const UM_MINUTO = 60 * 1000;
@@ -16,6 +17,8 @@ const GRUPOS = [
   { prefixo: 'CANDIDATURA', Icone: IconeDocumento, tom: 'principal', area: 'Candidaturas' },
   { prefixo: 'ATRIBUICAO', Icone: IconeTalhao, tom: 'principal', area: 'Talhões' },
   { prefixo: 'COLABORACAO', Icone: IconeEquipa, tom: 'principal', area: 'Colaboração' },
+  { prefixo: 'OCORRENCIA_NOVA_URGENTE', Icone: IconeOcorrencia, tom: 'erro', area: 'Ocorrências' },
+  { prefixo: 'OCORRENCIA', Icone: IconeOcorrencia, tom: 'principal', area: 'Ocorrências' },
 ];
 
 // Palavras que, no nome do tipo, indicam uma má notícia (ficam a vermelho)
