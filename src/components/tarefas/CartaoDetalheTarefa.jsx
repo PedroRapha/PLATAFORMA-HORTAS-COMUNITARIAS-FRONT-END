@@ -65,6 +65,19 @@ export default function CartaoDetalheTarefa({ tarefa }) {
                     </dd>
                 </div>
 
+                {tarefa.estado === 'CANCELADA' && (
+                    <div>
+                        <dt className="text-sm text-secundario">
+                            Cancelada em
+                        </dt>
+                        <dd className="mt-1">
+                            {tarefa.canceladaEm
+                                ?formatarDataTarefa(tarefa.canceladaEm)
+                                : 'Não registado'}
+                        </dd>
+                    </div>
+                )}
+
                 <div className="sm:col-span-2 lg:col-span-3">
                     <dt className="text-sm text-secundario">
                         Descrição / Instruções
