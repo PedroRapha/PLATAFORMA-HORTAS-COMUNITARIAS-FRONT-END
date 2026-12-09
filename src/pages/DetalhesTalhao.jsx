@@ -9,6 +9,7 @@ import CartaoCanteiro from '../components/gestaoTalhao/CartaoCanteiro.jsx';
 import SeccaoAtribuicoes from '../components/gestaoTalhao/SeccaoAtribuicoes.jsx';
 import ArquivarTalhaoModal from '../components/gestaoTalhao/ArquivarTalhaoModal.jsx';
 import DesativarCanteiroModal from '../components/gestaoCanteiro/DesativarCanteiroModal.jsx';
+import SeccaoTarefasTalhao from '../components/tarefas/SeccaoTarefasTalhao.jsx';
 
 import {
     AlertaErro,
@@ -59,6 +60,17 @@ export default function DetalheTalhao() {
         papel === 'UT' &&
         Number(perfilAtual?.horta?.id) === Number(idHorta) &&
         talhao?.canteiros !== undefined;
+
+    const podeConsultarTarefas =
+        podeGerirTalhao ||
+        (
+            papel === 'UT' &&
+            Number(perfilAtual?.horta?.id) === Number(idHorta) &&
+            //como antes a atribuição do utilizador é validada, aqui é só utilizar
+            // a presença de canteiros, que indica que o utilizador tem atribuição válida
+            // para evitar voltar a consultar a BD
+            talhao?.canteiros !== undefined
+        );
 
     const canteiros = talhao?.canteiros ?? [];
     const canteirosVisiveis = canteiros.filter(
@@ -201,6 +213,14 @@ export default function DetalheTalhao() {
                             key={talhao.id}
                             idTalhao={talhao.id}
                             aoSessaoExpirada={terminarSessao}
+                        />
+                    )}
+
+                    {podeConsultarTarefas && (
+                        <SeccaoTarefasTalhao
+                            key={`${talhao.id}-${perfilAtual?.id}`}
+                            idTalhao={talhao.id}
+                            podeGerir={podeGerirCanteiros}
                         />
                     )}
 

@@ -46,7 +46,7 @@ export default function CartaoCanteiro({ canteiro, podeEditar = false, destinoEd
 
                 {podeEditar && ativo && (
                     <Link to={destinoEditar} className="botao-secundario">
-                        Editar
+                        Editar canteiro
                     </Link>
                 )}
 
@@ -56,7 +56,7 @@ export default function CartaoCanteiro({ canteiro, podeEditar = false, destinoEd
                         onClick={aoDesativar}
                         className="botao-secundario"
                     >
-                        Desativar
+                        Desativar canteiro
                     </button>
                 )}
             </div>
