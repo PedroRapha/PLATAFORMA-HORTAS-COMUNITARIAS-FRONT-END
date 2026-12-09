@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { login } from '../services/auth.service.js';
-import { useAuth } from '../context/AuthContext.jsx';
-import { usePapeis } from '../context/PapelContext.jsx';
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { login } from "../services/auth.service.js";
+import { useAuth } from "../context/AuthContext.jsx";
+import { usePapeis } from "../context/PapelContext.jsx";
 
-import ErroPapeis from '../components/autenticacao/ErroPapeis.jsx';
-import AuthLayout from '../components/layouts/AuthLayout.jsx';
+import ErroPapeis from "../components/autenticacao/ErroPapeis.jsx";
+import AuthLayout from "../components/layouts/AuthLayout.jsx";
 import {
   Campo,
   classesInput,
@@ -13,49 +13,79 @@ import {
   AlertaErro,
   AlertaSucesso,
   BotaoPrincipal,
-} from '../components/gerais/CamposFormulario.jsx';
-import PapelModal from '../components/autenticacao/PapelModal.jsx';
+} from "../components/gerais/CamposFormulario.jsx";
+import PapelModal from "../components/autenticacao/PapelModal.jsx";
+
+// A página onde cada perfil começa (o Utilizador com Conta sem papel vai para o painel)
+export const paginaInicial = (perfilAtual) => {
+  const papel = perfilAtual?.papel?.abreviacao;
+  const idHorta = perfilAtual?.horta?.id;
+  switch (papel) {
+    case "ADM":
+      return "/hortas";
+    case "GES":
+      return idHorta ? `/hortas/${idHorta}/talhoes` : "/painel";
+    case "UT":
+      return "/meus-talhoes";
+    case "COL":
+      return "/minhas/atribuicoes";
+    default:
+      return "/painel";
+  }
+};
 
 export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
   const { iniciarSessao, token } = useAuth();
-  const { papeis, aValidarPapeis, erroPapeis, podeTrocarPerfil } = usePapeis();
+  const { papeis, aValidarPapeis, erroPapeis, podeTrocarPerfil, perfilAtual } =
+    usePapeis();
 
   // Mensagem enviada pela página de registo ("Conta criada com sucesso...")
   const mensagemSucesso = location.state?.mensagem;
 
-  const [form, setForm] = useState({ email: '', palavraPasse: '' });
+  const [form, setForm] = useState({ email: "", palavraPasse: "" });
   const [erros, setErros] = useState({});
-  const [erroGeral, setErroGeral] = useState('');
+  const [erroGeral, setErroGeral] = useState("");
   const [aEnviar, setAEnviar] = useState(false);
   const [aEscolherPerfil, setAEscolherPerfil] = useState(false);
+  const [perfilConfirmado, setPerfilConfirmado] = useState(false); // já escolheu no PapelModal
 
   useEffect(() => {
     if (!token) {
       setAEscolherPerfil(false);
+      setPerfilConfirmado(false);
       return;
     }
-
     if (!aEscolherPerfil || aValidarPapeis || erroPapeis) return;
+    if (papeis.length > 1 && !perfilConfirmado) return;
+    if (papeis.length > 0 && !perfilAtual) return;
 
-    if (papeis.length <= 1) {
-      setAEscolherPerfil(false);
-      navigate('/painel', { replace: true });
-    }
-  }, [aEscolherPerfil, token, aValidarPapeis, erroPapeis, papeis.length, navigate]);
+    setAEscolherPerfil(false);
+    navigate(paginaInicial(perfilAtual), { replace: true });
+  }, [
+    token,
+    aEscolherPerfil,
+    perfilConfirmado,
+    aValidarPapeis,
+    erroPapeis,
+    papeis.length,
+    perfilAtual,
+    navigate,
+  ]);
 
   const alterar = (e) => {
     const { name, value } = e.target;
     setForm((anterior) => ({ ...anterior, [name]: value }));
-    if (erros[name]) setErros((anteriores) => ({ ...anteriores, [name]: undefined }));
-    if (erroGeral) setErroGeral('');
+    if (erros[name])
+      setErros((anteriores) => ({ ...anteriores, [name]: undefined }));
+    if (erroGeral) setErroGeral("");
   };
 
   const submeter = async (e) => {
     e.preventDefault();
     setErros({});
-    setErroGeral('');
+    setErroGeral("");
     setAEnviar(true);
 
     try {
@@ -63,10 +93,7 @@ export default function Login() {
 
       // 200: guarda o token e os dados do utilizador e entra na plataforma
       if (ok) {
-        iniciarSessao(
-          corpo.dados.utilizador,
-          corpo.dados.token
-        );
+        iniciarSessao(corpo.dados.utilizador, corpo.dados.token);
 
         setAEscolherPerfil(true);
         return;
@@ -79,9 +106,13 @@ export default function Login() {
       }
 
       // 401 (credenciais erradas), 403 (conta suspensa) ou outro erro
-      setErroGeral(corpo.mensagem ?? 'Não foi possível iniciar sessão. Tente novamente.');
+      setErroGeral(
+        corpo.mensagem ?? "Não foi possível iniciar sessão. Tente novamente.",
+      );
     } catch {
-      setErroGeral('Não foi possível ligar ao servidor. Verifique a sua ligação e tente novamente.');
+      setErroGeral(
+        "Não foi possível ligar ao servidor. Verifique a sua ligação e tente novamente.",
+      );
     } finally {
       setAEnviar(false);
     }
@@ -89,13 +120,17 @@ export default function Login() {
 
   return (
     <>
-      <AuthLayout pergunta="Ainda não tem conta?" acao={{ texto: 'Criar conta', para: '/registo' }}>
+      <AuthLayout
+        pergunta="Ainda não tem conta?"
+        acao={{ texto: "Criar conta", para: "/registo" }}
+      >
         <p className="text-apoio font-medium uppercase tracking-wide text-principal">
           Bem-vindo à Colheita Ativa
         </p>
         <h1 className="titulo-pagina mt-2">Iniciar sessão</h1>
         <p className="mt-2 text-sm leading-relaxed text-secundario">
-          Aceda à sua conta para acompanhar a sua participação ou candidatar-se a uma horta.
+          Aceda à sua conta para acompanhar a sua participação ou candidatar-se
+          a uma horta.
         </p>
 
         {!erroGeral && <AlertaSucesso>{mensagemSucesso}</AlertaSucesso>}
@@ -114,12 +149,16 @@ export default function Login() {
               onChange={alterar}
               className={classesInput(erros.email)}
               aria-invalid={!!erros.email}
-              aria-describedby={erros.email ? 'email-erro' : undefined}
+              aria-describedby={erros.email ? "email-erro" : undefined}
             />
           </Campo>
 
           <div>
-            <Campo id="palavraPasse" label="Palavra-passe" erro={erros.palavraPasse}>
+            <Campo
+              id="palavraPasse"
+              label="Palavra-passe"
+              erro={erros.palavraPasse}
+            >
               <InputPalavraPasse
                 id="palavraPasse"
                 placeholder="Introduza a sua palavra-passe"
@@ -139,7 +178,11 @@ export default function Login() {
             </div>
           </div>
 
-          <BotaoPrincipal aEnviar={aEnviar || aEscolherPerfil} texto="Iniciar sessão" textoAEnviar="A entrar…" />
+          <BotaoPrincipal
+            aEnviar={aEnviar || aEscolherPerfil}
+            texto="Iniciar sessão"
+            textoAEnviar="A entrar…"
+          />
         </form>
 
         {aEscolherPerfil && token && (
@@ -155,19 +198,25 @@ export default function Login() {
         )}
 
         <p className="mt-5 text-center text-sm text-secundario">
-          Ainda não tem conta?{' '}
-          <Link to="/registo" className="font-semibold text-principal hover:underline">
+          Ainda não tem conta?{" "}
+          <Link
+            to="/registo"
+            className="font-semibold text-principal hover:underline"
+          >
             Criar conta
           </Link>
         </p>
       </AuthLayout>
 
       <PapelModal
-        aberto={aEscolherPerfil && Boolean(token) && podeTrocarPerfil}
-        aoConfirmar={() => {
-          setAEscolherPerfil(false);
-          navigate('/painel', { replace: true });
-        }} />
+        aberto={
+          aEscolherPerfil &&
+          Boolean(token) &&
+          podeTrocarPerfil &&
+          !perfilConfirmado
+        }
+        aoConfirmar={() => setPerfilConfirmado(true)}
+      />
     </>
   );
 }

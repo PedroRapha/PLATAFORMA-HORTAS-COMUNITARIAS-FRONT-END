@@ -14,7 +14,7 @@ import RedefinirPalavraPasse from "./pages/RedefinirPalavraPasse.jsx";
 import Conta from "./pages/Conta.jsx";
 
 // imports do painel
-import PaginaInicial from "./pages/PaginaInicial.jsx";
+import Painel from "./pages/Painel.jsx";
 
 // imports de hortas, talhões e canteiros
 import Hortas from "./pages/Hortas.jsx";
@@ -60,6 +60,7 @@ import MinhasOcorrencias from "./pages/MinhasOcorrencias.jsx";
 import DetalheOcorrencia from "./pages/DetalheOcorrencia.jsx";
 import ComunicarOcorrencia from "./pages/ComunicarOcorrencia.jsx";
 import OcorrenciasHorta from "./pages/OcorrenciasHorta.jsx";
+import PaginaInicial from "./pages/PaginaInicial.jsx";
 
 export default function App() {
   return (
@@ -67,6 +68,9 @@ export default function App() {
       <AuthProvider>
         <PapelProvider>
           <Routes>
+            {/* ----------------- Página inicial ------------------*/}
+            <Route path="/" element={<PaginaInicial />} />
+
             {/* -------- Autenticação - acesso sem sessão -------- */}
             <Route path="/login" element={<Login />} />
             <Route path="/registo" element={<Registo />} />
@@ -93,7 +97,7 @@ export default function App() {
               path="/painel"
               element={
                 <RotaProtegida>
-                  <PaginaInicial />
+                  <Painel />
                 </RotaProtegida>
               }
             />
@@ -356,7 +360,7 @@ export default function App() {
             />
 
             {/* "/" e endereços desconhecidos vão para o painel (ou para o login, se não houver sessão) */}
-            <Route path="*" element={<Navigate to="/painel" replace />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </PapelProvider>
       </AuthProvider>
