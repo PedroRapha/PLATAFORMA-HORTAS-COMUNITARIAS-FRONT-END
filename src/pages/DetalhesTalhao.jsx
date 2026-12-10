@@ -221,6 +221,7 @@ export default function DetalheTalhao() {
                             key={`${talhao.id}-${perfilAtual?.id}`}
                             idTalhao={talhao.id}
                             podeGerir={podeGerirCanteiros}
+                            idHorta={talhao.idHorta}
                         />
                     )}
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useNavigate, useLocation } from "react-router-dom";
 
 import AppLayout from "../components/layouts/AppLayout.jsx";
 import{
@@ -22,6 +22,9 @@ import {
 } from "../services/tarefa.service.js";
 
 export default function DetalheTarefa() {
+    const navigate = useNavigate();
+    const location = useLocation();
+
     const { idTarefa } = useParams();
     const { utilizador, terminarSessao } = useAuth();
     const { perfilAtual, aValidarPapeis } = usePapeis();
@@ -101,6 +104,10 @@ export default function DetalheTarefa() {
 
     const podeExecutar = propriaNoContexto && emAberto;
 
+    const podeEditar =
+        propriaNoContexto &&
+        tarefa?.estado === 'PLANEADA';
+
     function recarregar() {
         setACarregar(true);
         setErro('');
@@ -176,7 +183,7 @@ export default function DetalheTarefa() {
 
             {!aCarregar && !erro && tarefa && (
                 <>
-                    <AlertaSucesso>{mensagem}</AlertaSucesso>
+                    <AlertaSucesso>{mensagem || location.state?.mensagem}</AlertaSucesso>
 
                     <CartaoDetalheTarefa tarefa={tarefa} />
 
@@ -191,6 +198,11 @@ export default function DetalheTarefa() {
                                     setMensagem('');
                                     setACancelar(true);
                                 }}
+                                aoEditar={
+                                    podeEditar
+                                        ? () => navigate(`/tarefas/${tarefa.id}/editar`)
+                                        : undefined
+                                }
                             />
                         </div>
                     )}

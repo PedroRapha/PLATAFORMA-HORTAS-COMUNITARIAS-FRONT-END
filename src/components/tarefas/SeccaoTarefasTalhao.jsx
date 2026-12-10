@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 
 import {
     AlertaErro,
@@ -20,7 +21,7 @@ import {
     tiposTarefa,
 } from "./formatosTarefa.js"
 
-export default function SeccaoTarefasTalhao({ idTalhao, podeGerir = false }) {
+export default function SeccaoTarefasTalhao({ idTalhao, idHorta, podeGerir = false }) {
     const { utilizador, terminarSessao } = useAuth();
 
     const [tarefas, setTarefas] = useState([]);
@@ -183,6 +184,15 @@ export default function SeccaoTarefasTalhao({ idTalhao, podeGerir = false }) {
             <p className="mt-2 text-sm text-secundario">
                 Consulte as tarefas e acompanhe o trabalho realizado.
             </p>
+
+            {podeGerir &&(
+                <Link
+                    to={`/hortas/${idHorta}/talhoes/${idTalhao}/tarefas/nova`}
+                    className="botao-principal mt-6 inline-flex"
+                >
+                    Criar tarefa
+                </Link>
+            )}
 
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
                 <div>

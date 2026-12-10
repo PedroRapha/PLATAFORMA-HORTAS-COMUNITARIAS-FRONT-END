@@ -129,13 +129,13 @@ export default function TabelaTarefas({
                                                 ? () => aoRegistarProgresso(tarefa)
                                                 : undefined
                                         }
-                                        /*
+
                                         aoEditar={
                                             acoes.podeEditar
                                                 ? () => navigate(`${destino}/editar`)
                                                 : undefined
                                         }
-                                        */
+
                                         aoConcluir={
                                             acoes.podeExecutar && aoConcluir
                                                 ? () => aoConcluir(tarefa)
