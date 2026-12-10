@@ -149,7 +149,7 @@ export default function TalhoesHorta() {
             </Link>
           )}
 
-          {podeGerir && (
+          {papel === "ADM" && (
             <Link
               to={`/hortas/${idHorta}/participantes`}
               className="botao-secundario"
@@ -158,7 +158,7 @@ export default function TalhoesHorta() {
             </Link>
           )}
 
-          {podeGerir && (
+          {papel === "ADM" && (
             <Link
               to={`/hortas/${idHorta}/zonas-recursos`}
               className="botao-secundario"

@@ -21,6 +21,8 @@ import { IconeReserva } from "../reservas/IconesReservas.jsx";
 import SinoNotificacoes from "../notificacoes/SinoNotificacoes.jsx";
 import { IconeOcorrencia } from "../ocorrencias/IconesOcorrencias.jsx";
 
+import { paginaInicial } from "../../pages/Login.jsx";
+
 // "Sofia Martins" → "SM"
 const iniciais = (nome = "") => {
   const partes = nome.trim().split(/\s+/).filter(Boolean);
@@ -45,6 +47,7 @@ export default function NavBar({ menuAberto, aoFechar }) {
   const { perfilAtual, podeTrocarPerfil } = usePapeis();
   const [aTrocarPerfil, setATrocarPerfil] = useState(false);
   const [pendentes, setPendentes] = useState(0);
+  const [trocaConfirmada, setTrocaConfirmada] = useState(false);
 
   const nome = utilizador?.nomeCompleto ?? "";
   const abreviacao = perfilAtual?.papel?.abreviacao;
@@ -52,11 +55,20 @@ export default function NavBar({ menuAberto, aoFechar }) {
   const idHortaPerfil = perfilAtual?.horta?.id;
 
   useEffect(() => {
+  if (!trocaConfirmada || !perfilAtual) return;
+  setTrocaConfirmada(false);
+  setATrocarPerfil(false);
+  aoFechar?.(); // fecha o menu no telemóvel, se estiver aberto
+  navigate(paginaInicial(perfilAtual), { replace: true });
+}, [trocaConfirmada, perfilAtual, navigate, aoFechar]);
+
+  useEffect(() => {
     if (!idHortaGestor) {
       setPendentes(0);
       return;
     }
     let ativo = true;
+    
     listarCandidaturasHorta(idHortaGestor, { estado: "PENDENTE" })
       .then(
         ({ ok, corpo }) =>
@@ -202,7 +214,7 @@ export default function NavBar({ menuAberto, aoFechar }) {
       >
         <div className="flex shrink-0 items-center justify-between px-1">
           <Link
-            to="/painel"
+            to={paginaInicial(perfilAtual)}
             onClick={aoFechar}
             className="flex items-center gap-3"
           >
@@ -311,11 +323,10 @@ export default function NavBar({ menuAberto, aoFechar }) {
       </aside>
 
       <PapelModal
-        aberto={aTrocarPerfil && podeTrocarPerfil}
+        aberto={aTrocarPerfil && podeTrocarPerfil && !trocaConfirmada}
         aoFechar={() => setATrocarPerfil(false)}
         aoConfirmar={() => {
-          setATrocarPerfil(false);
-          navigate("/painel", { replace: true });
+          setTrocaConfirmada(true)
         }}
       />
     </>
