@@ -28,7 +28,9 @@ export const paginaInicial = (perfilAtual) => {
     case "UT":
       return "/meus-talhoes";
     case "COL":
-      return "/minhas/atribuicoes";
+      return idHorta
+        ? `/hortas/${idHorta}/tarefas`
+        : "/painel";
     default:
       return "/painel";
   }

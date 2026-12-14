@@ -92,3 +92,13 @@ export const enviarFotoCloudinary = async (ficheiro, assinatura) => {
   return { ok: resposta.ok, corpo };
 };
 
+export const listarTarefasDaHorta = (idHorta, filtros) =>
+  pedido(`/horta/${idHorta}/tarefas`, {
+    headers: comToken(),
+    params: filtros,
+  });
+
+export const listarColaboradoresParaTarefas = (idHorta) =>
+    pedido(`/horta/${idHorta}/tarefas/colaboradores`, {
+        headers: comToken(),
+    });

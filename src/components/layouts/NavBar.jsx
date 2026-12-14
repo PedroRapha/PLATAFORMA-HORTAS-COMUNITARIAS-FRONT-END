@@ -135,6 +135,17 @@ export default function NavBar({ menuAberto, aoFechar }) {
     Icone: IconePrancheta,
   };
 
+  const tarefasComuns =
+    idHortaPerfil && ['GES', 'COL'].includes(abreviacao)
+        ? [{
+            para: `/hortas/${idHortaPerfil}/tarefas`,
+            texto: abreviacao === 'COL'
+                ? 'Minhas tarefas'
+                : 'Tarefas comuns',
+            Icone: IconePrancheta,
+        }]
+        : [];
+
   // ---- As ligações de cada perfil, pela ordem em que aparecem ----
   let ligacoes;
   if (abreviacao === "ADM") {
@@ -156,6 +167,7 @@ export default function NavBar({ menuAberto, aoFechar }) {
         texto: "A minha horta",
         Icone: IconeMapaPin,
       },
+      ...tarefasComuns,
       minhasAtribuicoes,
       {
         para: `/hortas/${idHortaGestor}/participantes`,
@@ -193,6 +205,7 @@ export default function NavBar({ menuAberto, aoFechar }) {
     ];
   } else {
     ligacoes = [
+      ...tarefasComuns,
       minhasAtribuicoes,
       ...zonasRecursos,
       ...(reservas ? [reservas] : []),

@@ -17,6 +17,7 @@ export default function FormularioTarefa({
     erro = '',
     textoGuardar = 'Guardar tarefa',
     children,
+    descricaoObrigatoria = false,
 }) {
     {/* precaução para que cada componente tenha seu próprio id e as mensagens vão para o lugar certo */ }
     const id = useId();
@@ -108,11 +109,12 @@ export default function FormularioTarefa({
 
                     <Campo
                         id={`${id}-descricao`}
-                        label="Descrição / Instruções"
+                        label={`Descrição / Instruções${descricaoObrigatoria ? ' *' : ''}`}
                         erro={erros.descricao}
                     >
                         <textarea
                             id={`${id}-descricao`}
+                            required={descricaoObrigatoria}
                             rows={4}
                             maxLength={2000}
                             value={valores.descricao}

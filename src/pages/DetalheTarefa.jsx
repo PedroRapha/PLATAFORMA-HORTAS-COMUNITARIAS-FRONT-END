@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams, useNavigate, useLocation } from "react-router-dom";
 
 import AppLayout from "../components/layouts/AppLayout.jsx";
-import{
+import {
     AlertaErro,
     AlertaSucesso,
 } from "../components/gerais/CamposFormulario.jsx";
@@ -90,6 +90,29 @@ export default function DetalheTarefa() {
 
     const talhao = tarefa?.talhao;
 
+    const zonaComum = tarefa?.zonaComum;
+
+    // A consulta pode ser permitida noutro contexto,
+    // mas as ações são apresentadas no perfil correspondente.
+    const colaboradorNoContexto =
+        !aValidarPapeis &&
+        Boolean(zonaComum) &&
+        perfilAtual?.papel?.abreviacao === 'COL' &&
+        Number(perfilAtual?.horta?.id) === Number(zonaComum?.idHorta) &&
+        tarefa?.atribuidaA === utilizador?.id;
+
+    const gestorZonaNoContexto =
+        !aValidarPapeis &&
+        Boolean(zonaComum) &&
+        (
+            perfilAtual?.papel?.abreviacao === 'ADM' ||
+            (
+                perfilAtual?.papel?.abreviacao === 'GES' &&
+                Number(perfilAtual?.horta?.id) ===
+                Number(zonaComum?.idHorta)
+            )
+        );
+
     //a atribuição é do próprio UT e está no contexto correto?
     const propriaNoContexto =
         !aValidarPapeis &&
@@ -102,10 +125,15 @@ export default function DetalheTarefa() {
         tarefa?.estado === 'PLANEADA' ||
         tarefa?.estado === 'EM_CURSO';
 
-    const podeExecutar = propriaNoContexto && emAberto;
+    const podeExecutar =
+        (propriaNoContexto || colaboradorNoContexto) && emAberto;
+
+    // O UT cancela as próprias tarefas; a gestão cancela as tarefas comuns.
+    const podeCancelar =
+        (propriaNoContexto || gestorZonaNoContexto) && emAberto;
 
     const podeEditar =
-        propriaNoContexto &&
+        (propriaNoContexto || gestorZonaNoContexto) &&
         tarefa?.estado === 'PLANEADA';
 
     function recarregar() {
@@ -125,7 +153,7 @@ export default function DetalheTarefa() {
         if (resposta.status === 401) {
             terminarSessao();
 
-            return { mensagem: 'A sessão terminou. Inicie sessão novamente.'};
+            return { mensagem: 'A sessão terminou. Inicie sessão novamente.' };
         }
 
         if (!resposta.ok) {
@@ -159,6 +187,15 @@ export default function DetalheTarefa() {
                 </Link>
             )}
 
+            {zonaComum && (
+                <Link
+                    to={`/hortas/${zonaComum.idHorta}/tarefas`}
+                    className="font-semibold text-principal hover:underline"
+                >
+                    ← Voltar às tarefas
+                </Link>
+            )}
+
             <h1 className="titulo-pagina mt-6">
                 Detalhes da tarefa
             </h1>
@@ -187,17 +224,27 @@ export default function DetalheTarefa() {
 
                     <CartaoDetalheTarefa tarefa={tarefa} />
 
-                    {podeExecutar && (
+                    {(podeExecutar || podeCancelar) && (
                         <div className="mt-6 flex justify-end">
                             <MenuAcoesTarefa
-                                aoRegistarProgresso={() =>
-                                    abrirExecução(false)
+                                aoRegistarProgresso={
+                                    podeExecutar
+                                        ? () => abrirExecução(false)
+                                        : undefined
                                 }
-                                aoConcluir={() => abrirExecução(true)}
-                                aoCancelar={() => {
-                                    setMensagem('');
-                                    setACancelar(true);
-                                }}
+                                aoConcluir={
+                                    podeExecutar
+                                        ? () => abrirExecução(true)
+                                        : undefined
+                                }
+                                aoCancelar={
+                                    podeCancelar
+                                        ? () => {
+                                            setMensagem('');
+                                            setACancelar(true);
+                                        }
+                                        : undefined
+                                }
                                 aoEditar={
                                     podeEditar
                                         ? () => navigate(`/tarefas/${tarefa.id}/editar`)
@@ -233,7 +280,7 @@ export default function DetalheTarefa() {
                 />
             )}
 
-            {aCancelar && podeExecutar && (
+            {aCancelar && podeCancelar && (
                 <CancelarTarefaModal
                     tarefa={tarefa}
                     aoFechar={() => setACancelar(false)}

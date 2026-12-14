@@ -30,6 +30,7 @@ import DetalhePlantacao from "./pages/DetalhePlantacao.jsx";
 import FormularioPlantacao from "./pages/FormularioPlantacao.jsx";
 import DetalheTarefa from "./pages/DetalheTarefa.jsx";
 import PaginaFormularioTarefa from "./pages/PaginaFormularioTarefa.jsx";
+import TarefasHorta from './pages/TarefasHorta.jsx';
 
 //imports de participação nas hortas e plataforma
 import ParticipantesHorta from "./pages/ParticipantesHorta.jsx";
@@ -371,6 +372,24 @@ export default function App() {
 
             <Route
               path="/tarefas/:idTarefa/editar"
+              element={
+                <RotaProtegida>
+                  <PaginaFormularioTarefa />
+                </RotaProtegida>
+              }
+            />
+
+            <Route
+              path="/hortas/:idHorta/tarefas"
+              element={
+                <RotaProtegida>
+                  <TarefasHorta />
+                </RotaProtegida>
+              }
+            />
+
+            <Route
+              path="/hortas/:idHorta/tarefas/nova"
               element={
                 <RotaProtegida>
                   <PaginaFormularioTarefa />

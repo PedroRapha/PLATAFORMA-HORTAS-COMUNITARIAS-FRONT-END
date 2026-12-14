@@ -41,3 +41,10 @@ export const cancelarTarefa = (idTarefa) =>
         method: 'PATCH',
         headers: comToken(),
     });
+
+export const criarTarefaZonaComum = (idHorta, idZona, dados) =>
+    pedido(`/horta/${idHorta}/zonas-comuns/${idZona}/tarefas`, {
+        method: 'POST',
+        headers: comToken(),
+        data: dados,
+    });
