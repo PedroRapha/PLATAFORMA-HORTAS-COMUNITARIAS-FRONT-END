@@ -16,7 +16,7 @@ import {
 import { FUNCIONALIDADES, LIGACOES, PAPEIS, PASSOS, PERGUNTAS, PONTOS, REGRAS } from '../components/inicio/conteudosInicio.js';
 import { IconeRebento } from '../components/gerais/Icones.jsx';
 
-const FOTO = '../../public/horta-comunitaria.jpg'
+const FOTO = '../../horta-comunitaria.jpg'
 
 // A largura e as margens de todas as secções
 const CONTENTOR = 'mx-auto max-w-6xl px-4 sm:px-6 lg:px-8';
