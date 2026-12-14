@@ -55,12 +55,12 @@ export default function NavBar({ menuAberto, aoFechar }) {
   const idHortaPerfil = perfilAtual?.horta?.id;
 
   useEffect(() => {
-  if (!trocaConfirmada || !perfilAtual) return;
-  setTrocaConfirmada(false);
-  setATrocarPerfil(false);
-  aoFechar?.(); // fecha o menu no telemóvel, se estiver aberto
-  navigate(paginaInicial(perfilAtual), { replace: true });
-}, [trocaConfirmada, perfilAtual, navigate, aoFechar]);
+    if (!trocaConfirmada || !perfilAtual) return;
+    setTrocaConfirmada(false);
+    setATrocarPerfil(false);
+    aoFechar?.(); // fecha o menu no telemóvel, se estiver aberto
+    navigate(paginaInicial(perfilAtual), { replace: true });
+  }, [trocaConfirmada, perfilAtual, navigate, aoFechar]);
 
   useEffect(() => {
     if (!idHortaGestor) {
@@ -68,7 +68,7 @@ export default function NavBar({ menuAberto, aoFechar }) {
       return;
     }
     let ativo = true;
-    
+
     listarCandidaturasHorta(idHortaGestor, { estado: "PENDENTE" })
       .then(
         ({ ok, corpo }) =>
@@ -169,6 +169,11 @@ export default function NavBar({ menuAberto, aoFechar }) {
       },
 
       ...zonasRecursos,
+      {
+        para: "/categorias-recursos",
+        texto: "Categorias de recursos",
+        Icone: IconeCategoria,
+      },
       {
         para: `/hortas/${idHortaGestor}/ocorrencias`,
         texto: "Ocorrências",
@@ -326,7 +331,7 @@ export default function NavBar({ menuAberto, aoFechar }) {
         aberto={aTrocarPerfil && podeTrocarPerfil && !trocaConfirmada}
         aoFechar={() => setATrocarPerfil(false)}
         aoConfirmar={() => {
-          setTrocaConfirmada(true)
+          setTrocaConfirmada(true);
         }}
       />
     </>
