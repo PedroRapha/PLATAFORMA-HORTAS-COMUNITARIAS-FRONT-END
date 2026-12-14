@@ -4,7 +4,7 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL ?? 'http://localhost:3000',
+  baseURL: import.meta.env.VITE_API_URL ?? 'https://plataforma-hortas-comunitarias.vercel.app',
 
   // Permite tratar os estados HTTP nas páginas através de { ok, status, corpo }.
   // Falhas de rede continuam a ser encaminhadas para o catch.
