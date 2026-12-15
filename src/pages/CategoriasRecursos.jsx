@@ -6,12 +6,12 @@ import AppLayout from '../components/layouts/AppLayout.jsx';
 import { AlertaErro, AlertaSucesso } from '../components/gerais/CamposFormulario.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { listarCategorias, apagarCategoria } from '../services/espacos.service.js';
-import ModalCategoria from '../components/espacos/ModalCategoria.jsx';
-import ModalConfirmar from '../components/espacos/ModalConfirmar.jsx';
-import IconeDaCategoria from '../components/espacos/IconeDaCategoria.jsx';
-import { BotaoAcao } from '../components/espacos/CartaoZona.jsx';
-import { Pesquisa, EstadoVazio, GrelhaEsqueleto } from '../components/espacos/FiltrosEspacos.jsx';
-import { IconeCategoria, IconeMais, IconeEditar, IconeLixo } from '../components/espacos/IconesEspacos.jsx';
+import ModalCategoria from '../components/zonasRecursos/ModalCategoria.jsx';
+import ModalConfirmar from '../components/zonasRecursos/ModalConfirmar.jsx';
+import IconeDaCategoria from '../components/zonasRecursos/IconeDaCategoria.jsx';
+import { BotaoAcao } from '../components/zonasRecursos/CartaoZona.jsx';
+import { Pesquisa, EstadoVazio, GrelhaEsqueleto } from '../components/zonasRecursos/FiltrosEspacos.jsx';
+import { IconeCategoria, IconeMais, IconeEditar, IconeLixo } from '../components/zonasRecursos/IconesEspacos.jsx';
 
 const GRELHA = 'grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3';
 

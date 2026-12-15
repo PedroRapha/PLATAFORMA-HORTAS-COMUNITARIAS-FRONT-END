@@ -12,7 +12,7 @@ import {
   IconeMapaPin,
   IconePessoas,
 } from "../gerais/Icones.jsx";
-import { IconeZona, IconeCategoria } from "../espacos/IconesEspacos.jsx";
+import { IconeZona, IconeCategoria } from "../zonasRecursos/IconesEspacos.jsx";
 
 import LigacaoMeuTalhao from "./LigacaoMeuTalhao.jsx";
 

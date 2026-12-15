@@ -2,7 +2,7 @@
 // RF079: o Gestor muda o estado e regista as medidas tomadas.
 // aoGuardar(dados): async → null se correu bem, ou { mensagem?, erros? }
 import { useState } from 'react';
-import { AreaTexto } from '../espacos/CamposEspacos.jsx';
+import { AreaTexto } from '../zonasRecursos/CamposEspacos.jsx';
 import { BotaoEnviar } from '../gerais/JanelaModal.jsx';
 import { IconeVisto } from '../reservas/IconesReservas.jsx';
 import { LIMITES } from './formatosOcorrencia.js';

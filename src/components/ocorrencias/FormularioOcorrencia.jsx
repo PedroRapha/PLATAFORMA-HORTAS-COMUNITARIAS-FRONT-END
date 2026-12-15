@@ -3,8 +3,8 @@
 //   1. Local da ocorrência: a horta e, opcionalmente, um talhão, recurso ou zona comum;
 //   2. O problema: tipo, título, descrição, urgência e fotografia.
 // valores: { local, idLocal, tipo, titulo, descricao, urgencia, foto } · opcoes: { horta, talhoes, recursos, zonas }
-import { Segmentado } from '../espacos/FiltrosEspacos.jsx';
-import { CampoTexto, AreaTexto, Campo } from '../espacos/CamposEspacos.jsx';
+import { Segmentado } from '../zonasRecursos/FiltrosEspacos.jsx';
+import { CampoTexto, AreaTexto, Campo } from '../zonasRecursos/CamposEspacos.jsx';
 import { classesInput } from '../gerais/CamposFormulario.jsx';
 import { IconeVisto } from '../reservas/IconesReservas.jsx';
 import { IconeLocal } from './IconesOcorrencias.jsx';

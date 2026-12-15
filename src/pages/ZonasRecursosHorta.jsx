@@ -6,9 +6,9 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { usePapeis } from '../context/PapelContext.jsx';
 import { obterHorta } from '../services/horta.service.js';
 import SeparadoresParticipantes from '../components/participantes/SeparadoresParticipantes.jsx';
-import SeparadorZonas from '../components/espacos/SeparadorZonas.jsx';
-import SeparadorRecursos from '../components/espacos/SeparadorRecursos.jsx';
-import { IconeZona, IconeRecurso } from '../components/espacos/IconesEspacos.jsx';
+import SeparadorZonas from '../components/zonasRecursos/SeparadorZonas.jsx';
+import SeparadorRecursos from '../components/zonasRecursos/SeparadorRecursos.jsx';
+import { IconeZona, IconeRecurso } from '../components/zonasRecursos/IconesEspacos.jsx';
 
 const SEPARADORES = ['zonas', 'recursos'];
 

@@ -11,8 +11,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import JanelaModal, { BotaoEnviar, RodapeModal } from '../gerais/JanelaModal.jsx';
-import IconeDaCategoria from '../espacos/IconeDaCategoria.jsx';
-import { Segmentado } from '../espacos/FiltrosEspacos.jsx';
+import IconeDaCategoria from '../zonasRecursos/IconeDaCategoria.jsx';
+import { Segmentado } from '../zonasRecursos/FiltrosEspacos.jsx';
 import { classesInput } from '../gerais/CamposFormulario.jsx';
 import { IconeEntrega, IconeRecolha, IconeRelogio, IconeVisto } from './IconesReservas.jsx';
 import {

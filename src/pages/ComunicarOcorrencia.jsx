@@ -250,7 +250,7 @@ export default function ComunicarOcorrencia() {
 
         {erroGeral && (
           <div className="mt-5">
-            <AlertaErro mensagem={erroGeral} />
+            <AlertaErro>{erroGeral}</AlertaErro>
           </div>
         )}
 

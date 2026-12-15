@@ -5,8 +5,8 @@
 // aoConfirmar(motivo): async; devolve null se correu bem, ou o texto do erro
 import { useState } from 'react';
 import JanelaModal, { BotaoEnviar, RodapeModal } from '../gerais/JanelaModal.jsx';
-import { AreaTexto } from '../espacos/CamposEspacos.jsx';
-import { IconeAviso } from '../espacos/IconesEspacos.jsx';
+import { AreaTexto } from '../zonasRecursos/CamposEspacos.jsx';
+import { IconeAviso } from '../zonasRecursos/IconesEspacos.jsx';
 import { formatarPeriodo, textoItem } from './formatosReserva.js';
 
 export default function ModalCancelarReserva({ reserva, comoGestor = false, aoFechar, aoConfirmar }) {

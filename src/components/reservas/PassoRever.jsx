@@ -1,4 +1,4 @@
-import IconeDaCategoria from '../espacos/IconeDaCategoria.jsx';
+import IconeDaCategoria from '../zonasRecursos/IconeDaCategoria.jsx';
 import { BotaoEnviar } from '../gerais/JanelaModal.jsx';
 import { IconeVoltar } from './IconesReservas.jsx';
 

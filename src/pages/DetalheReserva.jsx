@@ -4,7 +4,7 @@ import AppLayout from '../components/layouts/AppLayout.jsx';
 import { AlertaErro, AlertaSucesso } from '../components/gerais/CamposFormulario.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { obterReserva, cancelarMinhaReserva, cancelarReservaGestor, registarLevantamento, registarDevolucao } from '../services/reservas.service.js';
-import IconeDaCategoria from '../components/espacos/IconeDaCategoria.jsx';
+import IconeDaCategoria from '../components/zonasRecursos/IconeDaCategoria.jsx';
 import SituacaoReserva from '../components/reservas/SituacaoReserva.jsx';
 import ModalCancelarReserva from '../components/reservas/ModalCancelarReserva.jsx';
 import ModalRegistoReserva, { lerRespostaRegisto } from '../components/reservas/ModalRegistoReserva.jsx'; // NOVO

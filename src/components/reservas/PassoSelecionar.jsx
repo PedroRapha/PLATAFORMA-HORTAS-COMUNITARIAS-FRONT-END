@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
-import IconeDaCategoria from '../espacos/IconeDaCategoria.jsx';
-import { Pesquisa, EstadoVazio } from '../espacos/FiltrosEspacos.jsx';
-import { IconeRecurso, IconeAviso } from '../espacos/IconesEspacos.jsx';
+import IconeDaCategoria from '../zonasRecursos/IconeDaCategoria.jsx';
+import { Pesquisa, EstadoVazio } from '../zonasRecursos/FiltrosEspacos.jsx';
+import { IconeRecurso, IconeAviso } from '../zonasRecursos/IconesEspacos.jsx';
 import { IconeRelogio, IconeSeta } from './IconesReservas.jsx';
 
 // recursos: [{ id, nome, estado, categoria, total, disponivel }]

@@ -3,7 +3,7 @@ import { useParams, useSearchParams } from 'react-router-dom';
 import AppLayout from '../components/layouts/AppLayout.jsx';
 import { AlertaErro, classesInput } from '../components/gerais/CamposFormulario.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
-import { Pesquisa, EstadoVazio } from '../components/espacos/FiltrosEspacos.jsx';
+import { Pesquisa, EstadoVazio } from '../components/zonasRecursos/FiltrosEspacos.jsx';
 import SeparadoresParticipantes from '../components/participantes/SeparadoresParticipantes.jsx';
 import CartaoOcorrencia from '../components/ocorrencias/CartaoOcorrencia.jsx';
 import { IconeAlerta, IconeOcorrencia } from '../components/ocorrencias/IconesOcorrencias.jsx';
@@ -86,7 +86,7 @@ export default function OcorrenciasHorta() {
 
         {erro && (
           <div className="mt-4">
-            <AlertaErro mensagem={erro} />
+            <AlertaErro>{erro}</AlertaErro>
           </div>
         )}
 

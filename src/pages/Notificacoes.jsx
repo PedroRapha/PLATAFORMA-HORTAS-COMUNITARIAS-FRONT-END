@@ -4,7 +4,7 @@ import AppLayout from '../components/layouts/AppLayout.jsx';
 import { AlertaErro, AlertaSucesso } from '../components/gerais/CamposFormulario.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import SeparadoresParticipantes from '../components/participantes/SeparadoresParticipantes.jsx';
-import { EstadoVazio } from '../components/espacos/FiltrosEspacos.jsx';
+import { EstadoVazio } from '../components/zonasRecursos/FiltrosEspacos.jsx';
 import { IconeVisto } from '../components/reservas/IconesReservas.jsx';
 import LinhaNotificacao from '../components/notificacoes/LinhaNotificacao.jsx';
 import { IconeEnvelope, IconeEnvelopeAberto, IconeSino } from '../components/notificacoes/IconesNotificacoes.jsx';
@@ -154,8 +154,8 @@ export default function Notificacoes() {
       </header>
 
       <div className="mt-4 max-w-3xl space-y-3" aria-live="polite">
-        {sucesso && <AlertaSucesso mensagem={sucesso} />}
-        {erro && <AlertaErro mensagem={erro} />}
+        {sucesso && <AlertaSucesso>{sucesso}</AlertaSucesso>}
+        {erro && <AlertaErro>{erro}</AlertaErro> }
       </div>
 
       {/* Largura limitada: linhas de texto muito compridas cansam a leitura */}
