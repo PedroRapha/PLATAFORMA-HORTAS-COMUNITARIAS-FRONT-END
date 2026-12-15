@@ -15,26 +15,7 @@ import {
   BotaoPrincipal,
 } from "../components/gerais/CamposFormulario.jsx";
 import PapelModal from "../components/autenticacao/PapelModal.jsx";
-
-// A página onde cada perfil começa (o Utilizador com Conta sem papel vai para o painel)
-export const paginaInicial = (perfilAtual) => {
-  const papel = perfilAtual?.papel?.abreviacao;
-  const idHorta = perfilAtual?.horta?.id;
-  switch (papel) {
-    case "ADM":
-      return "/hortas";
-    case "GES":
-      return idHorta ? `/hortas/${idHorta}/talhoes` : "/painel";
-    case "UT":
-      return "/meus-talhoes";
-    case "COL":
-      return idHorta
-        ? `/hortas/${idHorta}/tarefas`
-        : "/painel";
-    default:
-      return "/painel";
-  }
-};
+import { paginaInicial } from "../components/autenticacao/paginaInicial.js";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -52,6 +33,7 @@ export default function Login() {
   const [aEnviar, setAEnviar] = useState(false);
   const [aEscolherPerfil, setAEscolherPerfil] = useState(false);
   const [perfilConfirmado, setPerfilConfirmado] = useState(false); // já escolheu no PapelModal
+  const [jaTinhaSessao] = useState(() => Boolean(token));
 
   useEffect(() => {
     if (!token) {
@@ -59,7 +41,9 @@ export default function Login() {
       setPerfilConfirmado(false);
       return;
     }
-    if (!aEscolherPerfil || aValidarPapeis || erroPapeis) return;
+    if (!token) return;
+    if (aValidarPapeis || erroPapeis) return; // espera pelos papéis
+
     if (papeis.length > 1 && !perfilConfirmado) return;
     if (papeis.length > 0 && !perfilAtual) return;
 
@@ -75,6 +59,19 @@ export default function Login() {
     perfilAtual,
     navigate,
   ]);
+
+  useEffect(() => {
+  if (!jaTinhaSessao || !token) return;
+  if (aValidarPapeis || erroPapeis) return; // espera pelos papéis
+
+  // Vários perfis e nenhum escolhido: abre o modal; o efeito 1 trata do resto
+  if (papeis.length > 0 && !perfilAtual) {
+    setAEscolherPerfil(true);
+    return;
+  }
+
+  navigate(paginaInicial(perfilAtual), { replace: true });
+}, [jaTinhaSessao, token, aValidarPapeis, erroPapeis, papeis.length, perfilAtual, navigate]);
 
   const alterar = (e) => {
     const { name, value } = e.target;

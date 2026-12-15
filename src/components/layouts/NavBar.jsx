@@ -20,8 +20,7 @@ import { listarCandidaturasHorta } from "../../services/candidatura.service.js";
 import { IconeReserva } from "../reservas/IconesReservas.jsx";
 import SinoNotificacoes from "../notificacoes/SinoNotificacoes.jsx";
 import { IconeOcorrencia } from "../ocorrencias/IconesOcorrencias.jsx";
-
-import { paginaInicial } from "../../pages/Login.jsx";
+import { paginaInicial } from "../autenticacao/paginaInicial.js";
 
 // "Sofia Martins" → "SM"
 const iniciais = (nome = "") => {
