@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useLocation, useParams } from "react-router-dom";
+import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
 import AppLayout from "../components/layouts/AppLayout.jsx";
 import FormularioHorta, {
   hortaParaFormulario,
@@ -47,7 +47,6 @@ export default function DetalheHorta() {
   const [estado, setEstado] = useState("a-carregar"); // 'a-carregar' | 'pronto' | 'erro'
   const [mensagemCarregar, setMensagemCarregar] = useState("");
 
-  const [aEditar, setAEditar] = useState(false);
   const [valores, setValores] = useState(hortaParaFormulario(null));
   const [erros, setErros] = useState({});
   const [erroGeral, setErroGeral] = useState("");
@@ -56,6 +55,24 @@ export default function DetalheHorta() {
     location.state?.mensagem ?? "",
   );
   const [aEnviar, setAEnviar] = useState(false);
+
+  // ---- Alternar entre consulta e edição dos dados da horta -----
+  const [parametros, setParametros] = useSearchParams();
+  const aEditar = parametros.get('editar') === '1';
+
+  function definirEdicao(ativa) {
+    setParametros((anteriores) => {
+      const novos = new URLSearchParams(anteriores);
+
+      if (ativa) {
+        novos.set('editar', '1');
+      } else {
+        novos.delete('editar');
+      }
+
+      return novos;
+    }, { replace: true });
+  }
 
   // ---- Carregar a horta ----
   useEffect(() => {
@@ -68,6 +85,8 @@ export default function DetalheHorta() {
 
         if (ok) {
           setHorta(corpo.dados.horta);
+          // Preenche também o formulário quando a edição é aberta diretamente pelo URL.
+          setValores(hortaParaFormulario(corpo.dados.horta));
           setEstado("pronto");
           return;
         }
@@ -105,13 +124,13 @@ export default function DetalheHorta() {
     setErros({});
     setErroGeral("");
     setMensagemSucesso("");
-    setAEditar(true);
+    definirEdicao(true);
   };
 
   const cancelarEdicao = () => {
     setErros({});
     setErroGeral("");
-    setAEditar(false);
+    definirEdicao(false);
   };
 
   const alterar = (e) => {
@@ -129,7 +148,7 @@ export default function DetalheHorta() {
     // Só envia o que mudou. Nada mudou? Volta ao modo de leitura sem pedir nada à API.
     const alteracoes = calcularAlteracoesHorta(valores, horta);
     if (Object.keys(alteracoes).length === 0) {
-      setAEditar(false);
+      definirEdicao(false);
       return;
     }
 
@@ -140,7 +159,7 @@ export default function DetalheHorta() {
       if (ok) {
         setHorta(corpo.dados.horta); // a API devolve a horta já atualizada
         setMensagemSucesso("Os dados da horta foram atualizados.");
-        setAEditar(false);
+        definirEdicao(false);
         return;
       }
       if (status === 400 || (status === 409 && corpo.erros)) {
@@ -154,7 +173,7 @@ export default function DetalheHorta() {
       }
       setErroGeral(
         corpo.mensagem ??
-          "Não foi possível guardar as alterações. Tente novamente.",
+        "Não foi possível guardar as alterações. Tente novamente.",
       );
     } catch {
       setErroGeral(
@@ -199,12 +218,6 @@ export default function DetalheHorta() {
           <h1 className="titulo-pagina mt-4 break-words sm:text-3xl">
             {horta.nome}
           </h1>
-          <p className="mt-2 text-sm text-secundario sm:text-base">
-            {horta.moradaLn1}, {horta.codPostal}
-            {horta.codigoPostal?.localidade
-              ? ` ${horta.codigoPostal.localidade}`
-              : ""}
-          </p>
 
           {!aEditar && <AlertaSucesso>{mensagemSucesso}</AlertaSucesso>}
 

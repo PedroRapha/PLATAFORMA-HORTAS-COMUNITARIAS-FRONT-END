@@ -8,6 +8,7 @@ import {
   AlertaSucesso,
   classesInput,
 } from "../components/gerais/CamposFormulario.jsx";
+import CabecalhoPagina from "../components/gerais/CabecalhoPagina.jsx";
 
 import { useAuth } from "../context/AuthContext.jsx";
 import { usePapeis } from "../context/PapelContext.jsx";
@@ -25,7 +26,7 @@ const opcoesEstadoTalhao = [
   { valor: 'ARQUIVADO', texto: 'Arquivados' },
 ];
 
-export default function TalhoesHorta() {
+export default function MinhaHorta() {
   const { idHorta } = useParams();
   const { terminarSessao } = useAuth();
   const { perfilAtual } = usePapeis();
@@ -75,7 +76,7 @@ export default function TalhoesHorta() {
 
         if (falha) {
           setErro(
-              falha.corpo.mensagem ?? "Não foi possível carregar os talhões.",
+            falha.corpo.mensagem ?? "Não foi possível carregar os talhões.",
           );
           return;
         }
@@ -109,7 +110,7 @@ export default function TalhoesHorta() {
   }, [idHorta, estado, tentativa, terminarSessao]);
 
   return (
-    <AppLayout caminhoAtual="Talhões">
+    <AppLayout caminhoAtual="A minha horta">
       {papel === "ADM" && (
         <Link
           to="/hortas"
@@ -119,68 +120,116 @@ export default function TalhoesHorta() {
         </Link>
       )}
 
-      <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="titulo-pagina">Talhões</h1>
-          <p className="mt-2 text-secundario">{horta?.nome ?? ""}</p>
-        </div>
+      <CabecalhoPagina
+        titulo="A minha horta"
+        etiqueta={horta?.nome}
+        descricao="Consulte os dados da horta e acompanhe os seus talhões."
+        imagem={horta?.fotoUrl || '/horta-padrao.svg'}
+        imagemAlt={horta ? `Horta ${horta.nome}` : ''}
+        acoes={
+          horta && (
+            <>
+              <Link
+                to={`/hortas/${idHorta}`}
+                className="botao-secundario"
+              >
+                Ver detalhes da horta
+              </Link>
 
-        <div className="flex flex-col gap-3 sm:flex-row">
-          {/* Dados da horta (RF027): todos os que veem esta página podem consultar;
-            o texto indica se também podem editar */}
-          <Link to={`/hortas/${idHorta}`} className="botao-secundario">
-            {podeGerir ? "Ver e editar dados da horta" : "Ver dados da horta"}
+              {podeGerir && (
+                <Link
+                  to={`/hortas/${idHorta}?editar=1`}
+                  className="botao-principal"
+                >
+                  Editar dados da horta
+                </Link>
+              )}
+            </>
+          )
+        }
+      >
+        {horta && (
+          <dl className="mt-6 grid gap-x-6 gap-y-4 sm:grid-cols-2">
+            <div className="sm:col-span-2">
+              <dt className="text-apoio text-secundario">Morada</dt>
+              <dd className="mt-1 text-sm">
+                {horta.moradaLn1}
+                {horta.moradaLn2 && `, ${horta.moradaLn2}`}
+                {' · '}{horta.codPostal}
+                {horta.codigoPostal?.localidade &&
+                  ` ${horta.codigoPostal.localidade}`}
+              </dd>
+            </div>
+
+            <div>
+              <dt className="text-apoio text-secundario">Área total</dt>
+              <dd className="mt-1 text-sm">
+                {horta.areaTotal == null
+                  ? 'Não indicada'
+                  : `${Number(horta.areaTotal).toLocaleString('pt-PT')} m²`}
+              </dd>
+            </div>
+
+            <div>
+              <dt className="text-apoio text-secundario">
+                Horário de funcionamento
+              </dt>
+              <dd className="mt-1 whitespace-pre-line text-sm">
+                {horta.horarioFuncionamento || 'Não indicado'}
+              </dd>
+            </div>
+          </dl>
+        )}
+      </CabecalhoPagina>
+
+      {papel === 'ADM' && (
+        <nav
+          aria-label="Gestão da horta"
+          className="mt-6 flex flex-wrap gap-3"
+        >
+          <Link
+            to={`/hortas/${idHorta}/candidaturas`}
+            className="botao-secundario"
+          >
+            Avaliar candidaturas
           </Link>
-          {papel === "ADM" && (
-            <Link
-              to={`/hortas/${idHorta}/candidaturas`}
-              className="botao-secundario"
-            >
-              Avaliar candidaturas
-            </Link>
-          )}
-
-          {papel === "ADM" && (
-            <Link
-              to={`/hortas/${idHorta}/reservas`}
-              className="botao-secundario"
-            >
-              Reservas
-            </Link>
-          )}
-
-          {papel === "ADM" && (
-            <Link
-              to={`/hortas/${idHorta}/participantes`}
-              className="botao-secundario"
-            >
-              Participantes
-            </Link>
-          )}
-
-          {papel === "ADM" && (
-            <Link
-              to={`/hortas/${idHorta}/zonas-recursos`}
-              className="botao-secundario"
-            >
-              Zonas e recursos
-            </Link>
-          )}
-
-          {podeGerir && (
-            <Link
-              to={`/hortas/${idHorta}/talhoes/novo`}
-              className="botao-principal"
-            >
-              Registar novo talhão
-            </Link>
-          )}
-        </div>
-      </div>
+          <Link
+            to={`/hortas/${idHorta}/reservas`}
+            className="botao-secundario"
+          >
+            Reservas
+          </Link>
+          <Link
+            to={`/hortas/${idHorta}/participantes`}
+            className="botao-secundario"
+          >
+            Participantes
+          </Link>
+          <Link
+            to={`/hortas/${idHorta}/zonas-recursos`}
+            className="botao-secundario"
+          >
+            Zonas e recursos
+          </Link>
+        </nav>
+      )}
 
       <AlertaSucesso>
         {location.state?.mensagem}
       </AlertaSucesso>
+
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="titulo-seccao">Talhões</h2>
+
+        {podeGerir && (
+          <Link
+            to={`/hortas/${idHorta}/talhoes/novo`}
+            className="botao-principal"
+          >
+            Registar novo talhão
+          </Link>
+        )}
+      </div>
 
       <div className="mt-6 max-w-xs">
         <label
@@ -242,7 +291,7 @@ export default function TalhoesHorta() {
             <li key={esteTalhao.id}>
               <article className="cartao h-full">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="titulo-seccao">{esteTalhao.nome}</h2>
+                  <h3 className="titulo-seccao">{esteTalhao.nome}</h3>
                   <EstadoTalhao estado={esteTalhao.estadoAtual} />
                 </div>
 

@@ -13,6 +13,7 @@ import {
     estadosTarefa,
     tiposTarefa,
 } from '../components/tarefas/formatosTarefa.js';
+import CabecalhoPagina from '../components/gerais/CabecalhoPagina.jsx';
 
 import { useAuth } from '../context/AuthContext.jsx';
 import { usePapeis } from '../context/PapelContext.jsx';
@@ -227,13 +228,19 @@ export default function TarefasHorta() {
 
     return (
         <AppLayout caminhoAtual={titulo}>
-            <h1 className="titulo-pagina">{titulo}</h1>
-
-            <p className="mt-2 text-sm text-secundario">
-                {colaboradorNoContexto
-                    ? 'Consulte e acompanhe as tarefas que lhe estão atribuídas nesta horta.'
-                    : 'Consulte e acompanhe o trabalho nas zonas comuns desta horta.'}
-            </p>
+            <CabecalhoPagina
+                titulo={titulo}
+                etiqueta={
+                    Number(perfilAtual?.horta?.id) === Number(idHorta)
+                        ? perfilAtual?.horta?.nome
+                        : undefined
+                }
+                descricao={
+                    colaboradorNoContexto
+                        ? 'Consulte e acompanhe as tarefas que lhe estão atribuídas nesta horta.'
+                        : 'Consulte e acompanhe o trabalho nas zonas comuns desta horta.'
+                }
+            />
 
             {podeCriar && (
                 <Link

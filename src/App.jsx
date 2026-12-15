@@ -20,7 +20,7 @@ import Painel from "./pages/Painel.jsx";
 import Hortas from "./pages/Hortas.jsx";
 import NovaHorta from "./pages/NovaHorta.jsx";
 import DetalheHorta from "./pages/DetalheHorta.jsx";
-import TalhoesHorta from "./pages/TalhoesHorta.jsx";
+import MinhaHorta from "./pages/MinhaHorta.jsx";
 import NovoTalhao from "./pages/NovoTalhao.jsx";
 import DetalheTalhao from "./pages/DetalhesTalhao.jsx";
 import EditarTalhao from "./pages/EditarTalhao.jsx";
@@ -150,7 +150,7 @@ export default function App() {
               path="/hortas/:idHorta/talhoes"
               element={
                 <RotaProtegida>
-                  <TalhoesHorta />
+                  <MinhaHorta />
                 </RotaProtegida>
               }
             />

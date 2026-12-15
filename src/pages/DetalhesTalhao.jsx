@@ -10,6 +10,7 @@ import SeccaoAtribuicoes from '../components/gestaoTalhao/SeccaoAtribuicoes.jsx'
 import ArquivarTalhaoModal from '../components/gestaoTalhao/ArquivarTalhaoModal.jsx';
 import DesativarCanteiroModal from '../components/gestaoCanteiro/DesativarCanteiroModal.jsx';
 import SeccaoTarefasTalhao from '../components/tarefas/SeccaoTarefasTalhao.jsx';
+import CabecalhoPagina from '../components/gerais/CabecalhoPagina.jsx';
 
 import {
     AlertaErro,
@@ -105,13 +106,11 @@ export default function DetalheTalhao() {
                 {podeGerirTalhao ? '← Voltar aos talhões' : '← Ver as minhas atribuições'}
             </Link>
 
-            <h1 className="titulo-pagina mt-6">
-                {talhao?.nome ?? 'Talhão'}
-            </h1>
-
-            <p className="mt-2 text-secundario">
-                {horta?.nome ?? ''}
-            </p>
+            <CabecalhoPagina
+                titulo={talhao?.nome ?? 'Talhão'}
+                etiqueta={horta?.nome}
+                descricao="Consulte as informações do talhão, os seus canteiros e os registos de atividade."
+            />
 
             {aCarregar && (
                 <p className="mt-6" role="status">

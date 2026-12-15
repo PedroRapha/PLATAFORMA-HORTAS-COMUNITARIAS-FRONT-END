@@ -6,6 +6,8 @@ import {
     Campo,
     classesInput,
 } from "../components/gerais/CamposFormulario.jsx"
+import CabecalhoPagina from "../components/gerais/CabecalhoPagina.jsx";
+
 import { useAuth } from "../context/AuthContext.jsx";
 import { listarMinhasAtribuicoes } from "../services/atribuicao.service.js";
 import CartaoAtribuicao from "../components/gestaoTalhao/CartaoAtribuicao.jsx";
@@ -68,10 +70,10 @@ export default function MinhasAtribuicoes() {
 
     return (
         <AppLayout caminhoAtual="Minhas atribuições">
-            <h1 className="titulo-pagina">Minhas atribuições</h1>
-            <p className="mt-2 text-secundario">
-                Consulte as suas atribuições e os respetivos períodos de utilização.
-            </p>
+            <CabecalhoPagina
+                titulo="Minhas atribuições"
+                descricao="Consulte as suas atribuições de talhões, acompanhe os períodos de utilização e aceda aos respetivos detalhes."
+            />
 
             {!resultado ? (
                 <p role="status" className="mt-6 text-sm text-secundario">
