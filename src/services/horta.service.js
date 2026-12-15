@@ -1,6 +1,4 @@
-import { pedido, obterToken } from "./auth.service.js";
-
-const comToken = () => ({ Authorization: `Bearer ${obterToken()}` });
+import { pedido } from './api.js';
 
 /* ---------- Hortas ---------- */
 
@@ -10,44 +8,40 @@ export const listarHortas = (pesquisa = "") =>
   pedido("/horta/gestao", {
     method: "GET",
     params: pesquisa ? { pesquisa } : {},
-    headers: comToken(),
   });
 
 // GET /hortas/:idHorta  → { dados: { horta } }
 export const obterHorta = (idHorta) =>
-  pedido(`/horta/${idHorta}`, { method: "GET", headers: comToken() });
+  pedido(`/horta/${idHorta}`);
 
 // POST /hortas (RF026)  → 201 { dados: { horta } }
 export const criarHorta = (dados) =>
-  pedido("/horta", { method: "POST", data: dados, headers: comToken() });
+  pedido("/horta", { method: "POST", data: dados });
 
 // PATCH /hortas/:idHorta (RF027): só os campos alterados  → { dados: { horta } }
 export const atualizarHorta = (idHorta, alteracoes) =>
   pedido(`/horta/${idHorta}`, {
     method: "PATCH",
     data: alteracoes,
-    headers: comToken(),
   });
 
 /* ---------- O Gestor de uma horta ---------- */
 
 // GET /hortas/:idHorta/gestor  → { dados: { gestor } } (gestor pode ser null)
 export const obterGestor = (idHorta) =>
-  pedido(`/horta/${idHorta}/gestor`, { method: "GET", headers: comToken() });
+  pedido(`/horta/${idHorta}/gestor`);
 
 // PUT /hortas/:idHorta/gestor (RF017 / RF019): define ou substitui
 export const definirGestor = (idHorta, idUtilizador) =>
   pedido(`/horta/${idHorta}/gestor`, {
     method: "PUT",
     data: { idUtilizador },
-    headers: comToken(),
   });
 
 // DELETE /hortas/:idHorta/gestor (RF019)
 export const retirarGestor = (idHorta) =>
   pedido(`/horta/${idHorta}/gestor`, {
     method: "DELETE",
-    headers: comToken(),
   });
 
 /* ---------- Utilizadores ---------- */
@@ -56,7 +50,6 @@ export const pesquisarUtilizadores = (pesquisa) =>
   pedido("/utilizadores", {
     method: "GET",
     params: { pesquisa },
-    headers: comToken(),
   });
 
   /* ---------- Foto da horta (Cloudinary) ---------- */
@@ -66,7 +59,6 @@ export const pesquisarUtilizadores = (pesquisa) =>
 export const obterAssinaturaFoto = (idHorta) =>
   pedido(`/horta/${idHorta}/foto/assinatura`, { 
     method: 'POST', 
-    headers: comToken() 
   });
 
 // 2. Envia a imagem DIRETAMENTE para o Cloudinary, com a assinatura.
@@ -94,11 +86,8 @@ export const enviarFotoCloudinary = async (ficheiro, assinatura) => {
 
 export const listarTarefasDaHorta = (idHorta, filtros) =>
   pedido(`/horta/${idHorta}/tarefas`, {
-    headers: comToken(),
     params: filtros,
   });
 
 export const listarColaboradoresParaTarefas = (idHorta) =>
-    pedido(`/horta/${idHorta}/tarefas/colaboradores`, {
-        headers: comToken(),
-    });
+    pedido(`/horta/${idHorta}/tarefas/colaboradores`);
