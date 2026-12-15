@@ -1,6 +1,4 @@
-import { pedido, obterToken } from "./auth.service.js";
-
-const comToken = () => ({ Authorization: `Bearer ${obterToken()}` });
+import { pedido } from './api.js';
 
 const daHorta = (idHorta) => `/hortas/${idHorta}/ocorrencias`;
 
@@ -8,35 +6,32 @@ const daHorta = (idHorta) => `/hortas/${idHorta}/ocorrencias`;
 
 // → { dados: { horta, talhoes, recursos, zonas } }
 export const obterOpcoes = (idHorta) =>
-  pedido(`${daHorta(idHorta)}/opcoes`, { method: "GET", headers: comToken() });
+  pedido(`${daHorta(idHorta)}/opcoes`);
 
 // dados: { tipo, titulo, descricao, urgencia, local, idLocal?, foto? }
 export const comunicarOcorrencia = (idHorta, dados) =>
   pedido(daHorta(idHorta), {
     method: "POST",
     data: dados,
-    headers: comToken(),
   });
 
 export const listarMinhas = (estado = "TODAS", pagina = 1) =>
   pedido("/ocorrencias/minhas", {
     method: "GET",
     params: { estado, pagina },
-    headers: comToken(),
   });
 
 export const obterOcorrencia = (id) =>
-  pedido(`/ocorrencias/${id}`, { method: "GET", headers: comToken() });
+  pedido(`/ocorrencias/${id}`);
 
 export const editarOcorrencia = (id, dados) =>
   pedido(`/ocorrencias/${id}`, {
     method: "PUT",
     data: dados,
-    headers: comToken(),
   });
 
 export const removerOcorrencia = (id) =>
-  pedido(`/ocorrencias/${id}`, { method: "DELETE", headers: comToken() });
+  pedido(`/ocorrencias/${id}`, { method: "DELETE" });
 
 /* ---------- Gestor ---------- */
 
@@ -45,7 +40,6 @@ export const listarDaHorta = (idHorta, filtros) =>
   pedido(daHorta(idHorta), {
     method: "GET",
     params: filtros,
-    headers: comToken(),
   });
 
 // dados: { estado: 'EM_ANALISE' | 'RESOLVIDA', resposta? }
@@ -53,7 +47,6 @@ export const tratarOcorrencia = (idHorta, id, dados) =>
   pedido(`${daHorta(idHorta)}/${id}/tratamento`, {
     method: "PATCH",
     data: dados,
-    headers: comToken(),
   });
 
 /* ---------- A fotografia (Cloudinary) ---------- */
@@ -64,7 +57,6 @@ export const tratarOcorrencia = (idHorta, id, dados) =>
 export const enviarFoto = async (idHorta, ficheiro) => {
   const { ok, corpo } = await pedido(`${daHorta(idHorta)}/assinatura-foto`, {
     method: "POST",
-    headers: comToken(),
   });
   if (!ok)
     throw new Error(

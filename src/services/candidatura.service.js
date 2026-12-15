@@ -1,19 +1,14 @@
-import { pedido, obterToken } from "./auth.service.js";
-
-const comToken = () => ({ Authorization: `Bearer ${obterToken()}` });
+import { pedido } from './api.js';
 
 export const listarHortasDisponiveis = () =>
-  pedido("/candidaturas/hortas", { method: "GET", headers: comToken() });
+  pedido("/candidaturas/hortas");
 
 export const obterRegulamento = (idHorta) =>
-  pedido(`/candidaturas/hortas/${idHorta}/regulamento`, {
-    headers: comToken(),
-  });
+  pedido(`/candidaturas/hortas/${idHorta}/regulamento`);
 
 export const obterAssinaturaComprovativo = () =>
   pedido("/candidaturas/comprovativo/assinatura", {
     method: "POST",
-    headers: comToken(),
   });
 
 // Comprovativo, passo 2: envio DIRETO para o Cloudinary (sem o nosso token).
@@ -41,20 +36,16 @@ export const enviarComprovativoCloudinary = async (ficheiro, assinatura) => {
 };
 
 export const submeterCandidatura = (dados) =>
-  pedido("/candidaturas", { method: "POST", data: dados, headers: comToken() });
+  pedido("/candidaturas", { method: "POST", data: dados });
 
 export const listarMinhasCandidaturas = () =>
-  pedido("/candidaturas/minhas", { method: "GET", headers: comToken() });
+  pedido("/candidaturas/minhas");
 
 export const obterCandidatura = (idCandidatura) =>
-  pedido(`/candidaturas/${idCandidatura}`, {
-    headers: comToken(),
-  });
+  pedido(`/candidaturas/${idCandidatura}`);
 
 export const obterCandidaturaParaAtribuicao = (idCandidatura) =>
-  pedido(`/candidaturas/gestao/${idCandidatura}`, {
-    headers: comToken(),
-  });
+  pedido(`/candidaturas/gestao/${idCandidatura}`);
 
 // Aviliação de Candidaturas
 
@@ -62,21 +53,16 @@ export const listarCandidaturasHorta = (idHorta, filtros = {}) =>
   pedido(`/horta/${idHorta}/candidaturas`, {
     method: "GET",
     params: filtros,
-    headers: comToken(),
   });
 
 // GET /hortas/:idHorta/candidaturas/:id  → { dados: { candidatura } } (com "avisos")
 export const obterCandidaturaHorta = (idHorta, idCandidatura) =>
-  pedido(`/horta/${idHorta}/candidaturas/${idCandidatura}`, {
-    method: "GET",
-    headers: comToken(),
-  });
+  pedido(`/horta/${idHorta}/candidaturas/${idCandidatura}`);
 
 // POST .../aprovar
 export const aprovarCandidatura = (idHorta, idCandidatura) =>
   pedido(`/horta/${idHorta}/candidaturas/${idCandidatura}/aprovar`, {
     method: "POST",
-    headers: comToken(),
   });
 
 // POST .../reprovar   corpo: { motivo }
@@ -84,5 +70,4 @@ export const reprovarCandidatura = (idHorta, idCandidatura, motivo) =>
   pedido(`/horta/${idHorta}/candidaturas/${idCandidatura}/reprovar`, {
     method: "POST",
     data: { motivo },
-    headers: comToken(),
   });

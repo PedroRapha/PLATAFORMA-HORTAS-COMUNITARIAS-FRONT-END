@@ -1,7 +1,15 @@
 import { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import { obterToken, obterUtilizadorGuardado, obterPerfil, guardarSessao, guardarUtilizador, terminarSessao as limparSessaoGuardada } from '../services/auth.service.js';
+import { obterPerfil } from '../services/auth.service.js';
+
+import {
+    obterToken,
+    obterUtilizadorGuardado,
+    guardarSessao,
+    guardarUtilizador,
+    terminarSessao as limparSessaoGuardada,
+} from '../services/sessao.js';
 
 const AuthContext = createContext(null);
 
