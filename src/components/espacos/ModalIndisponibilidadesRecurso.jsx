@@ -8,7 +8,7 @@
 // recurso: null → fechado; um objeto (o recurso da lista) → aberto
 // aoAlterar(): avisa a página para atualizar o cartão (o aviso "indisponíveis hoje")
 import { useEffect, useState } from 'react';
-import JanelaModal from './JanelaModal.jsx';
+import JanelaModal from '../gerais/JanelaModal.jsx';
 import FormularioIndisponibilidade from './FormularioIndisponibilidade.jsx';
 import { BotaoAcao } from './CartaoZona.jsx';
 import { IconeMais, IconeEditar, IconeFechar, IconeCalendario } from './IconesEspacos.jsx';

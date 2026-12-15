@@ -3,7 +3,7 @@ import { useId, useState } from "react";
 import JanelaModal, {
     BotaoEnviar,
     RodapeModal,
-} from "../espacos/JanelaModal.jsx";
+} from "../gerais/JanelaModal.jsx";
 import {
     AlertaErro,
     Campo,

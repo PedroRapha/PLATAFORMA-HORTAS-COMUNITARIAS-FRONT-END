@@ -1,5 +1,5 @@
-// src/components/espacos/JanelaModal.jsx
-// A janela (modal) usada nos formulários e confirmações desta secção.
+// src/components/gerais/JanelaModal.jsx
+// A janela (modal) usada nos formulários e confirmações desta secção (e posteriormente reaproveitada para outras também).
 // Usa o <dialog> nativo: fecha com Esc, prende o Tab lá dentro e devolve o foco ao fechar.
 //
 // Já traz a correção do modal das colaborações: nunca passa da altura do ecrã;
@@ -12,7 +12,7 @@
 //   children                 → o formulário, que acaba num <RodapeModal> com os botões
 //   bloqueado?               → enquanto envia: o Esc e o ✕ não fecham
 import { useEffect, useId, useRef } from 'react';
-import { IconeFechar } from './IconesEspacos.jsx';
+import { IconeFechar } from './Icones.jsx';
 
 const TONS = {
   principal: 'bg-suave text-principal',

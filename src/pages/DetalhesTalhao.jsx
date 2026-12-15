@@ -61,6 +61,14 @@ export default function DetalheTalhao() {
         Number(perfilAtual?.horta?.id) === Number(idHorta) &&
         talhao?.canteiros !== undefined;
 
+    const mostrarAvisoContexto =
+        !arquivado &&
+        talhao?.temAtribuicaoAtual === true &&
+        (
+            papel !== 'UT' ||
+            Number(perfilAtual?.horta?.id) !== Number(idHorta)
+        );
+
     const podeConsultarTarefas =
         podeGerirTalhao ||
         (
@@ -123,6 +131,15 @@ export default function DetalheTalhao() {
                 </button>
             )}
 
+            {mostrarAvisoContexto && (
+                <p
+                    role="status"
+                    className="mt-6 rounded-controle border border-aviso/30 bg-aviso-fundo p-4 text-sm"
+                >
+                    Está a consultar este talhão com outro perfil selecionado. Para gerir os seus canteiros e tarefas, selecione o perfil de Utilizador de Talhão da {horta?.nome ?? 'horta correspondente'} {' '}no seletor de perfil.
+                </p>
+            )}
+
             {talhao && (
                 <>
                     <AlertaSucesso>
@@ -155,12 +172,12 @@ export default function DetalheTalhao() {
                             )}
                         </div>
 
-                        {arquivado &&(
+                        {arquivado && (
                             <p
                                 role='status'
                                 className='mt-6 rounded-controle bg-suave p-4 text-sm text-secundario'
                             >
-                                Este talhão está arquivado. Os registos associados continuam disponíveis para consulta. 
+                                Este talhão está arquivado. Os registos associados continuam disponíveis para consulta.
                             </p>
                         )}
 

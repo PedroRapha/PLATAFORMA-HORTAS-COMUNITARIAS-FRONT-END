@@ -1,7 +1,7 @@
 // src/components/espacos/ModalCategoria.jsx
 // Registar ou editar uma categoria de recursos (só o Administrador).
 import { useState } from 'react';
-import JanelaModal, { BotaoEnviar, RodapeModal } from './JanelaModal.jsx';
+import JanelaModal, { BotaoEnviar, RodapeModal } from '../gerais/JanelaModal.jsx';
 import { CampoTexto, AreaTexto, camposAlterados, primeirosErros } from './CamposEspacos.jsx';
 import IconeDaCategoria from './IconeDaCategoria.jsx';
 import { IconeCategoria, IconeEditar } from './IconesEspacos.jsx';

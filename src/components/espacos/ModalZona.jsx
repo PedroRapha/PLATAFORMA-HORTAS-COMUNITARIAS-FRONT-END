@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import JanelaModal, { BotaoEnviar, RodapeModal } from './JanelaModal.jsx';
+import JanelaModal, { BotaoEnviar, RodapeModal } from '../gerais/JanelaModal.jsx';
 import { CampoTexto, AreaTexto, camposAlterados, primeirosErros } from './CamposEspacos.jsx';
 import { IconeZona, IconeEditar } from './IconesEspacos.jsx';
 import { criarZona, atualizarZona, reativarZona } from '../../services/espacos.service.js';

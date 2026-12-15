@@ -1,5 +1,5 @@
 import IconeDaCategoria from '../espacos/IconeDaCategoria.jsx';
-import { BotaoEnviar } from '../espacos/JanelaModal.jsx';
+import { BotaoEnviar } from '../gerais/JanelaModal.jsx';
 import { IconeVoltar } from './IconesReservas.jsx';
 
 // itens: [{ recurso, quantidade }] · erro: mensagem a mostrar (ex.: saldo zero)

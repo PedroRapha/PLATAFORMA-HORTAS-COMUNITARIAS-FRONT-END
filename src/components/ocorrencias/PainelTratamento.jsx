@@ -3,7 +3,7 @@
 // aoGuardar(dados): async → null se correu bem, ou { mensagem?, erros? }
 import { useState } from 'react';
 import { AreaTexto } from '../espacos/CamposEspacos.jsx';
-import { BotaoEnviar } from '../espacos/JanelaModal.jsx';
+import { BotaoEnviar } from '../gerais/JanelaModal.jsx';
 import { IconeVisto } from '../reservas/IconesReservas.jsx';
 import { LIMITES } from './formatosOcorrencia.js';
 

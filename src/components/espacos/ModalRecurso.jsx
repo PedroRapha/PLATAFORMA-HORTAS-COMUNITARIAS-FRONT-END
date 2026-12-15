@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import JanelaModal, { BotaoEnviar, RodapeModal } from './JanelaModal.jsx';
+import JanelaModal, { BotaoEnviar, RodapeModal } from '../gerais/JanelaModal.jsx';
 import { Campo, CampoTexto, camposAlterados, primeirosErros, ligarAjuda } from './CamposEspacos.jsx';
 import { IconeRecurso, IconeEditar } from './IconesEspacos.jsx';
 import { ESTADOS_RECURSO } from './EstadoRecurso.jsx';

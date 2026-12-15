@@ -5,7 +5,7 @@
 //   { titulo, descricao, consequencias: [texto], textoBotao, perigo?, Icone, tom, executar }
 //   executar(): async; devolve null se correu bem, ou o texto do erro a mostrar
 import { useState } from 'react';
-import JanelaModal, { BotaoEnviar, RodapeModal } from './JanelaModal.jsx';
+import JanelaModal, { BotaoEnviar, RodapeModal } from '../gerais/JanelaModal.jsx';
 
 export default function ModalConfirmar({ pedido, aoFechar }) {
   return (

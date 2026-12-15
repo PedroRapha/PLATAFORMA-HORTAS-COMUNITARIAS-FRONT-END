@@ -10,7 +10,7 @@
 //   aoFechar, aoConcluir(mensagem): depois de correr bem (a página recarrega e mostra a mensagem)
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import JanelaModal, { BotaoEnviar, RodapeModal } from '../espacos/JanelaModal.jsx';
+import JanelaModal, { BotaoEnviar, RodapeModal } from '../gerais/JanelaModal.jsx';
 import IconeDaCategoria from '../espacos/IconeDaCategoria.jsx';
 import { Segmentado } from '../espacos/FiltrosEspacos.jsx';
 import { classesInput } from '../gerais/CamposFormulario.jsx';

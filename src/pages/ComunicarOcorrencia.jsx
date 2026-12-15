@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import AppLayout from "../components/layouts/AppLayout.jsx";
 import { AlertaErro } from "../components/gerais/CamposFormulario.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
-import { BotaoEnviar } from "../components/espacos/JanelaModal.jsx";
+import { BotaoEnviar } from "../components/gerais/JanelaModal.jsx";
 import { IconeVoltar } from "../components/reservas/IconesReservas.jsx";
 import FormularioOcorrencia from "../components/ocorrencias/FormularioOcorrencia.jsx";
 import ResumoOcorrencia from "../components/ocorrencias/ResumoOcorrencia.jsx";

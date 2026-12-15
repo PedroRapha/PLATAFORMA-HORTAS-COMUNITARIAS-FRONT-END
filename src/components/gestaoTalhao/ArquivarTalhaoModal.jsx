@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import JanelaModal, { BotaoEnviar, RodapeModal } from "../espacos/JanelaModal.jsx";
+import JanelaModal, { BotaoEnviar, RodapeModal } from "../gerais/JanelaModal.jsx";
 import { AlertaErro } from "../gerais/CamposFormulario.jsx";
 
 import { useAuth } from "../../context/AuthContext.jsx";

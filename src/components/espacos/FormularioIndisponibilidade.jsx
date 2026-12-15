@@ -5,7 +5,7 @@
 // aparecem riscados (×). A quantidade mostra o máximo que ainda cabe no período escolhido.
 // O servidor confirma sempre tudo de novo, incluindo as reservas, que aqui não se veem.
 import { useMemo, useState } from 'react';
-import { RodapeModal, BotaoEnviar } from './JanelaModal.jsx';
+import { RodapeModal, BotaoEnviar } from '../gerais/JanelaModal.jsx';
 import { Campo, Contador, ligarAjuda } from './CamposEspacos.jsx';
 import { classesInput } from '../gerais/CamposFormulario.jsx';
 // ⚠️ O calendário do colega: ajustem o caminho para a pasta onde ele está
