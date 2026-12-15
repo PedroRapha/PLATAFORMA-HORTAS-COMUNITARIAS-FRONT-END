@@ -10,8 +10,8 @@ import { usePapeis } from "../context/PapelContext.jsx";
 import {
   Segmentado,
   EstadoVazio,
-} from "../components/espacos/FiltrosEspacos.jsx";
-import { IconeMais } from "../components/espacos/IconesEspacos.jsx";
+} from "../components/zonasRecursos/FiltrosEspacos.jsx";
+import { IconeMais } from "../components/zonasRecursos/IconesEspacos.jsx";
 import CartaoOcorrencia from "../components/ocorrencias/CartaoOcorrencia.jsx";
 import { IconeOcorrencia } from "../components/ocorrencias/IconesOcorrencias.jsx";
 import { listarMinhas } from "../services/ocorrencias.service.js";
@@ -103,8 +103,8 @@ export default function MinhasOcorrencias() {
         </header>
 
         <div className="mt-4 space-y-3" aria-live="polite">
-          {sucesso && <AlertaSucesso mensagem={sucesso} />}
-          {erro && <AlertaErro mensagem={erro} />}
+          {sucesso && <AlertaSucesso>{sucesso}</AlertaSucesso>}
+          {erro && <AlertaErro>{erro}</AlertaErro>}
         </div>
 
         <div className="mt-6">

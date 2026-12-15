@@ -3,8 +3,8 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import AppLayout from '../components/layouts/AppLayout.jsx';
 import { AlertaErro, AlertaSucesso } from '../components/gerais/CamposFormulario.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
-import ModalConfirmar from '../components/espacos/ModalConfirmar.jsx';
-import { IconeEditar, IconeLixo } from '../components/espacos/IconesEspacos.jsx';
+import ModalConfirmar from '../components/zonasRecursos/ModalConfirmar.jsx';
+import { IconeEditar, IconeLixo } from '../components/zonasRecursos/IconesEspacos.jsx';
 import { IconeVisto, IconeVoltar } from '../components/reservas/IconesReservas.jsx';
 import { SeloEstado, SeloUrgencia } from '../components/ocorrencias/SelosOcorrencia.jsx';
 import PainelTratamento from '../components/ocorrencias/PainelTratamento.jsx';
@@ -86,8 +86,8 @@ export default function DetalheOcorrencia() {
         </Link>
 
         <div className="mt-4 space-y-3" aria-live="polite">
-          {sucesso && <AlertaSucesso mensagem={sucesso} />}
-          {erro && <AlertaErro mensagem={erro} />}
+          {sucesso && <AlertaSucesso>{sucesso}</AlertaSucesso>}
+          {erro && <AlertaErro>{erro}</AlertaErro>}
         </div>
 
         {!ocorrencia ? (

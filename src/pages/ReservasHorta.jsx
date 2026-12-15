@@ -6,8 +6,8 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { obterHorta } from '../services/horta.service.js';
 import { listarReservasHorta, cancelarReservaGestor, registarLevantamento, registarDevolucao } from '../services/reservas.service.js';
 import SeparadoresParticipantes from '../components/participantes/SeparadoresParticipantes.jsx';
-import { Pesquisa, EstadoVazio, GrelhaEsqueleto } from '../components/espacos/FiltrosEspacos.jsx';
-import { IconeArquivar } from '../components/espacos/IconesEspacos.jsx';
+import { Pesquisa, EstadoVazio, GrelhaEsqueleto } from '../components/zonasRecursos/FiltrosEspacos.jsx';
+import { IconeArquivar } from '../components/zonasRecursos/IconesEspacos.jsx';
 // O filtro "De – Até" com o calendário, o mesmo das candidaturas
 import FiltroPeriodo from '../components/candidaturas/FiltroPeriodo.jsx';
 import CartaoReserva from '../components/reservas/CartaoReserva.jsx';

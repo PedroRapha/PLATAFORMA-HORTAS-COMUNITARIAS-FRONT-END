@@ -4,9 +4,9 @@
 // NOVO: no modo "gestor", os botões "Registar levantamento" e "Registar devolução" (RF066, RF067);
 // nos dois modos, o atraso e os pontos descontados (RF068).
 import { Link } from "react-router-dom";
-import IconeDaCategoria from "../espacos/IconeDaCategoria.jsx";
-import { BotaoAcao } from "../espacos/CartaoZona.jsx";
-import { IconeFechar } from "../espacos/IconesEspacos.jsx";
+import IconeDaCategoria from "../zonasRecursos/IconeDaCategoria.js";
+import { BotaoAcao } from "../zonasRecursos/CartaoZona.jsx";
+import { IconeFechar } from "../zonasRecursos/IconesEspacos.jsx";
 import SituacaoReserva from "./SituacaoReserva.jsx";
 import {
   IconeEntrega,

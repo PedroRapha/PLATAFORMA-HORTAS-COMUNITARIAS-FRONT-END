@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { classesInput } from '../gerais/CamposFormulario.jsx';
-import { BotaoEnviar } from '../espacos/JanelaModal.jsx';
+import { BotaoEnviar } from '../zonasRecursos/JanelaModal.jsx';
 import CalendarioIntervalo from '../gerais/CalendarioIntervalo.jsx';
 import { IconeRelogio } from './IconesReservas.jsx';
 import { LIMITES, diaDaqui, duracaoTexto, formatarDia, validarPeriodo } from './formatosReserva.js';
