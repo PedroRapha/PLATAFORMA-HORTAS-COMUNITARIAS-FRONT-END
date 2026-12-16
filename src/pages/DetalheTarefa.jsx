@@ -125,6 +125,9 @@ export default function DetalheTarefa() {
         tarefa?.estado === 'PLANEADA' ||
         tarefa?.estado === 'EM_CURSO';
 
+    // Apresenta execução/cancelamento apenas em aberto e edição
+    // apenas planeada. O backend confirma novamente a identidade,
+    // o vínculo e o estado no momento de cada operação.
     const podeExecutar =
         (propriaNoContexto || colaboradorNoContexto) && emAberto;
 

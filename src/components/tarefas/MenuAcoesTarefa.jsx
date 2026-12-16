@@ -13,7 +13,9 @@ export default function MenuAcoesTarefa({
     const id = useId();
     const [acao, setAcao] = useState('');
 
-    //só apresenta as ações disponibilizadas pela página
+    // A página passa uma função para cada ação que pretende disponibilizar.
+    // O menu esconde as opções sem função e executa a escolhida.
+    // Assim, pode ser reutilizado sem conhecer os papéis dos utilizadores.
     const opcoes = [
         {
             valor: 'CONSULTAR',
@@ -44,7 +46,7 @@ export default function MenuAcoesTarefa({
             texto: 'Cancelar',
             executar: aoCancelar
         },
-    //o filtro deixa apenas as opções disponíveis (por exemplo, esconde botões quando não pode editar)
+        //o filtro deixa apenas as opções disponíveis (por exemplo, esconde botões quando não pode editar)
     ].filter((opcao) => typeof opcao.executar === 'function');
 
     const selecionada = opcoes.find((opcao) => opcao.valor === acao);

@@ -46,6 +46,9 @@ export default function MinhaHorta() {
     papel === "ADM" ||
     (papel === "GES" && Number(perfilAtual?.horta?.id) === Number(idHorta));
 
+  // Mantém dados, carregamento, erro e repetição em estados separados.
+  // Cada execução só atualiza a página enquanto corresponder
+  // à consulta atual da horta e dos filtros.
   useEffect(() => {
     let aceitaResultado = true;
 
@@ -56,6 +59,9 @@ export default function MinhaHorta() {
       setTalhoes([]);
 
       try {
+        // O resumo da horta e a listagem filtrada são independentes.
+        // Carregam em paralelo e só são apresentados depois de
+        // confirmar o sucesso e o formato das duas respostas.
         const [respostaHorta, respostaTalhoes] = await Promise.all([
           obterHorta(idHorta),
           listarTalhoesPorHorta(idHorta, estado),
@@ -105,6 +111,7 @@ export default function MinhaHorta() {
     carregar();
 
     return () => {
+      // Ignora respostas antigas após mudar a consulta ou sair da página.
       aceitaResultado = false;
     };
   }, [idHorta, estado, tentativa, terminarSessao]);

@@ -58,6 +58,9 @@ export default function DetalheHorta() {
 
   // ---- Alternar entre consulta e edição dos dados da horta -----
   const [parametros, setParametros] = useSearchParams();
+  // O parâmetro editar=1 permite abrir diretamente o formulário
+  // pelo botão de “A minha horta”, reutilizando esta página.
+  // Ao guardar ou cancelar, remove-se esse parâmetro para voltar à consulta.
   const aEditar = parametros.get('editar') === '1';
 
   function definirEdicao(ativa) {

@@ -43,6 +43,9 @@ export default function AtribuirTalhaoModal({
     aoSessaoExpirada,
 }) {
     const dialogo = useRef(null);
+    // A ref bloqueia imediatamente outro envio e o fecho durante o pedido.
+    // O estado aGuardar atualiza o ecrã para desativar os controlos
+    // e indicar que a operação está em curso.
     const aEnviar = useRef(false);
 
     const idAtribuicao = atribuicao?.id;

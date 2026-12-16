@@ -11,6 +11,9 @@ const api = axios.create({
     validateStatus: () => true,
 });
 
+// Centraliza o endereço da API, o envio do token e o formato das respostas.
+// Os serviços indicam apenas o caminho, o método e os dados da operação.
+// Erros HTTP são devolvidos à página; falhas de ligação seguem para o catch.
 export async function pedido(
     caminho,
     { autenticado = true, ...opcoes } = {},
@@ -38,7 +41,7 @@ export async function pedido(
         status: resposta.status,
         corpo:
             resposta.data !== null &&
-            typeof resposta.data === 'object'
+                typeof resposta.data === 'object'
                 ? resposta.data
                 : {},
     };

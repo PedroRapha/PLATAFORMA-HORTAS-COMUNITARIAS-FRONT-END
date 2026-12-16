@@ -4,10 +4,13 @@ const somarDias = (valor, quantidade) => {
     const data = new Date(`${soData(valor)}T00:00:00.000Z`);
 
     data.setUTCDate(data.getUTCDate() + quantidade);
-    
+
     return data.toISOString().slice(0, 10);
 };
 
+// Prepara os impedimentos visuais: atribuições não canceladas
+// alargadas pelo pousio e indisponibilidades ativas sem esse acréscimo.
+// A confirmação definitiva do período continua no backend.
 export const criarPeriodosImpedidos = (atribuicoes, indisponibilidades, diasPousio) => {
     const ocupacoes = atribuicoes
         .filter((atribuicao) => atribuicao.estado !== 'CANCELADA')

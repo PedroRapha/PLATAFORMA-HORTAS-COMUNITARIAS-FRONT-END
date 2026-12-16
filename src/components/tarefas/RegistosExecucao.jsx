@@ -1,5 +1,7 @@
 import { formatarDataTarefa } from "./formatosTarefa.js";
 
+// Apresenta as execuções preservadas e, quando existe,
+// o cancelamento como evento final com a data guardada na tarefa.
 export default function RegistosExecucao({ execucoes = [], canceladaEm = null }) {
     return (
         <section className="cartao mt-6">

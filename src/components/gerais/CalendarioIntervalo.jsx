@@ -55,12 +55,14 @@ export default function CalendarioIntervalo({
 
     const diaImpedido = (dia) => existeConflitoNoPeriodo(dia, dia, periodosImpedidos);
 
+    // Impede escolher um fim cujo intervalo, desde o início selecionado,
+    // atravesse um período ocupado, indisponível ou de pousio,
+    // mesmo que o próprio dia de fim esteja livre.
     const selecaoImpedida = (dia) => {
         if (antesDaDataMinima(dia) || depoisDaDataMaxima(dia) || diaImpedido(dia)) return true;
 
         if (inicioFixo && dia < inicio) return true;
 
-        //verifica também os dias intermédios dos períodos
         return Boolean(
             aEscolherFim &&
             dia >= inicio &&
@@ -183,11 +185,11 @@ export default function CalendarioIntervalo({
                             ? 'Dia anterior à data mínima permitida.'
                             : depoisDaDataMaxima(dia)
                                 ? 'Dia posterior à data máxima permitida.'
-                            : impedido
-                                ? 'Dia impedido por ocupação, indisponibilidade ou pousio.'
-                                : naoSelecionavel
-                                    ? 'O intervalo atravessa dias impedidos. Escolha outro início.'
-                                    : '';
+                                : impedido
+                                    ? 'Dia impedido por ocupação, indisponibilidade ou pousio.'
+                                    : naoSelecionavel
+                                        ? 'O intervalo atravessa dias impedidos. Escolha outro início.'
+                                        : '';
 
                         const cor = naoSelecionavel
                             ? 'cursor-not-allowed bg-fundo text-texto-desativado'

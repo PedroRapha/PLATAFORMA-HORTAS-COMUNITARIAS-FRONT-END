@@ -10,6 +10,9 @@ import {
     classesInput,
 } from "../gerais/CamposFormulario.jsx"
 
+// O modal recolhe os dados; a página faz o pedido à API através de aoGuardar.
+// Essa função devolve null em caso de sucesso ou um objeto com os erros.
+// O mesmo modal serve para registar progresso ou concluir uma tarefa.
 export default function ExecucaoTarefaModal({
     tarefa,
     concluir = false,
@@ -123,7 +126,7 @@ export default function ExecucaoTarefaModal({
                     >
                         Cancelar
                     </button>
-                    
+
                     <BotaoEnviar
                         aEnviar={aEnviar}
                         texto={

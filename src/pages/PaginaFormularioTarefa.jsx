@@ -63,7 +63,8 @@ export default function PaginaFormularioTarefa() {
     const [erroEnvio, setErroEnvio] = useState('');
     const [erros, setErros] = useState({});
 
-    // Na edição, o âmbito e a horta vêm da tarefa consultada.
+    // Na edição, consulta primeiro a tarefa para conhecer o âmbito.
+    // Só depois carrega o talhão ou as opções da horta correspondente.
     const emZonaComum =
         criacaoZonaComum || Boolean(tarefa?.zonaComum);
 

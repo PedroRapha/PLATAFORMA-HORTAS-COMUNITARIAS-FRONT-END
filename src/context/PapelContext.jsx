@@ -95,7 +95,9 @@ export function PapelProvider({ children }) {
         };
     }, [token, idUtilizador, tentativa]);
 
-    //Só seleciona resultados que pertencem à sessão atual:
+    // Só expõe perfis carregados para o token atual.
+    // Evita reutilizar resultados de uma sessão anterior
+    // durante uma mudança de conta ou de token.
     const resultadoAtual = token && resultado?.token === token ? resultado : null;
 
     const papeis = resultadoAtual?.papeis ?? [];
@@ -110,7 +112,7 @@ export function PapelProvider({ children }) {
         const perfil = papeis.find((item) => item.id === idPerfil);
 
         if (!perfil) return false;
-        
+
         localStorage.setItem(
             'contextoSelecionado',
             JSON.stringify({

@@ -9,7 +9,7 @@ export default function useDadosTalhao(idHorta, idTalhao) {
 
     const [resultado, setResultado] = useState(null);
     const [tentativa, setTentativa] = useState(0);
-    
+
     const chave = `${idHorta}:${idTalhao ?? 'novo'}:${tentativa}`;
 
     useEffect(() => {
@@ -36,7 +36,7 @@ export default function useDadosTalhao(idHorta, idTalhao) {
                     return;
                 }
 
-                const talhao = idTalhao ? corpo.dados: null;
+                const talhao = idTalhao ? corpo.dados : null;
                 const horta = talhao ? talhao.horta : corpo.dados.horta;
 
                 if (talhao && talhao.idHorta !== Number(idHorta)) {
@@ -70,7 +70,9 @@ export default function useDadosTalhao(idHorta, idTalhao) {
         };
     }, [idHorta, idTalhao, chave, terminarSessao]);
 
-    //só disponibiliza os dados correspondentes ao pedido atual
+    // Só disponibiliza os dados se pertencerem à consulta atual.
+    // Ao mudar de talhão ou tentar novamente, não apresenta
+    // o resultado anterior enquanto espera pela nova resposta.
     const atual = resultado?.chave === chave ? resultado : null;
 
     return {

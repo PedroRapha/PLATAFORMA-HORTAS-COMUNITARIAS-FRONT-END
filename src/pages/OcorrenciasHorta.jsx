@@ -33,6 +33,8 @@ export default function OcorrenciasHorta() {
     idTalhao: parametros.get('idTalhao') ?? undefined,
   };
   const mudarFiltro = (campo, valor) => {
+    // Altera só o filtro escolhido e preserva os restantes parâmetros,
+    // incluindo idTalhao. Mudar filtros reinicia a paginação.
     const novos = new URLSearchParams(parametros);
     if (valor) novos.set(campo, valor);
     else novos.delete(campo);
@@ -107,7 +109,7 @@ export default function OcorrenciasHorta() {
     <AppLayout caminhoAtual="Ocorrências">
       <div className="max-w-4xl">
         <header>
-          {/* Apresenta um link para voltar ao talhão quando esta página é acedida a partir dos detalhes do talhão */}
+          {/* O talhão confirmado pela API permite uma ligação estável de regresso, mesmo ao abrir diretamente o endereço filtrado. */}
           {talhaoFiltrado && (
             <Link
               to={`/hortas/${idHorta}/talhoes/${talhaoFiltrado.id}`}

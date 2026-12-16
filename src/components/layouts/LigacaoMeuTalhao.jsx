@@ -6,6 +6,8 @@ import { useAuth } from "../../context/AuthContext.jsx";
 import { listarMinhasAtribuicoes } from "../../services/atribuicao.service.js";
 import { IconeRebento } from "../gerais/Icones.jsx";
 
+// Resolve a ligação para a atribuição em vigor na horta do contexto.
+// A listagem completa continua separada em “Minhas atribuições”.
 export default function LigacaoMeuTalhao({ idHorta, pathname, aoFechar }) {
     const { terminarSessao } = useAuth();
 
@@ -119,10 +121,9 @@ export default function LigacaoMeuTalhao({ idHorta, pathname, aoFechar }) {
             to={`/hortas/${talhao.idHorta}/talhoes/${talhao.id}`}
             onClick={aoFechar}
             className={({ isActive }) =>
-                `flex min-h-11 items-center gap-3 rounded-controle px-3 text-sm transition-colors ${
-                    isActive
-                        ? 'bg-suave font-semibold text-principal'
-                        : 'text-texto hover:bg-suave'
+                `flex min-h-11 items-center gap-3 rounded-controle px-3 text-sm transition-colors ${isActive
+                    ? 'bg-suave font-semibold text-principal'
+                    : 'text-texto hover:bg-suave'
                 }`
             }
         >

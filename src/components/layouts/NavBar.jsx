@@ -73,7 +73,7 @@ export default function NavBar({ menuAberto, aoFechar }) {
         ({ ok, corpo }) =>
           ativo && ok && setPendentes(corpo.dados.contagem?.PENDENTE ?? 0),
       )
-      .catch(() => {});
+      .catch(() => { });
     return () => {
       ativo = false;
     };
@@ -82,12 +82,12 @@ export default function NavBar({ menuAberto, aoFechar }) {
   const opcoesCandidaturas = [
     ...(idHortaGestor
       ? [
-          {
-            para: `/hortas/${idHortaGestor}/candidaturas`,
-            texto: "Avaliar candidaturas",
-            contador: pendentes,
-          },
-        ]
+        {
+          para: `/hortas/${idHortaGestor}/candidaturas`,
+          texto: "Avaliar candidaturas",
+          contador: pendentes,
+        },
+      ]
       : []),
     { para: "/candidaturas", texto: "Minhas candidaturas" },
   ];
@@ -104,28 +104,28 @@ export default function NavBar({ menuAberto, aoFechar }) {
 
   const zonasRecursos = idHortaPerfil
     ? [
-        {
-          para: `/hortas/${idHortaPerfil}/zonas-recursos`,
-          texto: "Zonas e recursos",
-          Icone: IconeZona,
-        },
-      ]
+      {
+        para: `/hortas/${idHortaPerfil}/zonas-recursos`,
+        texto: "Zonas e recursos",
+        Icone: IconeZona,
+      },
+    ]
     : [];
 
   const reservas = idHortaPerfil
     ? {
-        tipo: "grupo",
-        chave: "reservas",
-        texto: "Reservas",
-        Icone: IconeReserva,
-        opcoes: [
-          {
-            para: `/hortas/${idHortaPerfil}/reservas/nova`,
-            texto: "Nova reserva",
-          },
-          { para: "/reservas", texto: "Minhas reservas" },
-        ],
-      }
+      tipo: "grupo",
+      chave: "reservas",
+      texto: "Reservas",
+      Icone: IconeReserva,
+      opcoes: [
+        {
+          para: `/hortas/${idHortaPerfil}/reservas/nova`,
+          texto: "Nova reserva",
+        },
+        { para: "/reservas", texto: "Minhas reservas" },
+      ],
+    }
     : null;
 
   const minhasAtribuicoes = {
@@ -136,14 +136,14 @@ export default function NavBar({ menuAberto, aoFechar }) {
 
   const tarefasComuns =
     idHortaPerfil && ['GES', 'COL'].includes(abreviacao)
-        ? [{
-            para: `/hortas/${idHortaPerfil}/tarefas`,
-            texto: abreviacao === 'COL'
-                ? 'Minhas tarefas'
-                : 'Tarefas comuns',
-            Icone: IconePrancheta,
-        }]
-        : [];
+      ? [{
+        para: `/hortas/${idHortaPerfil}/tarefas`,
+        texto: abreviacao === 'COL'
+          ? 'Minhas tarefas'
+          : 'Tarefas comuns',
+        Icone: IconePrancheta,
+      }]
+      : [];
 
   // ---- As ligações de cada perfil, pela ordem em que aparecem ----
   let ligacoes;
@@ -222,11 +222,10 @@ export default function NavBar({ menuAberto, aoFechar }) {
   return (
     <>
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex h-dvh w-64 shrink-0 flex-col overflow-y-auto border-r border-contorno bg-superficie px-5 pt-7.5 pb-6 transition-transform duration-200 lg:sticky lg:top-0 lg:z-auto lg:w-60 lg:translate-x-0 lg:overflow-hidden ${
-          menuAberto
-            ? "visible translate-x-0"
-            : "invisible -translate-x-full lg:visible"
-        }`}
+        className={`fixed inset-y-0 left-0 z-40 flex h-dvh w-64 shrink-0 flex-col overflow-y-auto border-r border-contorno bg-superficie px-5 pt-7.5 pb-6 transition-transform duration-200 lg:sticky lg:top-0 lg:z-auto lg:w-60 lg:translate-x-0 lg:overflow-hidden ${menuAberto
+          ? "visible translate-x-0"
+          : "invisible -translate-x-full lg:visible"
+          }`}
         aria-label="Menu principal"
       >
         <div className="flex shrink-0 items-center justify-between px-1">
@@ -264,11 +263,10 @@ export default function NavBar({ menuAberto, aoFechar }) {
               aoFechar();
               setATrocarPerfil(true);
             }}
-            className={`mt-3 flex w-full items-center justify-between rounded-cartao border border-contorno bg-fundo p-3 text-left ${
-              podeTrocarPerfil
-                ? "cursor-pointer hover:bg-suave"
-                : "cursor-default"
-            }`}
+            className={`mt-3 flex w-full items-center justify-between rounded-cartao border border-contorno bg-fundo p-3 text-left ${podeTrocarPerfil
+              ? "cursor-pointer hover:bg-suave"
+              : "cursor-default"
+              }`}
           >
             <span>
               <span className="block text-sm font-semibold">
@@ -285,7 +283,10 @@ export default function NavBar({ menuAberto, aoFechar }) {
         </div>
 
         {/* Ligações do perfil atual.
-            O NavLink fica "ativo" também nas subpáginas: /hortas/12 ativa a ligação "Hortas". */}
+        No desktop, só as ligações têm rolagem e o rodapé permanece visível.
+        No menu móvel, a rolagem abrange a barra inteira, incluindo o logout.
+        
+        O NavLink fica "ativo" também nas subpáginas: /hortas/12 ativa a ligação "Hortas". */}
         <nav className="mt-6 shrink-0 lg:min-h-0 lg:flex-1 lg:shrink lg:overflow-y-auto">
           <ul className="space-y-1">
             {ligacoes.map((ligacao) => (
@@ -378,10 +379,9 @@ function Ligacao({ para, texto, Icone, aoFechar }) {
       to={para}
       onClick={aoFechar}
       className={({ isActive }) =>
-        `flex min-h-11 items-center gap-3 rounded-controle px-3 text-sm transition-colors ${
-          isActive
-            ? "bg-suave font-semibold text-principal"
-            : "text-texto hover:bg-suave"
+        `flex min-h-11 items-center gap-3 rounded-controle px-3 text-sm transition-colors ${isActive
+          ? "bg-suave font-semibold text-principal"
+          : "text-texto hover:bg-suave"
         }`
       }
     >
@@ -431,9 +431,8 @@ function GrupoLigacoes({ grupo, pathname, aoFechar }) {
         onClick={() => setAberto((a) => !a)}
         aria-expanded={aberto}
         aria-controls={idOpcoes}
-        className={`flex min-h-11 w-full items-center gap-3 rounded-controle px-3 text-left text-sm transition-colors hover:bg-suave ${
-          dentro ? "font-semibold text-principal" : "text-texto"
-        }`}
+        className={`flex min-h-11 w-full items-center gap-3 rounded-controle px-3 text-left text-sm transition-colors hover:bg-suave ${dentro ? "font-semibold text-principal" : "text-texto"
+          }`}
       >
         <Icone />
         <span className="flex-1">{texto}</span>
@@ -450,9 +449,8 @@ function GrupoLigacoes({ grupo, pathname, aoFechar }) {
           strokeLinecap="round"
           strokeLinejoin="round"
           aria-hidden="true"
-          className={`h-4 w-4 shrink-0 text-secundario transition-transform duration-200 motion-reduce:transition-none ${
-            aberto ? "rotate-180" : ""
-          }`}
+          className={`h-4 w-4 shrink-0 text-secundario transition-transform duration-200 motion-reduce:transition-none ${aberto ? "rotate-180" : ""
+            }`}
         >
           <path d="m6 9 6 6 6-6" />
         </svg>
@@ -466,10 +464,9 @@ function GrupoLigacoes({ grupo, pathname, aoFechar }) {
               to={para}
               onClick={aoFechar}
               className={({ isActive }) =>
-                `flex min-h-10 items-center gap-2 rounded-controle py-2 pl-11 pr-3 text-sm transition-colors ${
-                  isActive
-                    ? "bg-suave font-semibold text-principal"
-                    : "text-secundario hover:bg-suave hover:text-texto"
+                `flex min-h-10 items-center gap-2 rounded-controle py-2 pl-11 pr-3 text-sm transition-colors ${isActive
+                  ? "bg-suave font-semibold text-principal"
+                  : "text-secundario hover:bg-suave hover:text-texto"
                 }`
               }
             >

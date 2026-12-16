@@ -1,5 +1,6 @@
-/* ---------- Sessão guardada no browser ---------- */
-
+// Acesso ao armazenamento local, sem pedidos HTTP.
+// api.js pode ler o token sem depender do serviço de autenticação,
+// que, por sua vez, utiliza a API.
 export const guardarSessao = ({ token, utilizador }) => {
   localStorage.setItem('token', token);
   guardarUtilizador(utilizador);

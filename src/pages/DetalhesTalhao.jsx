@@ -62,6 +62,9 @@ export default function DetalheTalhao() {
         Number(perfilAtual?.horta?.id) === Number(idHorta) &&
         talhao?.canteiros !== undefined;
 
+    // A titularidade é confirmada pela API, independentemente do perfil.
+    // Orienta quem tem atribuição atual neste talhão, mas está
+    // a consultar com outro contexto de apresentação.
     const mostrarAvisoContexto =
         !arquivado &&
         talhao?.temAtribuicaoAtual === true &&
@@ -145,6 +148,9 @@ export default function DetalheTalhao() {
                         {location.state?.mensagem}
                     </AlertaSucesso>
 
+                    {/* RF083: abre a listagem existente com as ocorrências deste talhão,
+                    incluindo as resolvidas, para consultar o seu histórico.
+                    O backend verifica a autorização para aceder à horta. */}
                     {podeGerirTalhao && (
                         <Link
                             to={`/hortas/${idHorta}/ocorrencias?idTalhao=${talhao.id}&estado=TODAS`}

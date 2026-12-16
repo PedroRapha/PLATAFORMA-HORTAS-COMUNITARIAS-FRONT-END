@@ -4,11 +4,11 @@ import { useNavigate } from 'react-router-dom';
 import { obterPerfil } from '../services/auth.service.js';
 
 import {
-    obterToken,
-    obterUtilizadorGuardado,
-    guardarSessao,
-    guardarUtilizador,
-    terminarSessao as limparSessaoGuardada,
+  obterToken,
+  obterUtilizadorGuardado,
+  guardarSessao,
+  guardarUtilizador,
+  terminarSessao as limparSessaoGuardada,
 } from '../services/sessao.js';
 
 const AuthContext = createContext(null);
@@ -17,7 +17,9 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
   const navigate = useNavigate();
 
-  //O useState aqui busca os dados locais para reconstruir a sessão em caso de refresh
+  // Os dados locais reconstroem a apresentação após um refresh.
+  // A consulta ao perfil confirma a sessão no servidor; ter dados
+  // no localStorage não prova que o token ainda é válido.
   const [utilizador, setUtilizador] = useState(obterUtilizadorGuardado);
   const [token, setToken] = useState(obterToken);
 
@@ -32,9 +34,9 @@ export function AuthProvider({ children }) {
   }
 
   function atualizarUtilizador(utilizadorAtualizado) {
-  setUtilizador(utilizadorAtualizado);
-  guardarUtilizador(utilizadorAtualizado); // do auth.service.js
-}
+    setUtilizador(utilizadorAtualizado);
+    guardarUtilizador(utilizadorAtualizado);
+  }
 
   //o useCallback() seve para que a função não seja recriada a cada renderização
   const limparSessao = useCallback(() => {

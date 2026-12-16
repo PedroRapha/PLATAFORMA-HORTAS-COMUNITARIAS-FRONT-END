@@ -13,13 +13,13 @@ import {
     editarCanteiro,
 } from "../../services/canteiro.service.js"
 
-//o float/long causa certas aproximações que podem impedir que a validação do front-end
+//o ponto flutuante causa certas aproximações que podem impedir que a validação do front-end
 // armazene um canteiro com área legítima. É mais fácil fazer a conta com int
 const emCentesimos = (area) => Math.round(Number(area ?? 0) * 100);
 
 const formatarArea = (centesimos) => `${(centesimos / 100).toLocaleString('pt-PT')}  m²`
 
-export default function EditorCanteiro({ talhao, canteiro = null}) {
+export default function EditorCanteiro({ talhao, canteiro = null }) {
     const navigate = useNavigate();
     const { terminarSessao } = useAuth();
     const novo = canteiro === null;
@@ -68,11 +68,11 @@ export default function EditorCanteiro({ talhao, canteiro = null}) {
 
         setValores((anteriores) => ({
             ...anteriores,
-            [name] : value,
+            [name]: value,
         }));
         setErros((anteriores) => ({
             ...anteriores,
-            [name] : undefined,
+            [name]: undefined,
         }));
         setErro('');
     }
@@ -106,12 +106,12 @@ export default function EditorCanteiro({ talhao, canteiro = null}) {
                 ? await criarCanteiro(talhao.id, dados)
                 : await editarCanteiro(canteiro.id, dados);
 
-            if (resposta.status === 401){
+            if (resposta.status === 401) {
                 terminarSessao();
                 return;
             }
 
-            if(!resposta.ok) {
+            if (!resposta.ok) {
                 setErros(resposta.corpo.erros ?? {});
                 setErro(
                     resposta.corpo.mensagem ??
@@ -240,7 +240,7 @@ export default function EditorCanteiro({ talhao, canteiro = null}) {
                     >
                         Cancelar
                     </button>
-                ): (
+                ) : (
                     <Link to={destino} className="botao-secundario">
                         Cancelar
                     </Link>

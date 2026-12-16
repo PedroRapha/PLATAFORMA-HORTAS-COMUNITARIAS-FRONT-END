@@ -213,6 +213,8 @@ export default function SeccaoPlantacoes({ idCanteiro }) {
                                                     {plantacao.qnt ?? 'Por indicar'}
                                                 </td>
 
+                                                {/* Dá prioridade à data efetiva. Na sua ausência, identifica
+                                                a previsão. Sem ambas, apresenta “Por indicar”. */}
                                                 <td className="whitespace-nowrap p-3">
                                                     {formatarDataPlantacao(
                                                         plantacao.dataPlantio ?? plantacao.dataPlantioPrevista,

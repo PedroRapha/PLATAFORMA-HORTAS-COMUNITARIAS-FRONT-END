@@ -25,6 +25,9 @@ export default function HistoricoAtribuicao({ atribuicao }) {
 
     const utilizacaoComecou = situacao === 'EM_VIGOR' || situacao === 'TERMINADA';
 
+    // Constrói a cronologia com as datas disponíveis e omite eventos
+    // sem data. O início e o fim também decorrem da situação temporal;
+    // não se trata de um log imutável de cada alteração.
     const eventos = [
         {
             id: 'submissao',
@@ -77,7 +80,7 @@ export default function HistoricoAtribuicao({ atribuicao }) {
             dia: obterDia(evento.data),
         }))
         .sort((a, b) => a.dia.localeCompare(b.dia));
-    
+
     if (eventos.length === 0) return null;
 
     return (

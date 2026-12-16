@@ -7,6 +7,9 @@ import {
 } from "../gerais/CamposFormulario.jsx";
 import { tiposTarefa } from "./formatosTarefa.js";
 
+// Formulário de apresentação partilhado pelos dois âmbitos.
+// A página controla valores e envio; children insere zona e
+// responsável sem duplicar os campos comuns.
 export default function FormularioTarefa({
     valores,
     aoMudar,
@@ -120,7 +123,7 @@ export default function FormularioTarefa({
                             value={valores.descricao}
                             onChange={(evento) =>
                                 aoMudar({
-                                    descricao:evento.target.value,
+                                    descricao: evento.target.value,
                                 })
                             }
                             className={classesInput(erros.descricao)}

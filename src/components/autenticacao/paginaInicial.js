@@ -7,6 +7,9 @@ export function paginaInicial(perfilAtual) {
       return "/hortas";
     case "GES":
       return idHorta ? `/hortas/${idHorta}/talhoes` : "/painel";
+
+    // Reutiliza a página de detalhes para entrar diretamente no talhão.
+    // Sem talhão atual correspondente, permite consultar as atribuições.
     case "UT": {
       const talhao = perfilAtual?.talhaoAtual;
 

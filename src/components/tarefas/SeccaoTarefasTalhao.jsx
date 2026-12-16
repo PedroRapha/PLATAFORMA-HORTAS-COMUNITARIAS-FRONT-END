@@ -185,7 +185,7 @@ export default function SeccaoTarefasTalhao({ idTalhao, idHorta, podeGerir = fal
                 Consulte as tarefas e acompanhe o trabalho realizado.
             </p>
 
-            {podeGerir &&(
+            {podeGerir && (
                 <Link
                     to={`/hortas/${idHorta}/talhoes/${idTalhao}/tarefas/nova`}
                     className="botao-principal mt-6 inline-flex"
@@ -361,7 +361,7 @@ export default function SeccaoTarefasTalhao({ idTalhao, idHorta, podeGerir = fal
 
             {/*quando clicamos em Cancelar, tarefaACancelar deixa de ser null
              e passa a conter a respectiva tarefa*/}
-            {tarefaACancelar && obterAcoes(tarefaACancelar).podeCancelar &&(
+            {tarefaACancelar && obterAcoes(tarefaACancelar).podeCancelar && (
                 <CancelarTarefaModal
                     tarefa={tarefaACancelar}
                     aoFechar={() => setTarefaACancelar(null)}

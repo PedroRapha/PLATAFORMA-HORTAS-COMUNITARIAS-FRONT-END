@@ -1,3 +1,6 @@
+// Cabeçalho partilhado: a página fornece dados, ações e conteúdo
+// adicional por props/children. Não consulta a API nem decide
+// as permissões dos botões apresentados.
 export default function CabecalhoPagina({
     titulo,
     etiqueta,

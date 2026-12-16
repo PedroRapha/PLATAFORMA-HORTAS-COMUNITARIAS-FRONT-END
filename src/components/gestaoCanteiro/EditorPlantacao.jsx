@@ -20,7 +20,7 @@ export default function EditorPlantacao({ canteiro, culturas, plantacao = null }
 
     const { talhao } = canteiro;
     const destinoTalhao = `/hortas/${talhao.idHorta}/talhoes/${talhao.id}`;
-    
+
     const destinoCancelar = novo
         ? destinoTalhao
         : `/plantacoes/${plantacao.id}`;
@@ -55,6 +55,8 @@ export default function EditorPlantacao({ canteiro, culturas, plantacao = null }
         setErros({});
 
         //converte os valores dos inputs para os tipos esperados pela API
+        // Campos opcionais vazios seguem como null; zero não é usado
+        // para representar uma quantidade ou uma data não indicada.
         const dados = {
             idCultura: Number(idCultura),
             qnt: qnt.trim() === '' ? null : Number(qnt),
@@ -134,11 +136,11 @@ export default function EditorPlantacao({ canteiro, culturas, plantacao = null }
                         <option
                             value="">Selecione uma cultura</option>
 
-                            {culturas.map((cultura) => (
-                                <option key={cultura.id} value={cultura.id}>
-                                    {cultura.nome}
-                                </option>
-                            ))}
+                        {culturas.map((cultura) => (
+                            <option key={cultura.id} value={cultura.id}>
+                                {cultura.nome}
+                            </option>
+                        ))}
                     </select>
                 </Campo>
 
