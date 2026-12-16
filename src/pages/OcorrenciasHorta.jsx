@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import AppLayout from '../components/layouts/AppLayout.jsx';
 import { AlertaErro, classesInput } from '../components/gerais/CamposFormulario.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -30,34 +30,65 @@ export default function OcorrenciasHorta() {
     urgencia: parametros.get('urgencia') ?? '',
     tipo: parametros.get('tipo') ?? '',
     pesquisa: parametros.get('pesquisa') ?? '',
+    idTalhao: parametros.get('idTalhao') ?? undefined,
   };
   const mudarFiltro = (campo, valor) => {
     const novos = new URLSearchParams(parametros);
     if (valor) novos.set(campo, valor);
     else novos.delete(campo);
+    setPagina(1);
     setParametros(novos, { replace: true });
   };
+
+  function limparFiltros() {
+    const novos = new URLSearchParams(parametros);
+
+    // Limpa os filtros de pesquisa, mantendo o talhão e o estado escolhido.
+    novos.delete('urgencia');
+    novos.delete('tipo');
+    novos.delete('pesquisa');
+
+    setPagina(1);
+    setParametros(novos, { replace: true });
+  }
 
   const [ocorrencias, setOcorrencias] = useState([]);
   const [contagem, setContagem] = useState(null);
   const [paginacao, setPaginacao] = useState(null);
   const [pagina, setPagina] = useState(1);
+  const [talhaoFiltrado, setTalhaoFiltrado] = useState(null);
   const [aCarregar, setACarregar] = useState(true);
   const [erro, setErro] = useState('');
+  const [tentativa, setTentativa] = useState(0);
 
   const chave = parametros.toString();
-  useEffect(() => setPagina(1), [chave]);
+  // Também cobre a navegação pelo histórico do browser e entre hortas.
+  useEffect(() => {
+    setPagina(1);
+    setOcorrencias([]);
+    setContagem(null);
+    setPaginacao(null);
+    setTalhaoFiltrado(null);
+  }, [idHorta, chave]);
 
   useEffect(() => {
     let ativo = true;
     setACarregar(true);
+    setErro('');
     listarDaHorta(idHorta, { ...filtros, pagina })
       .then(({ ok, status, corpo }) => {
         if (!ativo) return;
         if (status === 401) return terminarSessao();
-        if (!ok) return setErro(corpo.mensagem ?? 'Não foi possível carregar as ocorrências.');
+        if (!ok) {
+          return setErro(
+            corpo.mensagem ??
+            corpo.erros?.idTalhao?.[0] ??
+            'Não foi possível carregar as ocorrências.',
+          );
+        }
         setOcorrencias((atuais) => (pagina === 1 ? corpo.dados.ocorrencias : [...atuais, ...corpo.dados.ocorrencias]));
         setContagem(corpo.dados.contagem);
+        setTalhaoFiltrado(corpo.dados.talhaoFiltrado ?? null);
         setPaginacao(corpo.dados.paginacao);
         setErro('');
       })
@@ -66,8 +97,8 @@ export default function OcorrenciasHorta() {
     return () => {
       ativo = false;
     };
-    
-  }, [idHorta, chave, pagina, terminarSessao]);
+
+  }, [idHorta, chave, pagina, tentativa, terminarSessao]);
 
   const comFiltros = filtros.urgencia || filtros.tipo || filtros.pesquisa;
   const haMais = paginacao && paginacao.pagina < paginacao.totalPaginas;
@@ -76,6 +107,16 @@ export default function OcorrenciasHorta() {
     <AppLayout caminhoAtual="Ocorrências">
       <div className="max-w-4xl">
         <header>
+          {/* Apresenta um link para voltar ao talhão quando esta página é acedida a partir dos detalhes do talhão */}
+          {talhaoFiltrado && (
+            <Link
+              to={`/hortas/${idHorta}/talhoes/${talhaoFiltrado.id}`}
+              className="mb-3 inline-block font-semibold text-principal hover:underline"
+            >
+              ← Voltar ao talhão
+            </Link>
+          )}
+
           <h1 className="titulo-pagina">Ocorrências da horta</h1>
           <p className="mt-1 text-sm text-secundario">
             {contagem?.ABERTA > 0
@@ -84,9 +125,39 @@ export default function OcorrenciasHorta() {
           </p>
         </header>
 
+        {filtros.idTalhao !== undefined && (
+          <section className="mt-4 rounded-controle border border-contorno bg-suave p-4">
+            <p className="text-sm font-semibold">
+              {talhaoFiltrado
+                ? `Ocorrências do talhão ${talhaoFiltrado.nome}`
+                : 'Consulta limitada ao talhão indicado no endereço.'}
+            </p>
+
+            <p className="mt-1 text-sm text-secundario">
+              Os filtros, as contagens e os resultados referem-se a este talhão. Pode consultar também os separadores Resolvidas e Todas.
+            </p>
+
+            <button
+              type="button"
+              className="mt-3 cursor-pointer text-sm font-semibold text-principal hover:underline"
+              onClick={() => mudarFiltro('idTalhao', '')}
+            >
+              Ver ocorrências de toda a horta
+            </button>
+          </section>
+        )}
+
         {erro && (
           <div className="mt-4">
             <AlertaErro>{erro}</AlertaErro>
+
+            <button
+              type="button"
+              className="botao-secundario mt-3"
+              onClick={() => setTentativa((valor) => valor + 1)}
+            >
+              Tentar novamente
+            </button>
           </div>
         )}
 
@@ -137,7 +208,7 @@ export default function OcorrenciasHorta() {
               texto={comFiltros ? 'Experimente mudar ou limpar os filtros.' : 'Quando alguém comunicar um problema, recebe uma notificação e ele aparece aqui.'}
               acao={
                 comFiltros && (
-                  <button type="button" onClick={() => setParametros(filtros.estado === 'ABERTA' ? {} : { estado: filtros.estado }, { replace: true })} className="botao-secundario">
+                  <button type="button" onClick={limparFiltros} className="botao-secundario">
                     Limpar filtros
                   </button>
                 )
@@ -150,7 +221,7 @@ export default function OcorrenciasHorta() {
                   <CartaoOcorrencia key={o.id} ocorrencia={o} modo="gestor" />
                 ))}
               </ul>
-              {haMais && (
+              {haMais && !erro && (
                 <div className="mt-5 flex justify-center">
                   <button type="button" onClick={() => setPagina((p) => p + 1)} disabled={aCarregar} className="botao-secundario">
                     {aCarregar ? 'A carregar…' : 'Ver mais'}

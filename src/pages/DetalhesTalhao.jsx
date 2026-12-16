@@ -145,6 +145,15 @@ export default function DetalheTalhao() {
                         {location.state?.mensagem}
                     </AlertaSucesso>
 
+                    {podeGerirTalhao && (
+                        <Link
+                            to={`/hortas/${idHorta}/ocorrencias?idTalhao=${talhao.id}&estado=TODAS`}
+                            className="botao-secundario mt-6 inline-flex"
+                        >
+                            Ver ocorrências deste talhão
+                        </Link>
+                    )}
+
                     <section className="cartao mt-6">
                         <div className="flex flex-wrap items-center justify-between gap-4">
                             <h2 className="titulo-seccao">
