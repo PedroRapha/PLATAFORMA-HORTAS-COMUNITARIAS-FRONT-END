@@ -194,7 +194,6 @@ export default function NavBar({ menuAberto, aoFechar }) {
       conta,
     ];
   } else if (abreviacao === "UT") {
-    // Um UT só existe no front-end quando tem atribuição, então não precisa da validação prévia
     ligacoes = [
       {
         tipo: "meu-talhao",

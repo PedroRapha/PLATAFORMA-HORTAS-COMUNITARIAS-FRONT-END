@@ -1,5 +1,6 @@
 // src/components/gerais/JanelaModal.jsx
-// A janela (modal) usada nos formulários e confirmações desta secção (e posteriormente reaproveitada para outras também).
+// Estrutura de modal partilhada por várias funcionalidades.
+// Cada formulário fornece o conteúdo e os callbacks.
 // Usa o <dialog> nativo: fecha com Esc, prende o Tab lá dentro e devolve o foco ao fechar.
 //
 // Já traz a correção do modal das colaborações: nunca passa da altura do ecrã;

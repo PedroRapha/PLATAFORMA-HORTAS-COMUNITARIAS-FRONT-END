@@ -35,7 +35,7 @@ export const removerOcorrencia = (id) =>
 
 /* ---------- Gestor ---------- */
 
-// filtros: { estado, urgencia, tipo, pesquisa, pagina }
+// filtros: { estado, urgencia?, tipo?, pesquisa?, pagina, idTalhao? }
 export const listarDaHorta = (idHorta, filtros) =>
   pedido(daHorta(idHorta), {
     method: "GET",

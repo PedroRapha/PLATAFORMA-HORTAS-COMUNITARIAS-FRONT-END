@@ -397,7 +397,7 @@ export default function App() {
               }
             />
 
-            {/* "/" e endereços desconhecidos vão para o painel (ou para o login, se não houver sessão) */}
+            {/* Encaminha endereços desconhecidos para a página inicial pública. */}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </PapelProvider>

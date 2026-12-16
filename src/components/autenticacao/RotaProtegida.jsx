@@ -1,6 +1,6 @@
 // src/components/RotaProtegida.jsx
 // Só mostra a página se existir um token; caso contrário, envia para o login.
-// A validade do token é confirmada pela API no useSessao.
+// A sessão é verificada pelo AuthContext através da API.
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 
