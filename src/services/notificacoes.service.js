@@ -1,4 +1,4 @@
-import { pedido } from './api.js';
+import { pedido } from "./api.js";
 
 // estado: TODAS | NAO_LIDAS | LIDAS
 // → { dados: { notificacoes, contagem: { TODAS, NAO_LIDAS, LIDAS }, paginacao } }
@@ -9,8 +9,7 @@ export const listarNotificacoes = (estado = "TODAS", pagina = 1) =>
   });
 
 // → { dados: { naoLidas } }  (para o sino da NavBar)
-export const contarNaoLidas = () =>
-  pedido("/notificacoes/contagem");
+export const contarNaoLidas = () => pedido("/notificacoes/contagem");
 
 // lida: true | false → { dados: { notificacao, naoLidas } }
 export const marcarNotificacao = (idNotificacao, lida) =>
